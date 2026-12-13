@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elip và đường thẳng — Hình học giải tích tương tác</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+</head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Elip và đường thẳng: giao điểm & dây cung</h1>
+<p>Cho elip (E): x²/25 + y²/9 = 1 và đường thẳng d: y = mx + b. Kéo thanh trượt để thay đổi m, b — hình vẽ, giao điểm và độ dài dây cung cập nhật tức thì.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="520" style="width:100%;height:auto"></canvas></div>
+<div class="panel"><h2>Tham số</h2>
+<label>Hệ số góc m = <b id="mv">0,50</b></label>
+<input type="range" id="m" min="-2" max="2" step="0.05" value="0.5">
+<label>Hệ số tự do b = <b id="bv">1,00</b></label>
+<input type="range" id="b" min="-4" max="4" step="0.1" value="1">
+<h2>Kết quả</h2><div id="out"></div>
+<h2>Cách giải</h2>
+<p>Thay <span class="tex">y=mx+b</span> vào phương trình elip:</p>
+<p><span class="tex">(9+25m^2)x^2+50mb\,x+25(b^2-9)=0</span></p>
+<p>Biệt thức <span class="tex">\Delta = 900\,(25m^2+9-b^2)</span>. Đường thẳng cắt elip tại hai điểm khi <span class="tex">b^2 &lt; 25m^2+9</span>; tiếp xúc khi dấu bằng; không giao nhau khi <span class="tex">b^2 &gt; 25m^2+9</span>.</p>
+<p>Độ dài dây cung: <span class="tex">AB=\sqrt{1+m^2}\,|x_1-x_2|=\dfrac{30\sqrt{1+m^2}\sqrt{25m^2+9-b^2}}{9+25m^2}</span></p>
+<div class="answer">Kiểm chứng SymPy: m = 0,5; b = 1 → dây cung = 30√285/61 ≈ 8,30. Kéo thanh trượt về đúng giá trị này để đối chiếu.</div>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Canvas 2D · Công thức kiểm chứng bằng SymPy</footer>
+<script>
+window.addEventListener('load',()=>document.querySelectorAll('.tex').forEach(e=>katex.render(e.textContent,e)));
+const cv=document.getElementById('cv'),x2=cv.getContext('2d');
+const fmt=n=>n.toFixed(2).replace('.',',');
+function draw(){
+ const m=parseFloat(document.getElementById('m').value),b=parseFloat(document.getElementById('b').value);
+ document.getElementById('mv').textContent=fmt(m);document.getElementById('bv').textContent=fmt(b);
+ const W=cv.width,H=cv.height,ox=W/2,oy=H/2,s=52;
+ x2.clearRect(0,0,W,H);x2.fillStyle='#f0f9ff';x2.fillRect(0,0,W,H);
+ x2.strokeStyle='#bae6fd';x2.lineWidth=1;
+ for(let i=-6;i<=6;i++){x2.beginPath();x2.moveTo(ox+i*s,0);x2.lineTo(ox+i*s,H);x2.stroke();
+  x2.beginPath();x2.moveTo(0,oy+i*s);x2.lineTo(W,oy+i*s);x2.stroke();}
+ x2.strokeStyle='#64748b';x2.lineWidth=1.5;
+ x2.beginPath();x2.moveTo(0,oy);x2.lineTo(W,oy);x2.moveTo(ox,0);x2.lineTo(ox,H);x2.stroke();
+ x2.fillStyle='#0f2a3d';x2.font='bold 15px sans-serif';x2.fillText('x',W-18,oy-8);x2.fillText('y',ox+8,18);
+ // elip a=5,b=3 ; tiêu điểm c=4
+ x2.strokeStyle='#0369a1';x2.lineWidth=3;x2.beginPath();x2.ellipse(ox,oy,5*s,3*s,0,0,2*Math.PI);x2.stroke();
+ x2.fillStyle='#0369a1';[-4,4].forEach(f=>{x2.beginPath();x2.arc(ox+f*s,oy,4,0,7);x2.fill();});
+ x2.fillText('F₁',ox-4*s-8,oy+20);x2.fillText('F₂',ox+4*s-8,oy+20);
+ // đường thẳng
+ x2.strokeStyle='#dc2626';x2.lineWidth=2.5;x2.beginPath();
+ x2.moveTo(ox-7*s,oy-(m*-7+b)*s);x2.lineTo(ox+7*s,oy-(m*7+b)*s);x2.stroke();
+ const A=9+25*m*m,B=50*m*b,C=25*(b*b-9),D=B*B-4*A*C;
+ const out=document.getElementById('out');
+ if(D>0){const r=Math.sqrt(D),x1=(-B-r)/(2*A),x2v=(-B+r)/(2*A),y1=m*x1+b,y2=m*x2v+b;
+  const chord=Math.hypot(x2v-x1,y2-y1);
+  [[x1,y1,'A'],[x2v,y2,'B']].forEach(([px,py,t])=>{x2.fillStyle='#dc2626';x2.beginPath();
+   x2.arc(ox+px*s,oy-py*s,6,0,7);x2.fill();x2.fillStyle='#0f2a3d';x2.fillText(t,ox+px*s+9,oy-py*s-8);});
+  out.innerHTML=`<p>Đường thẳng <b>cắt elip tại hai điểm</b>:</p>
+   <p>A(${fmt(x1)}; ${fmt(y1)}) &nbsp;·&nbsp; B(${fmt(x2v)}; ${fmt(y2)})</p>
+   <div class="answer">Độ dài dây cung AB ≈ ${fmt(chord)}</div>`;
+ }else if(Math.abs(D)<1e-9){out.innerHTML='<p>Đường thẳng <b>tiếp xúc</b> với elip (một điểm chung).</p>';}
+ else out.innerHTML='<p>Đường thẳng <b>không giao nhau</b> với elip.</p>';
+}
+document.getElementById('m').addEventListener('input',draw);
+document.getElementById('b').addEventListener('input',draw);
+draw();window.__ready=true;
+</script></body></html>

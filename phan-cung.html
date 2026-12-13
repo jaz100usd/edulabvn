@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phần cứng máy tính tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+.board{background:linear-gradient(135deg,#ecfeff,#f0fdfa);border:2px solid #67e8f9;border-radius:14px;padding:14px}
+.comp{cursor:pointer;border:2px solid #7dd3fc;background:#fff;border-radius:12px;padding:12px;text-align:center;transition:.15s}
+.comp:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(3,105,161,.15)}
+.comp.on{border-color:var(--teal);background:#ccfbf1;box-shadow:0 0 0 3px #99f6e4}
+.comp b{display:block;color:var(--blue);font-size:17px}.comp span{font-size:13px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}.col{display:grid;gap:12px}
+.ramrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0;font-weight:700;color:var(--blue)}
+.flow i{font-style:normal;background:#e0f2fe;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.flow em{font-style:normal;color:var(--teal)}
+.quiz button{display:block;width:100%;text-align:left;margin:8px 0;background:#e0f2fe;color:var(--ink)}
+.quiz button.right{background:#bbf7d0}.quiz button.wrong{background:#fecaca}
+table{width:100%}td:first-child{text-align:left;font-weight:700;color:var(--blue)}
+</style></head>
+<body>
+<header><a class="back" href="index.html">← Trang chủ</a>
+<h1>🖥️ Phần cứng máy tính tương tác</h1>
+<p>Tin học 10 · Kết nối tri thức — Bấm vào từng linh kiện trên bo mạch để xem chức năng, thông số tiêu biểu và vai trò của nó trong hệ thống. Sau đó thử trả lời câu hỏi kiểm tra nhanh.</p></header>
+<div class="wrap"><div class="layout">
+<div>
+ <div class="board" id="board">
+  <div style="font-weight:800;color:var(--blue);margin-bottom:10px">BO MẠCH CHỦ (MAINBOARD) — bấm để khám phá</div>
+  <div class="grid2">
+   <div class="col">
+    <div class="comp" data-k="cpu"><b>🧠 CPU</b><span>Bộ xử lí trung tâm</span></div>
+    <div class="ramrow">
+      <div class="comp" data-k="ram"><b>▦ RAM</b><span>Bộ nhớ truy cập ngẫu nhiên</span></div>
+      <div class="comp" data-k="gpu"><b>🎮 GPU</b><span>Card đồ họa</span></div>
+    </div>
+    <div class="comp" data-k="main"><b>🔌 Bo mạch chủ</b><span>Mainboard — kết nối mọi linh kiện</span></div>
+   </div>
+   <div class="col">
+    <div class="comp" data-k="ssd"><b>💾 SSD</b><span>Ổ cứng thể rắn</span></div>
+    <div class="comp" data-k="hdd"><b>🗄️ HDD</b><span>Ổ cứng cơ học</span></div>
+    <div class="comp" data-k="psu"><b>⚡ Nguồn (PSU)</b><span>Cấp điện cho hệ thống</span></div>
+    <div class="comp" data-k="io"><b>⌨️ Thiết bị vào/ra</b><span>Bàn phím, chuột, màn hình</span></div>
+   </div>
+  </div>
+  <div class="flow"><span>Luồng dữ liệu:</span><i>Thiết bị vào</i><em>→</em><i>RAM</i><em>→</em><i>CPU xử lí</i><em>→</em><i>RAM</i><em>→</em><i>Thiết bị ra / Ổ cứng</i></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h2>So sánh nhanh SSD và HDD</h2>
+ <table><tr><th>Tiêu chí</th><th>SSD</th><th>HDD</th></tr>
+ <tr><td>Công nghệ</td><td>Chip nhớ flash, không bộ phận chuyển động</td><td>Đĩa từ quay + đầu đọc cơ học</td></tr>
+ <tr><td>Tốc độ đọc/ghi tiêu biểu</td><td>~500 MB/s (SATA) đến vài nghìn MB/s (NVMe)</td><td>~80–160 MB/s</td></tr>
+ <tr><td>Độ bền va đập</td><td>Cao</td><td>Thấp hơn</td></tr>
+ <tr><td>Giá mỗi GB</td><td>Cao hơn</td><td>Rẻ hơn</td></tr></table>
+ <p style="color:var(--mut)">Số liệu là khoảng tiêu biểu cho thiết bị phổ thông, dùng để so sánh tương đối khi học.</p></div>
+</div>
+<div class="panel">
+ <h2 id="t">Bấm một linh kiện để bắt đầu</h2>
+ <p id="d">Mỗi linh kiện đảm nhiệm một vai trò riêng: CPU xử lí, RAM giữ dữ liệu đang dùng, ổ cứng lưu trữ lâu dài, bo mạch chủ kết nối tất cả. Hãy bấm lần lượt để khám phá đủ 8 linh kiện.</p>
+ <div class="answer" id="fact">Tiến độ khám phá: 0/8 linh kiện</div>
+ <h2 style="margin-top:22px">Kiểm tra nhanh</h2>
+ <div class="quiz" id="quiz">
+  <p><b>Câu 1.</b> Khi tắt máy, dữ liệu trong bộ nhớ nào bị mất?</p>
+  <button data-ok="0">Ổ cứng SSD</button><button data-ok="1">RAM</button><button data-ok="0">Ổ cứng HDD</button>
+  <p><b>Câu 2.</b> Linh kiện nào thực hiện các phép tính và điều khiển hoạt động của máy?</p>
+  <button data-ok="0">RAM</button><button data-ok="0">Nguồn PSU</button><button data-ok="1">CPU</button>
+  <p id="score" style="font-weight:700;color:var(--blue)"></p>
+ </div>
+</div>
+</div></div>
+<footer>Bài Giảng Tương Tác · Tin học — Phần cứng máy tính · Thuật ngữ SGK Kết nối tri thức</footer>
+<script>
+const INFO={
+cpu:["🧠 CPU — Bộ xử lí trung tâm","CPU (Central Processing Unit) là “bộ não” của máy tính: thực hiện các phép tính số học, logic và điều khiển mọi hoạt động theo chương trình. Tốc độ thường đo bằng GHz (số chu kì mỗi giây), kèm số nhân (core) và số luồng (thread) — càng nhiều nhân, máy càng xử lí tốt nhiều việc cùng lúc."],
+ram:["▦ RAM — Bộ nhớ truy cập ngẫu nhiên","RAM (Random Access Memory) chứa chương trình và dữ liệu đang được CPU sử dụng. RAM truy cập rất nhanh nhưng là bộ nhớ tạm: tắt máy là mất dữ liệu. Dung lượng phổ biến hiện nay 8–32 GB; RAM càng lớn, mở càng nhiều ứng dụng cùng lúc mà không chậm."],
+gpu:["🎮 GPU — Bộ xử lí đồ họa","GPU (Graphics Processing Unit) chuyên xử lí hình ảnh: dựng khung hình game, video, mô hình 3D. GPU có hàng nghìn nhân nhỏ tính song song nên cũng được dùng cho trí tuệ nhân tạo và tính toán khoa học. Có loại tích hợp trong CPU và loại rời (card đồ họa) mạnh hơn."],
+main:["🔌 Bo mạch chủ (Mainboard)","Bo mạch chủ là bảng mạch lớn kết nối CPU, RAM, ổ cứng, card đồ họa và các cổng kết nối (USB, mạng, âm thanh). Mọi dữ liệu trao đổi giữa các linh kiện đều đi qua bo mạch chủ, vì vậy nó quyết định máy nâng cấp được tới đâu."],
+ssd:["💾 SSD — Ổ cứng thể rắn","SSD (Solid State Drive) lưu trữ dữ liệu lâu dài trên chip nhớ flash, không có bộ phận chuyển động nên nhanh, êm và bền va đập. Chuẩn NVMe cắm trực tiếp vào bo mạch chủ cho tốc độ vài nghìn MB/s, giúp máy khởi động và mở ứng dụng gần như tức thì."],
+hdd:["🗄️ HDD — Ổ cứng cơ học","HDD (Hard Disk Drive) lưu dữ liệu trên đĩa từ quay với đầu đọc di chuyển cơ học. HDD chậm hơn SSD nhiều lần nhưng rẻ theo dung lượng, phù hợp lưu trữ khối lượng lớn như phim, bản sao lưu. Vì có bộ phận chuyển động, HDD dễ hỏng khi va đập."],
+psu:["⚡ Nguồn (PSU)","PSU (Power Supply Unit) biến đổi điện xoay chiều từ lưới điện thành điện một chiều ở các mức điện áp linh kiện cần (12 V, 5 V, 3,3 V). Công suất nguồn đo bằng watt (W); nguồn đủ công suất và ổn định giúp máy chạy bền, tránh tắt đột ngột."],
+io:["⌨️ Thiết bị vào / ra","Thiết bị vào đưa dữ liệu vào máy: bàn phím, chuột, máy quét, micro, webcam. Thiết bị ra đưa kết quả ra ngoài: màn hình, máy in, loa. Một số thiết bị vừa vào vừa ra như màn hình cảm ứng, ổ đĩa quang."]};
+const seen=new Set();
+document.querySelectorAll('.comp').forEach(el=>el.onclick=()=>{
+ document.querySelectorAll('.comp').forEach(x=>x.classList.remove('on'));
+ el.classList.add('on');const k=el.dataset.k;seen.add(k);
+ document.getElementById('t').textContent=INFO[k][0];
+ document.getElementById('d').textContent=INFO[k][1];
+ document.getElementById('fact').textContent='Tiến độ khám phá: '+seen.size+'/8 linh kiện'+(seen.size===8?' — Đã khám phá đủ! 🎉':'');
+});
+let answered=0,correct=0;
+document.querySelectorAll('#quiz button').forEach(b=>b.onclick=()=>{
+ if(b.parentNode.dataset.done)return;
+ const group=[...b.parentNode.querySelectorAll('button')];
+ // buttons of same question are consecutive siblings until next <p>
+ let sibs=[],n=b;while(n&&n.tagName==='BUTTON'){sibs.push(n);n=n.previousElementSibling}
+ n=b.nextElementSibling;while(n&&n.tagName==='BUTTON'){sibs.push(n);n=n.nextElementSibling}
+ if(sibs.some(x=>x.dataset.done))return;
+ sibs.forEach(x=>{x.dataset.done=1;if(x.dataset.ok==='1')x.classList.add('right')});
+ if(b.dataset.ok!=='1')b.classList.add('wrong');else correct++;
+ answered++;
+ document.getElementById('score').textContent='Đã trả lời '+answered+'/2 câu · Đúng '+correct+' câu'+(answered===2?(correct===2?' — Xuất sắc! 🎉':' — Xem lại phần linh kiện ở trên nhé.'):'');
+});
+</script></body></html>

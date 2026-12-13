@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sách giáo khoa thành bài học hoạt hình — Mạng máy tính và Internet (Tin học 11)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>.quiz button{display:block;width:100%;text-align:left;margin:6px 0;background:#e0f2fe;color:var(--ink)}
+.quiz button.right{background:#bbf7d0}.quiz button.wrong{background:#fecaca}</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Sách giáo khoa thành bài học hoạt hình</h1>
+<p>Bài mẫu Tin học 11: <b>Mạng máy tính và Internet</b> — nội dung diễn giải lại theo chương trình SGK Kết nối tri thức, thuyết minh giọng Ngọc Huyền, hình động minh họa và câu hỏi kiểm tra nhanh trong bài.</p></header>
+<div class="wrap">
+<div class="stage" style="max-width:960px;margin:0 auto">
+<canvas id="cv" width="960" height="540" style="width:100%;height:auto"></canvas>
+<div style="padding:12px 16px;background:#082f49;color:#fff;min-height:52px;font-size:17px" id="sub">Bấm Phát để bắt đầu bài học.</div>
+<div style="padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<button id="play">▶ Phát</button>
+<input type="range" id="bar" min="0" max="1000" value="0" style="flex:1;min-width:160px">
+<span id="time">0:00 / 0:59</span>
+<label>Tốc độ <select id="speed"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select>×</label>
+</div></div>
+<div class="panel quiz" style="max-width:960px;margin:16px auto"><h2>Kiểm tra nhanh</h2><div id="quiz"></div>
+<div class="answer" id="score" style="display:none"></div></div>
+</div>
+<footer>Bài Giảng Tương Tác · Bài học hoạt hình tự dựng · Tiến độ học được lưu trên trình duyệt của bạn</footer>
+<script src="audio-mang-data.js"></script>
+<script>
+const segs=[
+ {src:window.AUDIO_MANG.seg1,dur:11.60,sub:'Mạng máy tính: các máy tính nối với nhau để chia sẻ máy in, tệp và cùng truy cập Internet.'},
+ {src:window.AUDIO_MANG.seg2,dur:10.96,sub:'Mạng LAN: các máy trong phòng nối vào switch — phạm vi nhỏ như một phòng, một tòa nhà.'},
+ {src:window.AUDIO_MANG.seg3,dur:10.40,sub:'Router (bộ định tuyến) nối mạng LAN với Internet, chọn đường đi cho dữ liệu.'},
+ {src:window.AUDIO_MANG.seg4,dur:12.92,sub:'Dữ liệu chia thành gói tin mang địa chỉ IP; DNS dịch tên miền thành địa chỉ IP.'},
+ {src:window.AUDIO_MANG.seg5,dur:13.65,sub:'Tóm lại: LAN — switch — router — Internet; gói tin + IP + DNS. Mời các em làm kiểm tra nhanh!'}];
+const total=segs.reduce((a,s)=>a+s.dur,0),starts=[];{let a=0;segs.forEach(s=>{starts.push(a);a+=s.dur;});}
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const audios=segs.map(s=>{const a=new Audio(s.src);a.preload='auto';return a;});
+let cur=0,playing=false,raf=null;
+const now=()=>starts[cur]+(audios[cur].currentTime||0);
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function pc(x,y,label){g.fillStyle='#0369a1';g.beginPath();g.roundRect(x-34,y-26,68,46,6);g.fill();
+ g.fillStyle='#bae6fd';g.fillRect(x-28,y-20,56,34);g.fillStyle='#0369a1';g.fillRect(x-4,y+20,8,10);g.fillRect(x-18,y+30,36,5);
+ g.fillStyle='#0f2a3d';g.font='15px sans-serif';g.textAlign='center';g.fillText(label,x,y+54);g.textAlign='left';}
+function box(x,y,w,h,label,sub,color){g.fillStyle=color;g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,12);g.fill();
+ g.fillStyle='#fff';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText(label,x,y+2);
+ g.font='14px sans-serif';g.fillText(sub,x,y+24);g.textAlign='left';}
+function link(x1,y1,x2,y2){g.strokeStyle='#0d9488';g.lineWidth=3;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+function packet(x,y){g.fillStyle='#f59e0b';g.beginPath();g.roundRect(x-16,y-11,32,22,5);g.fill();
+ g.fillStyle='#fff';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText('IP',x,y+4);g.textAlign='left';}
+function draw(t){
+ const W=960,H=540,scene=cur,ph=(t-starts[cur])/segs[cur].dur;
+ const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#e0f2fe');grd.addColorStop(1,'#f0fdfa');
+ g.fillStyle=grd;g.fillRect(0,0,W,H);
+ g.fillStyle='#0369a1';g.font='bold 30px sans-serif';
+ g.fillText(['MẠNG MÁY TÍNH LÀ GÌ?','MẠNG LAN & SWITCH','ROUTER — CỬA NGÕ RA INTERNET','GÓI TIN, ĐỊA CHỈ IP & DNS','TÓM LẠI'][scene],28,48);
+ const pcs=[[180,200],[180,380],[420,200],[420,380]];
+ if(scene===0){pcs.forEach((p,i)=>pc(p[0],p[1],'Máy '+(i+1)));
+  box(720,290,190,90,'🖨 Máy in','dùng chung','#0d9488');
+  pcs.forEach(p=>link(p[0]+40,p[1],625,290));
+  g.fillStyle='#0f2a3d';g.font='19px sans-serif';g.fillText('Chia sẻ máy in · chia sẻ tệp · cùng vào Internet',180,480);}
+ if(scene===1){pcs.forEach((p,i)=>pc(p[0],p[1],'Máy '+(i+1)));
+  box(700,290,200,96,'SWITCH','bộ chuyển mạch','#0369a1');
+  pcs.forEach(p=>link(p[0]+40,p[1],600,290));
+  const i=Math.floor(ph*4)%4,p=pcs[i];
+  packet(p[0]+40+(600-p[0]-40)*((ph*4)%1),p[1]+(290-p[1])*((ph*4)%1));
+  g.fillStyle='#0f2a3d';g.font='19px sans-serif';g.fillText('LAN = Local Area Network — mạng cục bộ',180,480);}
+ if(scene===2){box(200,290,230,110,'MẠNG LAN','phòng máy của lớp','#0369a1');
+  box(500,290,190,96,'ROUTER','bộ định tuyến','#0d9488');
+  g.strokeStyle='#0369a1';g.lineWidth=4;g.beginPath();g.arc(770,290,95,0,7);g.stroke();
+  g.beginPath();g.ellipse(770,290,45,95,0,0,7);g.stroke();
+  g.beginPath();g.moveTo(675,290);g.lineTo(865,290);g.stroke();
+  g.fillStyle='#0369a1';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('INTERNET',770,470);g.textAlign='left';
+  link(315,290,405,290);link(595,290,675,290);
+  packet(315+360*((ph*2)%1),290);
+  g.fillStyle='#0f2a3d';g.font='19px sans-serif';g.fillText('Router chọn đường đi tốt nhất cho dữ liệu',180,500);}
+ if(scene===3){pc(170,290,'Máy của em');
+  box(500,180,230,84,'DNS','dịch tên miền → IP','#0d9488');
+  box(790,360,220,96,'MÁY CHỦ','203.0.113.10','#0369a1');
+  g.fillStyle='#0f2a3d';g.font='19px sans-serif';
+  g.fillText('www.truonghoc.edu.vn',90,180);g.fillText('→ 203.0.113.10',400,120);
+  link(210,270,390,200);link(210,320,680,350);
+  const k=(ph*2)%1;packet(210+470*k,320+30*k);
+  g.fillText('Gói tin mang địa chỉ IP của máy đích',300,490);}
+ if(scene===4){const items=['LAN: mạng cục bộ, switch ở trung tâm','Router: nối LAN với Internet','Gói tin + địa chỉ IP: dữ liệu đi có địa chỉ','DNS: dịch tên miền thành địa chỉ IP'];
+  items.forEach((s,i)=>{if(ph*4>i){g.fillStyle='#ecfdf5';g.strokeStyle='#6ee7b7';g.lineWidth=2;
+   g.beginPath();g.roundRect(150,110+i*92,660,68,12);g.fill();g.stroke();
+   g.fillStyle='#065f46';g.font='bold 22px sans-serif';g.fillText('✓  '+s,185,153+i*92);}});}
+ document.getElementById('sub').textContent=segs[cur].sub;
+ document.getElementById('bar').value=Math.round(t/total*1000);
+ document.getElementById('time').textContent=fmt(t)+' / '+fmt(total);
+ localStorage.setItem('sach-hoat-hinh-tien-do',Math.round(t/total*100));
+}
+function tick(){draw(now());if(playing)raf=requestAnimationFrame(tick);}
+audios.forEach((a,i)=>a.addEventListener('ended',()=>{
+ if(i<segs.length-1){cur=i+1;audios[cur].playbackRate=+document.getElementById('speed').value;audios[cur].play();}
+ else{playing=false;document.getElementById('play').textContent='▶ Học lại';draw(total);}}));
+document.getElementById('play').onclick=e=>{
+ if(playing){audios[cur].pause();playing=false;e.target.textContent='▶ Phát';cancelAnimationFrame(raf);}
+ else{if(cur===segs.length-1&&audios[cur].ended){cur=0;audios.forEach(a=>a.currentTime=0);}
+  audios[cur].playbackRate=+document.getElementById('speed').value;audios[cur].play();
+  playing=true;e.target.textContent='⏸ Tạm dừng';tick();}};
+document.getElementById('speed').onchange=e=>audios[cur].playbackRate=+e.target.value;
+document.getElementById('bar').addEventListener('input',e=>{
+ const t=e.target.value/1000*total;let i=segs.length-1;while(i>0&&t<starts[i])i--;
+ audios.forEach(a=>a.pause());cur=i;audios[cur].currentTime=t-starts[cur];
+ if(playing)audios[cur].play();draw(t);});
+const saved=+localStorage.getItem('sach-hoat-hinh-tien-do')||0;
+if(saved>0&&saved<100){const t=saved/100*total;let i=segs.length-1;while(i>0&&t<starts[i])i--;
+ cur=i;audios[cur].currentTime=t-starts[cur];draw(t);
+ document.getElementById('sub').textContent='Đã khôi phục tiến độ lần học trước ('+saved+'%). Bấm Phát để học tiếp.';}
+else draw(0);
+// kiểm tra nhanh
+const QUIZ=[
+ ['Mạng LAN là mạng có phạm vi như thế nào?',['Toàn cầu','Nhỏ: một phòng, một tòa nhà','Một quốc gia','Giữa các châu lục'],1],
+ ['Thiết bị nào nối mạng LAN với Internet?',['Switch','Máy in','Router (bộ định tuyến)','Màn hình'],2],
+ ['Hệ thống DNS có nhiệm vụ gì?',['Tăng tốc máy tính','Dịch tên miền thành địa chỉ IP','Diệt virus','Lưu trữ tệp'],1]];
+let answered=0,correct=0;
+const qEl=document.getElementById('quiz');
+QUIZ.forEach(([q,opts,ans],qi)=>{
+ const d=document.createElement('div');d.innerHTML=`<p><b>Câu ${qi+1}.</b> ${q}</p>`;
+ opts.forEach((o,oi)=>{const b=document.createElement('button');b.textContent='ABCD'[oi]+'. '+o;
+  b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;answered++;
+   b.classList.add(oi===ans?'right':'wrong');
+   if(oi===ans)correct++;else d.children[ans+1].classList.add('right');
+   if(answered===QUIZ.length){const s=document.getElementById('score');s.style.display='block';
+    s.textContent=`Kết quả: đúng ${correct}/${QUIZ.length} câu.`+(correct===QUIZ.length?' Xuất sắc!':' Xem lại đoạn thuyết minh tương ứng rồi thử lại nhé.');}};
+  d.appendChild(b);});
+ qEl.appendChild(d);});
+window.__ready=true;
+</script></body></html>

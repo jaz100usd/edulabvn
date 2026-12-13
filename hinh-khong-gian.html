@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Góc giữa SC và mặt đáy — Hình học không gian 3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Góc giữa đường thẳng SC và mặt phẳng đáy</h1>
+<p>Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với mặt phẳng đáy và SA = 4. Tính góc giữa SC và mặt phẳng (ABCD). Kéo chuột để xoay mô hình, lăn chuột để phóng to.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage" id="stage"></div>
+<div class="panel"><h2>Lời giải từng bước</h2>
+<div class="step on"><p><b>Bước 1 — Nhận diện hình.</b> Đáy ABCD là hình vuông cạnh 4; SA ⊥ (ABCD), SA = 4. Cạnh cần xét là SC (màu đỏ).</p></div>
+<div class="step"><p><b>Bước 2 — Hình chiếu của SC lên đáy.</b> Vì SA ⊥ (ABCD) nên hình chiếu của S lên đáy là A; hình chiếu của C là chính C. Vậy hình chiếu của SC là AC (màu cam).</p>
+<p>Góc giữa SC và (ABCD) là góc giữa SC và AC, tức <span class="tex">\widehat{SCA}</span>.</p></div>
+<div class="step"><p><b>Bước 3 — Tính AC.</b> Đường chéo hình vuông cạnh 4:</p>
+<p><span class="tex">AC = 4\sqrt{2} \approx 5{,}66</span></p></div>
+<div class="step"><p><b>Bước 4 — Tam giác SAC vuông tại A</b> (SA ⊥ AC vì SA ⊥ mặt đáy):</p>
+<p><span class="tex">\tan\widehat{SCA} = \dfrac{SA}{AC} = \dfrac{4}{4\sqrt{2}} = \dfrac{\sqrt{2}}{2}</span></p></div>
+<div class="step"><p><b>Bước 5 — Kết luận.</b></p>
+<div class="answer">Góc giữa SC và mặt đáy ≈ <span id="ans">35,26°</span> (chính xác: arctan(√2/2)). Kiểm chứng độc lập bằng SymPy: AC = 4√2, SC = 4√3 ≈ 6,93, góc = 35,2644°.</div></div>
+<p><button class="ghost" id="prev">← Bước trước</button> <button id="next">Bước tiếp →</button> <span id="prog"></span></p>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Mô hình Three.js · Đáp số kiểm chứng bằng SymPy</footer>
+<script>
+window.addEventListener('load',()=>document.querySelectorAll('.tex').forEach(e=>katex.render(e.textContent,e)));
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xf0f9ff);
+const cam=new THREE.PerspectiveCamera(45,stage.clientWidth/440,0.1,100); cam.position.set(9,7,11);
+const ren=new THREE.WebGLRenderer({antialias:true}); ren.setSize(stage.clientWidth,440); stage.appendChild(ren.domElement);
+const ctl=new OrbitControls(cam,ren.domElement); ctl.target.set(2,1.6,2);
+scene.add(new THREE.AmbientLight(0xffffff,.85));
+const dl=new THREE.DirectionalLight(0xffffff,1.2); dl.position.set(6,12,4); scene.add(dl);
+const A=[0,0,0],B=[4,0,0],C=[4,0,4],D=[0,0,4],S=[0,4,0];
+function face(pts,color,op){const g=new THREE.BufferGeometry();const v=[];for(let i=1;i<pts.length-1;i++)v.push(...pts[0],...pts[i],...pts[i+1]);
+g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();
+const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,transparent:true,opacity:op,side:THREE.DoubleSide}));scene.add(m);return m;}
+const base=face([A,B,C,D],0x7dd3fc,.35);
+const sides=[face([S,A,B],0xbae6fd,.45),face([S,B,C],0xa5f3fc,.45),face([S,C,D],0xbae6fd,.45),face([S,D,A],0xa5f3fc,.45)];
+function edge(p,q,color,w=1){const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p),new THREE.Vector3(...q)]);
+const l=new THREE.Line(g,new THREE.LineBasicMaterial({color}));scene.add(l);return l;}
+[[A,B],[B,C],[C,D],[D,A],[S,B],[S,D]].forEach(([p,q])=>edge(p,q,0x0369a1));
+const eSA=edge(S,A,0x0d9488), eSC=edge(S,C,0xdc2626), eAC=edge(A,C,0xf59e0b);
+function label(t,p){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+x.font='bold 56px sans-serif';x.fillStyle='#0f2a3d';x.textAlign='center';x.fillText(t,48,62);
+const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));
+sp.position.set(p[0],p[1]+.35,p[2]);sp.scale.set(.8,.8,1);scene.add(sp);}
+[['A',A],['B',B],['C',C],['D',D],['S',S]].forEach(([t,p])=>label(t,p));
+// cung góc tại C giữa CA và CS
+const arcPts=[];const vCA=new THREE.Vector3(-4,0,-4).normalize(),vCS=new THREE.Vector3(-4,4,-4).normalize();
+for(let i=0;i<=30;i++){const v=vCA.clone().lerp(vCS,i/30).normalize().multiplyScalar(1.5);arcPts.push(new THREE.Vector3(4+v.x,v.y,4+v.z));}
+const arc=new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts),new THREE.LineBasicMaterial({color:0xdc2626}));
+arc.visible=false;scene.add(arc);
+const steps=[...document.querySelectorAll('.step')];let cur=0;
+function show(){steps.forEach((s,i)=>s.classList.toggle('on',i===cur));
+document.getElementById('prog').textContent=`Bước ${cur+1}/${steps.length}`;
+eAC.visible=cur>=1; arc.visible=cur>=1;
+base.material.opacity=cur===1?.65:.35;
+sides[1].material.opacity=sides[2].material.opacity=cur>=3?.15:.45;}
+document.getElementById('next').onclick=()=>{cur=Math.min(cur+1,steps.length-1);show();};
+document.getElementById('prev').onclick=()=>{cur=Math.max(cur-1,0);show();};
+show();
+(function loop(){requestAnimationFrame(loop);ctl.update();ren.render(scene,cam);})();
+window.__ready=true;
+</script></body></html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Điện phân nước — Phản ứng hóa học 3D</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Điện phân nước ở cấp độ phân tử</h1>
+<p>Kéo thanh tiến trình (hoặc bấm Phát) để xem hai phân tử nước tách ra và sắp xếp lại thành khí hiđro và khí oxi. Kéo chuột để xoay mô hình.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage" id="stage"></div>
+<div class="panel"><h2>Phương trình phản ứng</h2>
+<p style="font-size:20px;text-align:center"><b>2H₂O &nbsp;—điện phân→&nbsp; 2H₂↑ + O₂↑</b></p>
+<label>Tiến trình phản ứng: <b id="pv">0%</b></label>
+<input type="range" id="prog" min="0" max="100" value="0">
+<p><button id="play">▶ Phát</button></p>
+<div class="answer" id="step">Ban đầu: 2 phân tử nước H₂O. Mỗi phân tử gồm 1 nguyên tử oxi (đỏ) liên kết với 2 nguyên tử hiđro (trắng).</div>
+<h2>Đếm bảo toàn nguyên tử</h2>
+<table><tr><th>Nguyên tố</th><th>Chất tham gia</th><th>Sản phẩm</th><th>Kết luận</th></tr>
+<tr><td>Hiđro (H)</td><td>2 × 2 = 4</td><td>2 × 2 = 4</td><td>✓ Bảo toàn</td></tr>
+<tr><td>Oxi (O)</td><td>2 × 1 = 2</td><td>1 × 2 = 2</td><td>✓ Bảo toàn</td></tr></table>
+<p>Nguyên tử không tự sinh ra hay mất đi — chỉ có liên kết đứt ra và tạo thành liên kết mới. Thể tích khí H₂ thu được gấp đôi thể tích khí O₂ (tỉ lệ mol 2 : 1).</p>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Mô hình phân tử Three.js · Bảo toàn nguyên tử kiểm chứng bằng script</footer>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xf0f9ff);
+const cam=new THREE.PerspectiveCamera(45,stage.clientWidth/440,.1,100);cam.position.set(0,2.5,9);
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(stage.clientWidth,440);stage.appendChild(ren.domElement);
+const ctl=new OrbitControls(cam,ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,.9));
+const dl=new THREE.DirectionalLight(0xffffff,1.4);dl.position.set(5,8,6);scene.add(dl);
+// nguyên tử: [màu, bán kính, vị trí đầu, vị trí cuối]
+const defs=[
+ [0xdc2626,.52,[-1.7,0,0],[-.62,1.15,0]],   // O1
+ [0xdc2626,.52,[ 1.7,0,0],[ .62,1.15,0]],   // O2
+ [0xf8fafc,.34,[-2.45,.62,.25],[-2.75,-1.15,0]], // H1
+ [0xf8fafc,.34,[-.95,.62,-.25],[-2.05,-1.15,0]], // H2
+ [0xf8fafc,.34,[ .95,.62,.25],[ 2.05,-1.15,0]],  // H3
+ [0xf8fafc,.34,[ 2.45,.62,-.25],[ 2.75,-1.15,0]] // H4
+];
+const atoms=defs.map(([c,r])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),
+ new THREE.MeshStandardMaterial({color:c,roughness:.35}));scene.add(m);return m;});
+function bond(){const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1,12),
+ new THREE.MeshStandardMaterial({color:0x94a3b8,transparent:true}));scene.add(m);return m;}
+const oldBonds=[[0,2],[0,3],[1,4],[1,5]].map(bond);       // liên kết O–H đứt ra
+const newBonds=[[2,3],[4,5],[0,1]].map(bond);             // H–H, H–H, O=O tạo thành
+const up=new THREE.Vector3(0,1,0);
+function placeBond(m,p,q,op){const a=new THREE.Vector3(...p),b=new THREE.Vector3(...q);
+ const d=b.clone().sub(a);m.position.copy(a).addScaledVector(d,.5);
+ m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(up,d.normalize());
+ m.material.opacity=op;m.visible=op>.02;}
+const pos=defs.map(d=>[...d[2]]);
+function setProgress(t){
+ defs.forEach((d,i)=>{pos[i]=d[2].map((v,k)=>v+(d[3][k]-v)*t);atoms[i].position.set(...pos[i]);});
+ [[0,2],[0,3],[1,4],[1,5]].forEach((pr,i)=>placeBond(oldBonds[i],pos[pr[0]],pos[pr[1]],Math.max(0,1-t*1.6)));
+ [[2,3],[4,5],[0,1]].forEach((pr,i)=>placeBond(newBonds[i],pos[pr[0]],pos[pr[1]],Math.max(0,(t-.45)*1.9)));
+ document.getElementById('pv').textContent=Math.round(t*100)+'%';
+ const st=document.getElementById('step');
+ st.textContent = t<.25 ? 'Ban đầu: 2 phân tử nước H₂O. Mỗi phân tử gồm 1 nguyên tử oxi (đỏ) liên kết với 2 nguyên tử hiđro (trắng).'
+  : t<.6 ? 'Dòng điện một chiều cung cấp năng lượng: các liên kết O–H trong phân tử nước đứt ra, nguyên tử H và O tách rời.'
+  : t<.95 ? 'Các nguyên tử sắp xếp lại: hai nguyên tử H ghép thành phân tử H₂, hai nguyên tử O ghép thành phân tử O₂.'
+  : 'Kết thúc: thu được 2 phân tử H₂ (khí hiđro, ở cực âm) và 1 phân tử O₂ (khí oxi, ở cực dương). Số nguyên tử H và O trước — sau bằng nhau.';
+}
+const slider=document.getElementById('prog');
+slider.addEventListener('input',()=>setProgress(slider.value/100));
+let playing=false;
+document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ Tạm dừng':'▶ Phát';
+ if(playing&&+slider.value>=100)slider.value=0;};
+setProgress(0);
+(function loop(){requestAnimationFrame(loop);
+ if(playing){slider.value=Math.min(100,+slider.value+.45);setProgress(slider.value/100);
+  if(+slider.value>=100){playing=false;document.getElementById('play').textContent='▶ Phát lại';}}
+ ctl.update();ren.render(scene,cam);})();
+window.__ready=true;
+</script></body></html>

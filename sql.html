@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Truy vấn SQL chạy thật — Tin học tương tác</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="lib/sqljs/sql-wasm.js"></script>
+<script src="lib/sqljs/sql-wasm-b64.js"></script>
+<style>textarea{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:12px}
+.preset{margin:0 8px 8px 0;background:#e0f2fe;color:var(--blue)}
+#result{overflow:auto}#result table{width:100%}#result th{background:#e0f2fe}
+.err{color:#b91c1c;font-weight:600}</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Truy vấn SQL chạy thật trên dữ liệu mẫu</h1>
+<p>Cơ sở dữ liệu lớp học chạy ngay trong trình duyệt (SQLite qua WebAssembly). Bấm một truy vấn mẫu hoặc tự viết câu SELECT rồi bấm Chạy.</p></header>
+<div class="wrap"><div class="layout">
+<div class="panel"><h2>Bảng dữ liệu mẫu</h2>
+<p><b>hoc_sinh</b> (ma, ho_ten, lop, diem_tb) — 10 học sinh<br>
+<b>mon_hoc</b> (ma, ten_mon, giao_vien) — 4 môn<br>
+<b>diem</b> (ma_hs, ma_mon, diem) — điểm từng môn</p>
+<h2>Truy vấn mẫu</h2>
+<div id="presets"></div>
+<textarea id="sql" rows="6">SELECT ho_ten, lop, diem_tb
+FROM hoc_sinh
+WHERE diem_tb >= 8.0
+ORDER BY diem_tb DESC;</textarea>
+<p><button id="run">▶ Chạy truy vấn</button> <span id="status">Đang nạp cơ sở dữ liệu…</span></p>
+</div>
+<div class="panel"><h2>Kết quả</h2><div id="result"><p>Chưa chạy truy vấn nào.</p></div>
+<h2>Giải thích</h2>
+<p><b>SELECT</b> chọn cột cần lấy · <b>FROM</b> chỉ định bảng · <b>WHERE</b> lọc hàng theo điều kiện · <b>ORDER BY … DESC</b> sắp xếp giảm dần · <b>JOIN</b> nối hai bảng theo khóa · <b>GROUP BY</b> gom nhóm để tính trung bình, đếm số lượng.</p>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · SQLite (sql.js) chạy trong trình duyệt · Dữ liệu mẫu tự tạo</footer>
+<script>
+const PRESETS=[
+ ['Học sinh giỏi (điểm TB ≥ 8)',"SELECT ho_ten, lop, diem_tb\nFROM hoc_sinh\nWHERE diem_tb >= 8.0\nORDER BY diem_tb DESC;"],
+ ['Đếm học sinh mỗi lớp',"SELECT lop, COUNT(*) AS so_hoc_sinh, ROUND(AVG(diem_tb),2) AS diem_tb_lop\nFROM hoc_sinh\nGROUP BY lop\nORDER BY lop;"],
+ ['Điểm Tin học của từng học sinh (JOIN)',"SELECT hs.ho_ten, hs.lop, d.diem\nFROM diem d\nJOIN hoc_sinh hs ON hs.ma = d.ma_hs\nJOIN mon_hoc mh ON mh.ma = d.ma_mon\nWHERE mh.ten_mon = 'Tin học'\nORDER BY d.diem DESC;"],
+ ['Điểm trung bình từng môn',"SELECT mh.ten_mon, mh.giao_vien, ROUND(AVG(d.diem),2) AS diem_trung_binh\nFROM diem d\nJOIN mon_hoc mh ON mh.ma = d.ma_mon\nGROUP BY mh.ten_mon, mh.giao_vien\nORDER BY diem_trung_binh DESC;"]];
+let db=null;
+const presetsEl=document.getElementById('presets');
+PRESETS.forEach(([name,q])=>{const b=document.createElement('button');b.className='preset';b.textContent=name;
+ b.onclick=()=>{document.getElementById('sql').value=q;run();};presetsEl.appendChild(b);});
+function run(){
+ if(!db)return;
+ const q=document.getElementById('sql').value.trim();
+ const res=document.getElementById('result');
+ if(!/^select\b/i.test(q)){res.innerHTML='<p class="err">Bài học này chỉ chạy câu SELECT để bảo vệ dữ liệu mẫu. Hãy thử một câu truy vấn SELECT nhé.</p>';return;}
+ try{
+  const out=db.exec(q);
+  if(!out.length){res.innerHTML='<p>Truy vấn chạy xong, không có hàng nào thỏa điều kiện.</p>';return;}
+  const {columns,values}=out[0];
+  res.innerHTML='<table><tr>'+columns.map(c=>`<th>${c}</th>`).join('')+'</tr>'+
+   values.map(r=>'<tr>'+r.map(v=>`<td>${v===null?'':v}</td>`).join('')+'</tr>').join('')+'</table>'+
+   `<p><b>${values.length}</b> hàng kết quả.</p>`;
+ }catch(e){res.innerHTML='<p class="err">Lỗi SQL: '+e.message+'</p>';}
+}
+document.getElementById('run').onclick=run;
+initSqlJs({wasmBinary:Uint8Array.from(atob(window.SQL_WASM_B64),c=>c.charCodeAt(0))}).then(SQL=>{
+ db=new SQL.Database();
+ db.run(`CREATE TABLE hoc_sinh(ma INTEGER PRIMARY KEY, ho_ten TEXT, lop TEXT, diem_tb REAL);
+ CREATE TABLE mon_hoc(ma INTEGER PRIMARY KEY, ten_mon TEXT, giao_vien TEXT);
+ CREATE TABLE diem(ma_hs INTEGER, ma_mon INTEGER, diem REAL);
+ INSERT INTO hoc_sinh VALUES
+ (1,'Nguyễn Văn An','11/1',8.6),(2,'Trần Thị Bình','11/1',7.9),(3,'Lê Văn Cường','11/1',9.1),
+ (4,'Phạm Thu Dung','11/2',8.2),(5,'Hoàng Minh Đức','11/2',6.8),(6,'Vũ Thanh Hà','11/2',8.9),
+ (7,'Đỗ Quốc Huy','11/1',7.4),(8,'Bùi Ngọc Lan','11/3',9.4),(9,'Ngô Văn Nam','11/3',7.1),
+ (10,'Đặng Mai Phương','11/3',8.4);
+ INSERT INTO mon_hoc VALUES (1,'Tin học','Thầy Hưng'),(2,'Toán','Cô Mai'),(3,'Vật lí','Thầy Duy'),(4,'Hóa học','Cô Hạnh');
+ INSERT INTO diem VALUES
+ (1,1,9.0),(2,1,8.0),(3,1,9.5),(4,1,8.5),(5,1,7.0),(6,1,9.0),(7,1,7.5),(8,1,10.0),(9,1,6.5),(10,1,8.5),
+ (1,2,8.5),(3,2,9.0),(6,2,8.0),(8,2,9.5),(1,3,8.0),(4,3,7.5),(8,3,9.0),(2,4,7.0),(6,4,9.0),(10,4,8.0);`);
+ document.getElementById('status').textContent='Sẵn sàng ✓';
+ run();window.__ready=true;
+}).catch(e=>{document.getElementById('status').textContent='Không nạp được cơ sở dữ liệu: '+e.message;});
+</script></body></html>

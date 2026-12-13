@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thuật toán sắp xếp tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+#bars{display:flex;align-items:flex-end;gap:6px;height:340px;padding:18px;background:linear-gradient(180deg,#f0f9ff,#ecfdf5)}
+.bar{flex:1;background:linear-gradient(180deg,#38bdf8,#0369a1);border-radius:8px 8px 0 0;color:#fff;font-weight:800;text-align:center;padding-top:6px;transition:height .25s,background .15s;min-height:34px}
+.bar.cmp{background:linear-gradient(180deg,#fbbf24,#d97706)}
+.bar.swap{background:linear-gradient(180deg,#f87171,#dc2626)}
+.bar.done{background:linear-gradient(180deg,#2dd4bf,#0d9488)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+select{padding:9px;border-radius:9px;border:1px solid var(--line);font-weight:600;color:var(--blue)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.stats div{background:#e0f2fe;border-radius:10px;padding:10px}.stats b{display:block;font-size:22px;color:var(--blue)}
+pre{background:#f0f9ff;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;line-height:1.55}
+</style></head>
+<body>
+<header><a class="back" href="index.html">← Trang chủ</a>
+<h1>🔢 Thuật toán sắp xếp tương tác</h1>
+<p>Tin học 11 · Kết nối tri thức — Xem từng bước so sánh và hoán đổi của ba thuật toán sắp xếp cơ bản: nổi bọt, chọn và chèn. Đếm số lần so sánh/hoán đổi để cảm nhận độ phức tạp.</p></header>
+<div class="wrap"><div class="layout">
+<div>
+ <div class="stage"><div id="bars"></div></div>
+ <div class="controls">
+  <select id="algo">
+   <option value="bubble">Sắp xếp nổi bọt (Bubble sort)</option>
+   <option value="selection">Sắp xếp chọn (Selection sort)</option>
+   <option value="insertion">Sắp xếp chèn (Insertion sort)</option>
+  </select>
+  <button id="play">▶ Chạy tự động</button>
+  <button id="step" class="ghost">Bước tiếp →</button>
+  <button id="shuffle" class="ghost">🔀 Dữ liệu mới</button>
+  <button id="reset" class="ghost">↺ Đặt lại</button>
+ </div>
+ <div class="stats">
+  <div><b id="nCmp">0</b>lần so sánh</div>
+  <div><b id="nSwap">0</b>lần hoán đổi/dịch</div>
+  <div><b id="nStep">0</b>bước đã chạy</div>
+ </div>
+</div>
+<div class="panel">
+ <h2 id="algoName">Sắp xếp nổi bọt</h2>
+ <p id="algoDesc"></p>
+ <div class="answer" id="msg">Bấm “Chạy tự động” hoặc “Bước tiếp” để bắt đầu. Cột vàng = đang so sánh, cột đỏ = hoán đổi, cột xanh ngọc = đã đúng vị trí cuối.</div>
+ <h2 style="margin-top:20px">Mã giả</h2>
+ <pre id="pseudo"></pre>
+ <p style="color:var(--mut)">Cả ba thuật toán đều có độ phức tạp thời gian O(n²) ở trường hợp trung bình/xấu nhất với n phần tử — phù hợp dữ liệu nhỏ và để học nguyên lí; dữ liệu lớn dùng thuật toán nhanh hơn như sắp xếp trộn (merge sort) O(n log n).</p>
+</div>
+</div></div>
+<footer>Bài Giảng Tương Tác · Tin học — Thuật toán sắp xếp · Thuật ngữ SGK Kết nối tri thức</footer>
+<script>
+const META={
+bubble:["Sắp xếp nổi bọt (Bubble sort)","Lặp lại việc duyệt dãy từ đầu đến cuối: hai phần tử kề nhau sai thứ tự thì hoán đổi. Sau mỗi lượt duyệt, phần tử lớn nhất “nổi” lên cuối dãy và được cố định. Dừng khi một lượt duyệt không còn hoán đổi nào.",
+"lặp:\n  đã_hoán_đổi = sai\n  với i từ 0 đến n-2:\n    nếu a[i] > a[i+1]:\n      hoán đổi a[i], a[i+1]\n      đã_hoán_đổi = đúng\nđến khi đã_hoán_đổi = sai"],
+selection:["Sắp xếp chọn (Selection sort)","Ở mỗi lượt, tìm phần tử nhỏ nhất trong phần chưa sắp xếp rồi đưa về đầu phần đó. Sau k lượt, k phần tử đầu dãy đã đúng vị trí cuối cùng. Số lần hoán đổi ít, nhưng luôn phải quét tìm phần tử nhỏ nhất.",
+"với i từ 0 đến n-2:\n  m = vị trí nhỏ nhất trong a[i..n-1]\n  hoán đổi a[i], a[m]"],
+insertion:["Sắp xếp chèn (Insertion sort)","Giống xếp bài trên tay: lấy từng phần tử, dịch các phần tử lớn hơn sang phải để chèn nó vào đúng chỗ trong phần đã sắp xếp ở phía trước. Rất nhanh khi dãy gần như đã có thứ tự.",
+"với i từ 1 đến n-1:\n  x = a[i]; j = i-1\n  khi j ≥ 0 và a[j] > x:\n    a[j+1] = a[j]; j = j-1\n  a[j+1] = x"]};
+// Mỗi bước: {a:[...], cmp:[i,j], swap:[i,j], done:[chỉ số đã cố định], msg}
+function genSteps(kind,orig){
+ const a=orig.slice(),steps=[],n=a.length;let cmp=0,swap=0;
+ const push=(c,s,done,msg)=>steps.push({a:a.slice(),cmp:c,swap:s,done:done.slice(),msg,nCmp:cmp,nSwap:swap});
+ if(kind==='bubble'){const done=[];
+  for(let end=n-1;end>0;end--){let swapped=false;
+   for(let i=0;i<end;i++){cmp++;push([i,i+1],null,done,`So sánh a[${i}]=${a[i]} với a[${i+1}]=${a[i+1]}`);
+    if(a[i]>a[i+1]){[a[i],a[i+1]]=[a[i+1],a[i]];swap++;swapped=true;push(null,[i,i+1],done,`Sai thứ tự → hoán đổi thành ${a[i]} và ${a[i+1]}`);}}
+   done.push(end);push(null,null,done,`Phần tử ${a[end]} đã “nổi” về đúng vị trí cuối.`);
+   if(!swapped)break;}
+ }else if(kind==='selection'){const done=[];
+  for(let i=0;i<n-1;i++){let m=i;
+   for(let j=i+1;j<n;j++){cmp++;push([m,j],null,done,`Tìm nhỏ nhất: so sánh a[${m}]=${a[m]} với a[${j}]=${a[j]}`);
+    if(a[j]<a[m])m=j;}
+   if(m!==i){[a[i],a[m]]=[a[m],a[i]];swap++;push(null,[i,m],done,`Đưa phần tử nhỏ nhất ${a[i]} về vị trí ${i}.`);}
+   done.push(i);push(null,null,done,`Vị trí ${i} đã cố định với giá trị ${a[i]}.`);}
+ }else{const done=[];
+  for(let i=1;i<n;i++){const x=a[i];let j=i-1;
+   push([i],null,done,`Lấy phần tử ${x} ở vị trí ${i} để chèn vào phần đã sắp xếp phía trước.`);
+   while(j>=0){cmp++;push([j,j+1],null,done,`So sánh ${x} với a[${j}]=${a[j]}`);
+    if(a[j]>x){a[j+1]=a[j];swap++;push(null,[j,j+1],done,`Dịch ${a[j]} sang phải một vị trí.`);j--;}else break;}
+   a[j+1]=x;push(null,[j+1],done,`Chèn ${x} vào vị trí ${j+1}.`);}
+ }
+ push(null,null,a.map((_,i)=>i),`Hoàn thành! Dãy đã tăng dần: ${a.join(', ')}. Tổng ${cmp} lần so sánh, ${swap} lần hoán đổi/dịch.`);
+ return steps;
+}
+let data=[],steps=[],idx=-1,timer=null;
+const $=id=>document.getElementById(id);
+function render(st){
+ const max=Math.max(...st.a);
+ $('bars').innerHTML=st.a.map((v,i)=>{
+  let cls='bar';if(st.done.includes(i))cls+=' done';
+  if(st.cmp&&st.cmp.includes(i))cls+=' cmp';
+  if(st.swap&&st.swap.includes(i))cls+=' swap';
+  return `<div class="${cls}" style="height:${Math.round(v/max*92)}%">${v}</div>`}).join('');
+ $('msg').textContent=st.msg;$('nCmp').textContent=st.nCmp;$('nSwap').textContent=st.nSwap;
+ $('nStep').textContent=Math.max(idx+1,0)+' / '+steps.length;
+}
+function setup(newData){
+ stop();if(newData)data=newData;
+ steps=genSteps($('algo').value,data);idx=-1;
+ const m=META[$('algo').value];
+ $('algoName').textContent=m[0];$('algoDesc').textContent=m[1];$('pseudo').textContent=m[2];
+ render({a:data,cmp:null,swap:null,done:[],msg:'Dãy ban đầu: '+data.join(', ')+'. Bấm “Chạy tự động” hoặc “Bước tiếp”.',nCmp:0,nSwap:0});
+}
+function next(){if(idx<steps.length-1){idx++;render(steps[idx]);}if(idx>=steps.length-1)stop();}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Chạy tự động';}}
+$('play').onclick=()=>{if(timer){stop();return;}
+ if(idx>=steps.length-1)setup();
+ $('play').textContent='⏸ Tạm dừng';timer=setInterval(next,650);};
+$('step').onclick=()=>{stop();next();};
+$('reset').onclick=()=>setup();
+$('shuffle').onclick=()=>{const s=new Set();while(s.size<10)s.add(5+Math.floor(Math.random()*90));setup([...s]);};
+$('algo').onchange=()=>setup();
+setup([42,17,68,9,55,23,81,34,12,60]);
+</script></body></html>

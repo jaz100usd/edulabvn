@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chuyển động ném ngang — Video bài giảng Vật lí</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Video bài giảng: Chuyển động ném ngang</h1>
+<p>Bài toán: ném vật theo phương ngang từ độ cao 45 m, vận tốc ban đầu 20 m/s, g = 10 m/s². Tính thời gian rơi, tầm bay xa và vận tốc khi chạm đất. Lời giảng: CIT Voice Studio, giọng Ngọc Huyền.</p></header>
+<div class="wrap">
+<div class="stage" style="max-width:960px;margin:0 auto">
+<canvas id="cv" width="960" height="540" style="width:100%;height:auto"></canvas>
+<div style="padding:12px 16px;background:#082f49;color:#fff;min-height:52px;font-size:17px" id="sub">Bấm Phát để xem bài giảng.</div>
+<div style="padding:12px 16px;display:flex;gap:12px;align-items:center">
+<button id="play">▶ Phát</button>
+<input type="range" id="bar" min="0" max="1000" value="0" style="flex:1">
+<span id="time">0:00 / 0:44</span></div>
+<p style="text-align:center"><a class="btn" id="dlmp4" href="#" download="video-nem-ngang.mp4">⬇ Tải video MP4</a></p></div>
+<div class="panel" style="max-width:960px;margin:16px auto"><h2>Đáp số (kiểm chứng bằng SymPy)</h2>
+<div class="answer">Thời gian rơi t = 3 s · Tầm bay xa L = 60 m · Vận tốc chạm đất ≈ 36,1 m/s, hợp phương ngang góc ≈ 56,3°.</div></div>
+</div>
+<footer>Bài Giảng Tương Tác · Hoạt hình Canvas đồng bộ lời giảng + phụ đề tiếng Việt</footer>
+<script src="audio-data.js"></script>
+<script src="video-nem-ngang-mp4.js"></script>
+<script>
+const segs=[
+ {src:window.AUDIO_NEM_NGANG.seg1,dur:10.72,sub:'Chào các em. Hôm nay chúng ta giải bài toán chuyển động ném ngang: ném vật từ độ cao 45 m, vận tốc ban đầu 20 m/s, g = 10 m/s².'},
+ {src:window.AUDIO_NEM_NGANG.seg2,dur:6.48,sub:'Theo phương ngang, vật chuyển động thẳng đều với vận tốc không đổi 20 m/s.'},
+ {src:window.AUDIO_NEM_NGANG.seg3,dur:7.60,sub:'Theo phương thẳng đứng, vật rơi tự do: h = ½gt² → t = √(2h/g) = 3 giây.'},
+ {src:window.AUDIO_NEM_NGANG.seg4,dur:4.32,sub:'Tầm bay xa L = v₀·t = 20 × 3 = 60 mét.'},
+ {src:window.AUDIO_NEM_NGANG.seg5,dur:15.34,sub:'Khi chạm đất: v_y = gt = 30 m/s; v = √(20² + 30²) ≈ 36,1 m/s, hợp phương ngang góc ≈ 56,3°. Cảm ơn các em đã theo dõi!'}];
+const total=segs.reduce((a,s)=>a+s.dur,0);
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const audios=segs.map(s=>{const a=new Audio(s.src);a.preload='auto';return a;});
+let cur=0,playing=false,raf=null;
+const starts=[];{let a=0;segs.forEach(s=>{starts.push(a);a+=s.dur;});}
+function now(){return starts[cur]+(audios[cur].currentTime||0);}
+function fmt(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');}
+function draw(t){
+ const W=960,H=540;g.clearRect(0,0,W,H);
+ const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#e0f2fe');grd.addColorStop(1,'#f0fdfa');
+ g.fillStyle=grd;g.fillRect(0,0,W,H);
+ g.fillStyle='#0369a1';g.font='bold 30px sans-serif';g.fillText('CHUYỂN ĐỘNG NÉM NGANG',28,46);
+ // mặt đất + vách
+ const groundY=470,cliffX=150,topY=150;
+ g.fillStyle='#a7f3d0';g.fillRect(0,groundY,W,H-groundY);
+ g.fillStyle='#94a3b8';g.fillRect(0,topY,cliffX,groundY-topY);
+ g.fillStyle='#0f2a3d';g.font='18px sans-serif';
+ g.fillText('h = 45 m',18,topY+90);g.fillText('v₀ = 20 m/s →',cliffX-40,topY-16);
+ // quỹ đạo: x 0..60m -> cliffX..860 ; y 0..45 -> groundY..topY
+ const X=m=>cliffX+m*(710/60), Y=m=>groundY-m*((groundY-topY)/45);
+ g.strokeStyle='#f59e0b';g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();
+ for(let i=0;i<=60;i++){const tt=i/20,yy=45-5*tt*tt;i?g.lineTo(X(i),Y(yy)):g.moveTo(X(i),Y(yy));}
+ g.stroke();g.setLineDash([]);
+ // tiến trình bay: đoạn 2..4 (starts[1]..starts[4]) ánh xạ 0..3s
+ let ft=0;const f0=starts[1],f1=starts[4];
+ if(t>f0)ft=Math.min(3,(t-f0)/(f1-f0)*3);
+ const bx=20*ft,by=45-5*ft*ft;
+ g.fillStyle='#dc2626';g.beginPath();g.arc(X(bx),Y(by),13,0,7);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+ // vectơ vận tốc
+ if(ft>0&&ft<3){g.strokeStyle='#0d9488';g.lineWidth=4;g.beginPath();
+  g.moveTo(X(bx),Y(by));g.lineTo(X(bx)+40,Y(by));g.stroke();
+  g.beginPath();g.moveTo(X(bx),Y(by));g.lineTo(X(bx),Y(by)+10*ft*2.2);g.stroke();
+  g.fillStyle='#0d9488';g.font='bold 16px sans-serif';
+  g.fillText('vₓ',X(bx)+44,Y(by)+5);g.fillText('v_y',X(bx)+8,Y(by)+10*ft*2.2);}
+ g.fillStyle='#0f2a3d';g.font='18px sans-serif';
+ g.fillText('0 m',cliffX-14,groundY+28);g.fillText('60 m',X(60)-20,groundY+28);
+ if(t>=starts[3]){g.strokeStyle='#0369a1';g.lineWidth=3;g.beginPath();
+  g.moveTo(cliffX,groundY+42);g.lineTo(X(60),groundY+42);g.stroke();
+  g.fillStyle='#0369a1';g.font='bold 20px sans-serif';g.fillText('L = 60 m',430,groundY+66);}
+ if(t>=starts[4]){g.fillStyle='#ecfdf5';g.strokeStyle='#6ee7b7';g.lineWidth=2;
+  g.beginPath();g.roundRect(520,60,412,118,12);g.fill();g.stroke();
+  g.fillStyle='#065f46';g.font='bold 21px sans-serif';
+  g.fillText('t = 3 s   ·   L = 60 m',545,100);
+  g.fillText('v ≈ 36,1 m/s,  góc ≈ 56,3°',545,138);}
+ document.getElementById('sub').textContent=segs[cur].sub;
+ document.getElementById('bar').value=Math.round(t/total*1000);
+ document.getElementById('time').textContent=fmt(t)+' / '+fmt(total);
+}
+function tick(){draw(now());if(playing)raf=requestAnimationFrame(tick);}
+audios.forEach((a,i)=>a.addEventListener('ended',()=>{
+ if(i<segs.length-1){cur=i+1;audios[cur].play();}
+ else{playing=false;document.getElementById('play').textContent='▶ Phát lại';draw(total);}}));
+document.getElementById('play').onclick=e=>{
+ if(playing){audios[cur].pause();playing=false;e.target.textContent='▶ Phát';cancelAnimationFrame(raf);}
+ else{if(cur===segs.length-1&&audios[cur].ended){cur=0;audios.forEach(a=>a.currentTime=0);}
+  audios[cur].play();playing=true;e.target.textContent='⏸ Tạm dừng';tick();}};
+document.getElementById('bar').addEventListener('input',e=>{
+ const t=e.target.value/1000*total;let i=segs.length-1;
+ while(i>0&&t<starts[i])i--;
+ audios.forEach(a=>a.pause());cur=i;audios[cur].currentTime=t-starts[cur];
+ if(playing)audios[cur].play();draw(t);});
+draw(0);window.__ready=true;
+</script><script>document.getElementById("dlmp4").addEventListener("click",function(e){if(!this.dataset.ready){e.preventDefault();var bin=atob(window.VIDEO_MP4_B64),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);this.href=URL.createObjectURL(new Blob([arr],{type:"video/mp4"}));this.dataset.ready=1;this.click();}});</script>
+</body></html>
