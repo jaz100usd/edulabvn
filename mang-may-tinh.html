@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mạng máy tính tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+#net{width:100%;height:auto;display:block;background:linear-gradient(180deg,#f0f9ff,#ecfdf5)}
+.node{cursor:pointer}
+.node rect{fill:#fff;stroke:#38bdf8;stroke-width:2.5}
+.node.sel rect{stroke:#0d9488;stroke-width:4}
+.node text{font-family:system-ui,"Segoe UI",Roboto,sans-serif;fill:#0f2a3d}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.stats div{background:#e0f2fe;border-radius:10px;padding:10px}.stats b{display:block;font-size:20px;color:var(--blue)}
+.quiz button{display:block;width:100%;text-align:left;margin:6px 0;background:#e0f2fe;color:var(--blue)}
+.quiz button.right{background:#ccfbf1;color:#115e59}
+.quiz button.wrong{background:#fee2e2;color:#991b1b}
+</style></head>
+<body>
+<header><a class="back" href="index.html">← Trang chủ</a>
+<h1>🌐 Mạng máy tính: gói tin đi như thế nào?</h1>
+<p>Tin học 11 · Kết nối tri thức — Bấm vào từng thiết bị để xem chức năng, rồi chạy mô phỏng mở một trang web: máy khách hỏi DNS, gửi yêu cầu qua switch – router – Internet tới máy chủ và nhận trang trả về theo mô hình khách – chủ (client–server).</p></header>
+<div class="wrap"><div class="layout">
+<div>
+ <div class="stage"><svg id="net" viewBox="0 0 920 380" role="img" aria-label="Sơ đồ mạng: máy khách, switch, router, Internet, máy chủ DNS và máy chủ web">
+  <line x1="150" y1="200" x2="300" y2="200" stroke="#7dd3fc" stroke-width="4"/>
+  <line x1="400" y1="200" x2="500" y2="200" stroke="#7dd3fc" stroke-width="4"/>
+  <line x1="600" y1="200" x2="700" y2="120" stroke="#7dd3fc" stroke-width="4"/>
+  <line x1="600" y1="200" x2="700" y2="285" stroke="#7dd3fc" stroke-width="4"/>
+  <g class="node" data-k="client"><rect x="30" y="150" width="120" height="100" rx="14"/>
+   <text x="90" y="192" text-anchor="middle" font-size="34">💻</text>
+   <text x="90" y="222" text-anchor="middle" font-weight="700" font-size="16">Máy khách</text>
+   <text x="90" y="241" text-anchor="middle" font-size="12" fill="#4b6b7f">client · 192.168.1.10</text></g>
+  <g class="node" data-k="switch"><rect x="300" y="155" width="100" height="90" rx="14"/>
+   <text x="350" y="194" text-anchor="middle" font-size="30">🔀</text>
+   <text x="350" y="222" text-anchor="middle" font-weight="700" font-size="16">Switch</text>
+   <text x="350" y="239" text-anchor="middle" font-size="12" fill="#4b6b7f">mạng LAN</text></g>
+  <g class="node" data-k="router"><rect x="500" y="155" width="100" height="90" rx="14"/>
+   <text x="550" y="194" text-anchor="middle" font-size="30">📡</text>
+   <text x="550" y="222" text-anchor="middle" font-weight="700" font-size="16">Router</text>
+   <text x="550" y="239" text-anchor="middle" font-size="12" fill="#4b6b7f">cổng ra Internet</text></g>
+  <g class="node" data-k="dns"><rect x="700" y="70" width="170" height="95" rx="14"/>
+   <text x="785" y="108" text-anchor="middle" font-size="28">📖</text>
+   <text x="785" y="135" text-anchor="middle" font-weight="700" font-size="16">Máy chủ DNS</text>
+   <text x="785" y="153" text-anchor="middle" font-size="12" fill="#4b6b7f">tên miền → địa chỉ IP</text></g>
+  <g class="node" data-k="server"><rect x="700" y="238" width="170" height="95" rx="14"/>
+   <text x="785" y="276" text-anchor="middle" font-size="28">🖥️</text>
+   <text x="785" y="303" text-anchor="middle" font-weight="700" font-size="16">Máy chủ web</text>
+   <text x="785" y="321" text-anchor="middle" font-size="12" fill="#4b6b7f">server · 203.0.113.25</text></g>
+  <text x="648" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#0369a1">Internet</text>
+  <circle id="packet" r="13" cx="90" cy="200" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+  <text id="packetLabel" x="90" y="176" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e"></text>
+ </svg></div>
+ <div class="controls">
+  <button id="play">▶ Chạy mô phỏng mở trang web</button>
+  <button id="step" class="ghost">Bước tiếp →</button>
+  <button id="reset" class="ghost">↺ Đặt lại</button>
+ </div>
+ <div class="stats">
+  <div><b id="nStep">0 / 8</b>bước</div>
+  <div><b id="nHop">0</b>chặng gói tin đã đi</div>
+  <div><b id="nProto">—</b>giao thức đang dùng</div>
+ </div>
+</div>
+<div class="panel">
+ <h2 id="infoName">Bấm vào một thiết bị</h2>
+ <p id="infoDesc">Mỗi thiết bị trong sơ đồ có vai trò riêng. Bấm để xem chức năng, hoặc bấm “Chạy mô phỏng” để xem gói tin di chuyển khi em mở trang <b>truonghoc.example</b>.</p>
+ <div class="answer" id="msg">Sẵn sàng: trình duyệt trên máy khách sắp mở trang truonghoc.example.</div>
+ <h2 style="margin-top:20px">Kiểm tra nhanh</h2>
+ <div class="quiz" id="quiz"></div>
+ <p style="color:var(--mut)">Địa chỉ 203.0.113.25 là dải IP dành cho tài liệu/ví dụ (TEST-NET-3), không phải máy chủ thật. Trong thực tế gói tin còn qua nhiều router trung gian trên Internet và được chia thành nhiều gói nhỏ rồi ghép lại ở nơi nhận.</p>
+</div>
+</div></div>
+<footer>Bài Giảng Tương Tác · Tin học — Mạng máy tính · Thuật ngữ SGK Kết nối tri thức</footer>
+<script>
+const INFO={
+client:["Máy khách (client)","Máy của người dùng chạy trình duyệt. Nó gửi yêu cầu (request) và hiển thị kết quả. Trong mạng gia đình/trường học nó có địa chỉ IP nội bộ, ví dụ 192.168.1.10."],
+switch:["Switch (thiết bị chuyển mạch)","Nối các máy trong cùng một mạng cục bộ (LAN), chuyển gói tin tới đúng máy đích trong LAN dựa trên địa chỉ MAC."],
+router:["Router (thiết bị định tuyến)","Nối mạng LAN với mạng khác (Internet), chọn đường đi cho gói tin dựa trên địa chỉ IP đích. Router ở nhà/trường thường kiêm điểm phát Wi-Fi."],
+dns:["Máy chủ DNS","Hệ thống tên miền (Domain Name System): dịch tên miền dễ nhớ như truonghoc.example thành địa chỉ IP mà máy tính dùng để định tuyến."],
+server:["Máy chủ web (server)","Máy tính chạy phần mềm phục vụ web, luôn sẵn sàng nhận yêu cầu và gửi trả nội dung trang (HTML, hình ảnh…) theo giao thức HTTP/HTTPS. Đây là phía “chủ” trong mô hình khách – chủ."]};
+const POS={client:[90,200],switch:[350,200],router:[550,200],dns:[785,117],server:[785,285]};
+// Mỗi bước: chặng [từ, đến] (null = tại chỗ), nhãn gói, giao thức, lời giải thích
+const STEPS=[
+{hop:null,label:"",proto:"—",msg:"1. Em gõ truonghoc.example vào trình duyệt và nhấn Enter. Trình duyệt chưa biết địa chỉ IP của máy chủ nên phải hỏi DNS trước."},
+{hop:["client","dns"],label:"Hỏi DNS",proto:"DNS",msg:"2. Gói tin hỏi DNS đi từ máy khách qua switch, router rồi qua Internet: “truonghoc.example có địa chỉ IP là gì?”"},
+{hop:["dns","client"],label:"203.0.113.25",proto:"DNS",msg:"3. Máy chủ DNS trả lời: truonghoc.example ứng với địa chỉ IP 203.0.113.25. Giờ trình duyệt biết gửi yêu cầu tới đâu."},
+{hop:["client","server"],label:"GET /",proto:"HTTP/HTTPS",msg:"4. Trình duyệt gửi yêu cầu HTTP “GET /” tới máy chủ web 203.0.113.25, vẫn qua switch → router → Internet."},
+{hop:null,label:"Xử lí",proto:"HTTP/HTTPS",msg:"5. Máy chủ web nhận yêu cầu, đọc tệp trang chủ và chuẩn bị nội dung trả về (HTML kèm hình ảnh, CSS…)."},
+{hop:["server","client"],label:"200 OK + HTML",proto:"HTTP/HTTPS",msg:"6. Máy chủ gửi trả “200 OK” kèm mã HTML của trang; dữ liệu lớn được chia thành nhiều gói tin, đi qua Internet về router, switch rồi tới máy khách."},
+{hop:null,label:"",proto:"—",msg:"7. Trình duyệt ghép các gói tin, dựng trang theo HTML/CSS và hiển thị cho em xem. Nếu trang còn hình ảnh, các bước yêu cầu – trả lời lặp lại cho từng tệp."},
+{hop:null,label:"",proto:"—",msg:"8. Hoàn thành! Tóm lại: DNS dịch tên miền → IP, router định tuyến giữa các mạng, switch chuyển gói trong LAN, và toàn bộ trao đổi theo mô hình khách – chủ."}];
+let idx=-1,hops=0,anim=null,timer=null;
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.node').forEach(g=>g.onclick=()=>{
+ document.querySelectorAll('.node').forEach(n=>n.classList.remove('sel'));
+ g.classList.add('sel');
+ const m=INFO[g.dataset.k];$('infoName').textContent=m[0];$('infoDesc').textContent=m[1];});
+function setPacket(x,y,label){
+ const p=$('packet');p.setAttribute('cx',x);p.setAttribute('cy',y);
+ const t=$('packetLabel');t.setAttribute('x',x);t.setAttribute('y',y-24);t.textContent=label;}
+function animateHop(from,to,label,done){
+ // Đi qua các trạm trung gian đúng theo sơ đồ
+ const route=[POS[from]];
+ if(from==='client'&&to!=='client'){route.push(POS.switch,POS.router);}
+ if(to==='client'&&from!=='client'){route.push(POS.router,POS.switch);}
+ route.push(POS[to]);
+ let seg=0;const per=650;
+ let start=null;
+ function frame2(now){
+  if(start===null)start=now;
+  const k=Math.min((now-start)/per,1);
+  const [x1,y1]=route[seg],[x2,y2]=route[seg+1];
+  setPacket(x1+(x2-x1)*k,y1+(y2-y1)*k,label);
+  if(k<1){anim=requestAnimationFrame(frame2);return;}
+  seg++;start=null;
+  if(seg<route.length-1)anim=requestAnimationFrame(frame2);
+  else if(done)done();
+ }
+ anim=requestAnimationFrame(frame2);
+}
+function showStep(i){
+ if(anim)cancelAnimationFrame(anim);
+ const s=STEPS[i];
+ $('msg').textContent=s.msg;$('nProto').textContent=s.proto;
+ $('nStep').textContent=(i+1)+' / '+STEPS.length;
+ if(s.hop){hops++;$('nHop').textContent=hops;animateHop(s.hop[0],s.hop[1],s.label);}
+ else{const at=i===4?POS.server:POS.client;setPacket(at[0],at[1],s.label);}
+}
+function next(){if(idx<STEPS.length-1){idx++;showStep(idx);}if(idx>=STEPS.length-1)stop();}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Chạy mô phỏng mở trang web';}}
+function reset(){stop();if(anim)cancelAnimationFrame(anim);idx=-1;hops=0;
+ $('nStep').textContent='0 / '+STEPS.length;$('nHop').textContent='0';$('nProto').textContent='—';
+ setPacket(POS.client[0],POS.client[1],'');
+ $('msg').textContent='Sẵn sàng: trình duyệt trên máy khách sắp mở trang truonghoc.example.';}
+$('play').onclick=()=>{if(timer){stop();return;}
+ if(idx>=STEPS.length-1)reset();
+ $('play').textContent='⏸ Tạm dừng';next();timer=setInterval(next,2400);};
+$('step').onclick=()=>{stop();next();};
+$('reset').onclick=reset;
+const QUIZ=[
+{q:"Thiết bị nào nối mạng LAN với Internet và chọn đường đi cho gói tin?",opts:["Switch","Router","Máy chủ DNS"],a:1},
+{q:"DNS có nhiệm vụ gì?",opts:["Dịch tên miền thành địa chỉ IP","Hiển thị trang web","Cấp điện cho mạng LAN"],a:0}];
+let answered=0,correct=0;
+$('quiz').innerHTML=QUIZ.map((it,i)=>
+ `<p><b>Câu ${i+1}.</b> ${it.q}</p>`+
+ it.opts.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')).join('')+
+ `<p id="quizScore" style="font-weight:700"></p>`;
+document.querySelectorAll('#quiz button').forEach(b=>b.onclick=()=>{
+ const it=QUIZ[+b.dataset.q];
+ if(b.parentNode.dataset.done)return;
+ document.querySelectorAll(`#quiz button[data-q="${b.dataset.q}"]`).forEach(x=>{
+  x.disabled=true;
+  if(+x.dataset.o===it.a)x.classList.add('right');});
+ if(+b.dataset.o===it.a)correct++;else b.classList.add('wrong');
+ answered++;
+ $('quizScore').textContent=`Đã trả lời ${answered}/${QUIZ.length} câu, đúng ${correct} câu.`;});
+reset();
+</script></body></html>

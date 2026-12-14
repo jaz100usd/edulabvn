@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thuật toán tìm kiếm tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+#cells{display:flex;gap:6px;padding:26px 18px;background:linear-gradient(180deg,#f0f9ff,#ecfdf5);flex-wrap:wrap}
+.cell{flex:1;min-width:44px;text-align:center}
+.cell .box{background:linear-gradient(180deg,#38bdf8,#0369a1);color:#fff;font-weight:800;font-size:19px;border-radius:10px;padding:16px 2px;transition:background .15s,opacity .15s}
+.cell .idx{color:var(--mut);font-size:12px;margin-top:4px}
+.cell.out .box{opacity:.22}
+.cell.cur .box{background:linear-gradient(180deg,#fbbf24,#d97706)}
+.cell.found .box{background:linear-gradient(180deg,#2dd4bf,#0d9488)}
+.cell.mid .box{outline:3px solid #d97706}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}
+select,input[type=number]{padding:9px;border-radius:9px;border:1px solid var(--line);font-weight:600;color:var(--blue)}
+input[type=number]{width:92px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.stats div{background:#e0f2fe;border-radius:10px;padding:10px}.stats b{display:block;font-size:22px;color:var(--blue)}
+pre{background:#f0f9ff;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;line-height:1.55}
+label{font-weight:600;color:var(--blue)}
+</style></head>
+<body>
+<header><a class="back" href="index.html">← Trang chủ</a>
+<h1>🔍 Thuật toán tìm kiếm tương tác</h1>
+<p>Tin học 11 · Kết nối tri thức — So sánh tìm kiếm tuần tự và tìm kiếm nhị phân trên cùng một dãy đã sắp xếp tăng dần: mỗi bước loại bỏ được bao nhiêu phần tử, và vì sao nhị phân nhanh hơn hẳn khi dữ liệu lớn?</p></header>
+<div class="wrap"><div class="layout">
+<div>
+ <div class="stage"><div id="cells"></div></div>
+ <div class="controls">
+  <select id="algo">
+   <option value="binary">Tìm kiếm nhị phân (Binary search)</option>
+   <option value="linear">Tìm kiếm tuần tự (Linear search)</option>
+  </select>
+  <label for="target">Số cần tìm:</label>
+  <input type="number" id="target" value="47">
+  <button id="play">▶ Chạy tự động</button>
+  <button id="step" class="ghost">Bước tiếp →</button>
+  <button id="shuffle" class="ghost">🔀 Dữ liệu mới</button>
+  <button id="reset" class="ghost">↺ Đặt lại</button>
+ </div>
+ <div class="stats">
+  <div><b id="nCmp">0</b>lần so sánh</div>
+  <div><b id="nLeft">15</b>phần tử còn xét</div>
+  <div><b id="nStep">0</b>bước đã chạy</div>
+ </div>
+ <p style="color:var(--mut)">Thử nhập một số <b>không có</b> trong dãy (ví dụ 48) để xem thuật toán kết luận “không tìm thấy” như thế nào. Ô mờ = đã loại khỏi phạm vi xét, ô vàng = đang so sánh, ô xanh ngọc = tìm thấy.</p>
+</div>
+<div class="panel">
+ <h2 id="algoName">Tìm kiếm nhị phân</h2>
+ <p id="algoDesc"></p>
+ <div class="answer" id="msg">Bấm “Chạy tự động” hoặc “Bước tiếp” để bắt đầu.</div>
+ <h2 style="margin-top:20px">Mã giả</h2>
+ <pre id="pseudo"></pre>
+ <p style="color:var(--mut)"><b>Điều kiện tiên quyết:</b> tìm kiếm nhị phân chỉ đúng khi dãy <b>đã sắp xếp</b> (ở đây tăng dần). Đổi lại, mỗi lần so sánh loại bỏ một nửa dãy: với 1.000.000 phần tử chỉ cần tối đa khoảng 20 lần so sánh (log<sub>2</sub> 1.000.000 ≈ 20), trong khi tuần tự có thể phải xét cả 1.000.000 phần tử. Độ phức tạp: nhị phân O(log n), tuần tự O(n).</p>
+</div>
+</div></div>
+<footer>Bài Giảng Tương Tác · Tin học — Thuật toán tìm kiếm · Thuật ngữ SGK Kết nối tri thức</footer>
+<script>
+const META={
+binary:["Tìm kiếm nhị phân (Binary search)","Giữ khoảng xét [trái, phải], mỗi bước so sánh số cần tìm với phần tử ở giữa: bằng thì xong, nhỏ hơn thì bỏ nửa phải, lớn hơn thì bỏ nửa trái. Khoảng xét thu hẹp một nửa sau mỗi lần so sánh.",
+"trái = 0; phải = n - 1\nkhi trái ≤ phải:\n  giữa = (trái + phải) // 2\n  nếu a[giữa] = x: trả về giữa\n  nếu a[giữa] < x: trái = giữa + 1\n  ngược lại: phải = giữa - 1\ntrả về -1  (không tìm thấy)"],
+linear:["Tìm kiếm tuần tự (Linear search)","Duyệt dãy từ đầu đến cuối, so sánh từng phần tử với số cần tìm; gặp thì dừng, duyệt hết mà không gặp thì kết luận không có. Không cần dãy sắp xếp, nhưng chậm khi dãy dài.",
+"với i từ 0 đến n - 1:\n  nếu a[i] = x: trả về i\ntrả về -1  (không tìm thấy)"]};
+// Mỗi bước: {cur, lo, hi, found, msg, nCmp} — phạm vi còn xét là [lo,hi]
+function genSteps(kind,a,x){
+ const steps=[];let cmp=0;const n=a.length;
+ const push=(cur,lo,hi,found,msg)=>steps.push({cur,lo,hi,found,msg,nCmp:cmp});
+ if(kind==='linear'){
+  for(let i=0;i<n;i++){cmp++;
+   if(a[i]===x){push(i,i,n-1,i,`So sánh a[${i}]=${a[i]} với ${x} — bằng nhau! Tìm thấy ${x} tại vị trí ${i} sau ${cmp} lần so sánh.`);return steps;}
+   push(i,i+1,n-1,-1,`So sánh a[${i}]=${a[i]} với ${x} — chưa bằng, xét tiếp phần tử sau.`);}
+  push(-1,n,n-1,-1,`Đã duyệt hết ${n} phần tử mà không gặp ${x} → không tìm thấy (trả về -1). Tổng ${cmp} lần so sánh.`);
+ }else{
+  let lo=0,hi=n-1;
+  while(lo<=hi){const mid=(lo+hi)>>1;cmp++;
+   if(a[mid]===x){push(mid,lo,hi,mid,`Khoảng xét [${lo}..${hi}], giữa=${mid}: a[${mid}]=${a[mid]} bằng ${x} — tìm thấy tại vị trí ${mid} sau ${cmp} lần so sánh!`);return steps;}
+   if(a[mid]<x){push(mid,mid+1,hi,-1,`Khoảng xét [${lo}..${hi}], giữa=${mid}: a[${mid}]=${a[mid]} < ${x} → bỏ nửa trái, xét tiếp [${mid+1}..${hi}].`);lo=mid+1;}
+   else{push(mid,lo,mid-1,-1,`Khoảng xét [${lo}..${hi}], giữa=${mid}: a[${mid}]=${a[mid]} > ${x} → bỏ nửa phải, xét tiếp [${lo}..${mid-1}].`);hi=mid-1;}}
+  push(-1,lo,hi,-1,`Khoảng xét rỗng (trái=${lo} > phải=${hi}) → ${x} không có trong dãy (trả về -1). Chỉ tốn ${cmp} lần so sánh.`);
+ }
+ return steps;
+}
+let data=[],steps=[],idx=-1,timer=null;
+const $=id=>document.getElementById(id);
+function render(st){
+ $('cells').innerHTML=data.map((v,i)=>{
+  let cls='cell';
+  if(i<st.lo||i>st.hi)cls+=' out';
+  if(i===st.cur)cls+=' cur';
+  if(i===st.found)cls+=' found';
+  return `<div class="${cls}"><div class="box">${v}</div><div class="idx">${i}</div></div>`}).join('');
+ $('msg').textContent=st.msg;$('nCmp').textContent=st.nCmp;
+ $('nLeft').textContent=Math.max(st.hi-st.lo+1,0);
+ $('nStep').textContent=Math.max(idx+1,0)+' / '+steps.length;
+}
+function setup(newData){
+ stop();if(newData)data=newData;
+ const x=parseInt($('target').value,10);
+ steps=genSteps($('algo').value,data,Number.isNaN(x)?0:x);idx=-1;
+ const m=META[$('algo').value];
+ $('algoName').textContent=m[0];$('algoDesc').textContent=m[1];$('pseudo').textContent=m[2];
+ render({cur:-1,lo:0,hi:data.length-1,found:-1,nCmp:0,
+  msg:`Dãy đã sắp xếp tăng dần gồm ${data.length} phần tử. Cần tìm ${Number.isNaN(x)?0:x} bằng ${m[0]}. Bấm “Chạy tự động” hoặc “Bước tiếp”.`});
+}
+function next(){if(idx<steps.length-1){idx++;render(steps[idx]);}if(idx>=steps.length-1)stop();}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Chạy tự động';}}
+$('play').onclick=()=>{if(timer){stop();return;}
+ if(idx>=steps.length-1)setup();
+ $('play').textContent='⏸ Tạm dừng';timer=setInterval(next,900);};
+$('step').onclick=()=>{stop();next();};
+$('reset').onclick=()=>setup();
+$('shuffle').onclick=()=>{const s=new Set();while(s.size<15)s.add(3+Math.floor(Math.random()*95));
+ const d=[...s].sort((p,q)=>p-q);
+ $('target').value=Math.random()<0.7?d[Math.floor(Math.random()*d.length)]:d[7]+1;
+ setup(d);};
+$('algo').onchange=()=>setup();
+$('target').onchange=()=>setup();
+setup([4,9,13,18,22,27,31,36,41,47,53,58,64,71,79]);
+</script></body></html>
