@@ -36,8 +36,8 @@ Trạng thái: [x] xong · [ ] chưa làm · [~] đang làm
 - [x] Thuật toán sắp xếp (nổi bọt/chọn/chèn) chạy từng bước có hình minh họa — sap-xep.html (13/12/2026, đếm so sánh/hoán đổi, kiểm chứng Python + fuzz 200×3)
 - [x] Thuật toán tìm kiếm (tuần tự/nhị phân) tương tác — tim-kiem.html (14/12/2026, đếm so sánh, fuzz Python 500)
 - [x] Mạng máy tính: mô hình client–server, gói tin đi qua router — mang-may-tinh.html (14/12/2026, mô phỏng DNS→HTTP 8 bước, kiểm tra nhanh 2 câu)
-- [ ] HTML/CSS: sân chơi viết code xem kết quả trực tiếp
-- [ ] Python cơ bản: chạy code Python trong trình duyệt (Pyodide), bài tập có chấm
+- [x] HTML/CSS: sân chơi viết code xem kết quả trực tiếp — html-css.html (15/12/2026, 3 ví dụ mẫu + 3 bài tập chấm tự động kiểm tra DOM/CSS)
+- [x] Python cơ bản: chạy code Python trong trình duyệt (Pyodide CDN), bài tập có chấm — python-co-ban.html (15/12/2026, 4 ví dụ + 3 bài tập chấm stdout, chặn in thẳng đáp số; đáp án đối chiếu Python local)
 
 ## Hạ tầng / chung
 - [x] Trang chủ trưng bày 4 môn — index.html (đợt đầu)

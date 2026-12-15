@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python cơ bản: chạy code ngay trong trình duyệt — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+textarea{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.55;
+ border:1px solid var(--line);border-radius:10px;padding:10px;background:#f8fdff;color:var(--ink);resize:vertical}
+#code{height:250px}#stdin{height:64px}
+label{font-weight:700;color:var(--blue);display:block;margin:10px 0 6px}
+#out{background:#0f2a3d;color:#d1fae5;border-radius:12px;padding:14px;min-height:110px;
+ font-family:ui-monospace,Consolas,monospace;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#out .err{color:#fca5a5}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+select{padding:9px;border-radius:9px;border:1px solid var(--line);font-weight:600;color:var(--blue)}
+button:disabled{opacity:.5;cursor:wait}
+code{background:#e0f2fe;border-radius:5px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace}
+</style></head>
+<body>
+<header><a class="back" href="index.html">← Trang chủ</a>
+<h1>🐍 Python cơ bản: chạy code ngay trong trình duyệt</h1>
+<p>Tin học 10 · Kết nối tri thức — Lập trình Python: viết chương trình, bấm <b>Chạy</b> và xem kết quả tức thì, không cần cài đặt. Python chạy thật bằng Pyodide (bản Python biên dịch sang WebAssembly) ngay trên máy của em.</p></header>
+<div class="wrap">
+<div class="controls">
+ <label for="sample" style="margin:0">Ví dụ mẫu:</label>
+ <select id="sample">
+  <option value="0">In ra màn hình, biến và phép tính</option>
+  <option value="1">Nhập dữ liệu và rẽ nhánh if</option>
+  <option value="2">Vòng lặp for tính tổng</option>
+  <option value="3">Danh sách (list) và duyệt phần tử</option>
+ </select>
+ <button id="loadSample" class="ghost">Nạp ví dụ</button>
+ <span id="status" style="color:var(--mut)">⏳ Đang tải Python (lần đầu cần Internet, khoảng vài giây)…</span>
+</div>
+<label for="code">Chương trình Python</label>
+<textarea id="code" spellcheck="false"></textarea>
+<label for="stdin">Dữ liệu nhập cho lệnh input() — mỗi dòng một lần nhập</label>
+<textarea id="stdin" spellcheck="false"></textarea>
+<div class="controls">
+ <button id="run" disabled>▶ Chạy chương trình</button>
+ <button id="clearOut" class="ghost">Xóa kết quả</button>
+</div>
+<h2 style="color:var(--blue)">Kết quả</h2>
+<div id="out">Kết quả chương trình sẽ hiện ở đây.</div>
+
+<div class="layout" style="margin-top:18px">
+<div class="panel">
+ <h2>Bài tập có chấm tự động</h2>
+ <div class="controls">
+  <select id="exercise">
+   <option value="0">Bài 1: In lời chào</option>
+   <option value="1">Bài 2: Tổng 1 đến 100 bằng vòng lặp</option>
+   <option value="2">Bài 3: Đếm số chẵn trong danh sách</option>
+  </select>
+  <button id="loadEx" class="ghost">Làm bài này</button>
+  <button id="grade" disabled>✔ Chạy và chấm</button>
+ </div>
+ <p id="exDesc"></p>
+ <div class="answer" id="gradeMsg">Chọn bài, bấm “Làm bài này”, viết code rồi bấm “Chạy và chấm”.</div>
+</div>
+<div class="panel">
+ <h2>Nhớ nhanh</h2>
+ <p><code>print(...)</code> in ra màn hình · <code>input()</code> nhập chuỗi, <code>int(input())</code> nhập số nguyên · <code>if / elif / else</code> rẽ nhánh (nhớ dấu hai chấm và thụt lề) · <code>for i in range(n)</code> lặp n lần với i từ 0 đến n−1.</p>
+ <p style="color:var(--mut)">Đọc thông báo lỗi từ dòng cuối: Python chỉ rõ dòng nào sai và sai vì sao (ví dụ <i>NameError</i>: dùng biến chưa khai báo, <i>SyntaxError</i>: viết sai cú pháp).</p>
+</div>
+</div>
+</div>
+<footer>Bài Giảng Tương Tác · Tin học 10 — Lập trình Python (Pyodide)</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const SAMPLES=[
+{code:`# Biến và phép tính
+ten = "Lớp 11/1"
+so_hoc_sinh = 38
+print("Xin chào", ten)
+print("Sĩ số:", so_hoc_sinh)
+print("Một nửa sĩ số là", so_hoc_sinh / 2)`,stdin:``},
+{code:`# Nhập điểm và xếp loại
+diem = float(input("Nhập điểm: "))
+if diem >= 8:
+    print("Giỏi")
+elif diem >= 6.5:
+    print("Khá")
+elif diem >= 5:
+    print("Trung bình")
+else:
+    print("Chưa đạt")`,stdin:`8.5`},
+{code:`# Tính tổng 1 + 2 + ... + 10 bằng vòng lặp for
+tong = 0
+for i in range(1, 11):
+    tong = tong + i
+print("Tổng 1 đến 10 là", tong)`,stdin:``},
+{code:`# Danh sách điểm và điểm trung bình
+diem = [8, 9, 7, 10, 6]
+print("Số bài kiểm tra:", len(diem))
+print("Điểm cao nhất:", max(diem))
+print("Trung bình:", sum(diem) / len(diem))`,stdin:``}
+];
+const EXERCISES=[
+{desc:`Viết chương trình in ra đúng một dòng: <b>Xin chào Python</b>`,
+ code:`# In ra dòng: Xin chào Python
+`,stdin:``,expect:`Xin chào Python`,need:null},
+{desc:`Dùng vòng lặp <code>for</code> tính tổng 1 + 2 + … + 100 rồi in ra kết quả (chỉ in con số). Gợi ý: <code>range(1, 101)</code>.`,
+ code:`tong = 0
+# Viết vòng lặp for ở đây
+
+print(tong)
+`,stdin:``,expect:`5050`,need:['for','range']},
+{desc:`Cho danh sách <code>so = [3, 8, 15, 22, 7, 10]</code>. Dùng vòng lặp và <code>if</code> đếm xem có bao nhiêu số chẵn, in ra con số đó. Gợi ý: số chẵn khi <code>x % 2 == 0</code>.`,
+ code:`so = [3, 8, 15, 22, 7, 10]
+dem = 0
+# Viết vòng lặp đếm số chẵn ở đây
+
+print(dem)
+`,stdin:``,expect:`3`,need:['for','if']}
+];
+const $=id=>document.getElementById(id);
+let pyodide=null;
+async function init(){
+ try{
+  pyodide=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
+  $('status').textContent='✅ Python đã sẵn sàng.';
+  $('run').disabled=false;$('grade').disabled=false;
+ }catch(e){
+  $('status').textContent='⚠️ Không tải được Python (cần Internet cho lần tải đầu). Kiểm tra mạng rồi tải lại trang.';
+ }
+}
+async function runCode(){
+ const lines=$('stdin').value.split('\n');
+ let out=[];
+ pyodide.setStdout({batched:s=>out.push(s)});
+ pyodide.setStderr({batched:s=>out.push(s)});
+ const wrapper=`
+import builtins
+_nhap = ${JSON.stringify(lines)}
+_i = [0]
+def _input(prompt=""):
+    if prompt: print(prompt, end="")
+    if _i[0] < len(_nhap):
+        v = _nhap[_i[0]]; _i[0] += 1
+        print(v)
+        return v
+    return ""
+builtins.input = _input
+`;
+ let err=null;
+ try{
+  await pyodide.runPythonAsync(wrapper);
+  await pyodide.runPythonAsync($('code').value);
+ }catch(e){err=String(e.message||e);}
+ return {out:out.join('\n'),err};
+}
+function show(r){
+ const el=$('out');el.textContent='';
+ if(r.out)el.appendChild(document.createTextNode(r.out+(r.out.endsWith('\n')?'':'\n')));
+ if(r.err){const s=document.createElement('span');s.className='err';s.textContent=r.err;el.appendChild(s);}
+ if(!r.out&&!r.err)el.textContent='(Chương trình chạy xong, không in ra gì.)';
+}
+$('run').onclick=async()=>{$('run').disabled=true;$('out').textContent='Đang chạy…';show(await runCode());$('run').disabled=false;};
+$('clearOut').onclick=()=>{$('out').textContent='Kết quả chương trình sẽ hiện ở đây.';};
+function loadSample(i){$('code').value=SAMPLES[i].code;$('stdin').value=SAMPLES[i].stdin;}
+$('loadSample').onclick=()=>loadSample(+$('sample').value);
+function showEx(){$('exDesc').innerHTML=EXERCISES[+$('exercise').value].desc;}
+$('exercise').onchange=showEx;
+$('loadEx').onclick=()=>{const ex=EXERCISES[+$('exercise').value];$('code').value=ex.code;$('stdin').value=ex.stdin;
+ $('gradeMsg').textContent='Đã nạp đề bài. Viết code rồi bấm “Chạy và chấm”.';};
+$('grade').onclick=async()=>{
+ const ex=EXERCISES[+$('exercise').value];
+ $('grade').disabled=true;
+ const r=await runCode();show(r);
+ $('grade').disabled=false;
+ if(r.err){$('gradeMsg').textContent='❌ Chương trình còn lỗi — xem thông báo đỏ ở khung Kết quả.';return;}
+ const got=r.out.trim();
+ if(got!==ex.expect){$('gradeMsg').textContent=`❌ Chưa đúng. Kết quả của em: “${got||'(trống)'}” — đáp án cần in: “${ex.expect}”.`;return;}
+ if(ex.need&&!ex.need.every(k=>new RegExp('\\b'+k+'\\b').test($('code').value))){
+  $('gradeMsg').textContent=`⚠️ Kết quả đúng nhưng bài yêu cầu dùng ${ex.need.map(k=>'“'+k+'”').join(' và ')} — hãy viết lại bằng vòng lặp thay vì in thẳng đáp số.`;return;}
+ $('gradeMsg').textContent='🎉 Đúng rồi! Kết quả khớp đáp án.';
+};
+loadSample(0);showEx();init();
+</script></body></html>

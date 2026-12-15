@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTML/CSS: sân chơi viết code xem kết quả trực tiếp — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+.editors{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:820px){.editors{grid-template-columns:1fr}}
+.ed label{font-weight:700;color:var(--blue);display:block;margin-bottom:6px}
+textarea{width:100%;height:230px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;line-height:1.5;
+ border:1px solid var(--line);border-radius:10px;padding:10px;background:#f8fdff;color:var(--ink);resize:vertical}
+#preview{width:100%;height:340px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+select{padding:9px;border-radius:9px;border:1px solid var(--line);font-weight:600;color:var(--blue)}
+.check{list-style:none;padding:0;margin:10px 0}.check li{padding:6px 10px;border-radius:8px;margin-bottom:6px;background:#f0f9ff}
+.check li.ok{background:#ecfdf5}.check li.no{background:#fef2f2}
+code{background:#e0f2fe;border-radius:5px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace}
+</style></head>
+<body>
+<header><a class="back" href="index.html">← Trang chủ</a>
+<h1>🌐 HTML/CSS: sân chơi viết code</h1>
+<p>Tin học 12 · Kết nối tri thức — Tạo trang web: gõ HTML ở ô trái, CSS ở ô phải, kết quả hiện ngay bên dưới. HTML lo <b>nội dung và cấu trúc</b> (tiêu đề, đoạn văn, danh sách, liên kết), CSS lo <b>trình bày</b> (màu sắc, cỡ chữ, khoảng cách).</p></header>
+<div class="wrap">
+<div class="controls">
+ <label for="sample" style="font-weight:700;color:var(--blue)">Ví dụ mẫu:</label>
+ <select id="sample">
+  <option value="0">Trang giới thiệu lớp</option>
+  <option value="1">Danh sách + bảng thời khóa biểu</option>
+  <option value="2">Thẻ thông tin trang trí bằng CSS</option>
+ </select>
+ <button id="loadSample" class="ghost">Nạp ví dụ</button>
+ <button id="run">▶ Cập nhật kết quả</button>
+ <span style="color:var(--mut)">(kết quả cũng tự cập nhật khi gõ)</span>
+</div>
+<div class="editors">
+ <div class="ed"><label for="htmlCode">HTML — nội dung trang</label><textarea id="htmlCode" spellcheck="false"></textarea></div>
+ <div class="ed"><label for="cssCode">CSS — trình bày</label><textarea id="cssCode" spellcheck="false"></textarea></div>
+</div>
+<h2 style="color:var(--blue)">Kết quả hiển thị</h2>
+<iframe id="preview" title="Kết quả trang web"></iframe>
+
+<div class="layout" style="margin-top:18px">
+<div class="panel">
+ <h2>Bài tập có chấm tự động</h2>
+ <div class="controls">
+  <select id="exercise">
+   <option value="0">Bài 1: Tiêu đề và đoạn giới thiệu</option>
+   <option value="1">Bài 2: Danh sách và liên kết</option>
+   <option value="2">Bài 3: Trang trí bằng CSS</option>
+  </select>
+  <button id="loadEx" class="ghost">Làm bài này</button>
+  <button id="grade">✔ Chấm bài</button>
+ </div>
+ <p id="exDesc"></p>
+ <ul class="check" id="checkList"></ul>
+ <div class="answer" id="gradeMsg">Chọn bài, bấm “Làm bài này”, sửa code rồi bấm “Chấm bài”.</div>
+</div>
+<div class="panel">
+ <h2>Nhớ nhanh</h2>
+ <p><code>&lt;h1&gt;…&lt;/h1&gt;</code> tiêu đề lớn nhất · <code>&lt;p&gt;</code> đoạn văn · <code>&lt;ul&gt;&lt;li&gt;</code> danh sách gạch đầu dòng · <code>&lt;a href="…"&gt;</code> liên kết · <code>&lt;img src="…" alt="…"&gt;</code> hình ảnh (luôn ghi <code>alt</code> mô tả).</p>
+ <p>CSS chọn phần tử rồi khai báo thuộc tính: <code>h1 { color: #0d9488; }</code>. Màu viết dạng tên (<code>teal</code>), mã hex (<code>#0d9488</code>) hoặc <code>rgb(13,148,136)</code> đều được.</p>
+ <p style="color:var(--mut)">Trang kết quả chạy trong khung cách ly (iframe) nên code của em không ảnh hưởng trang bài giảng.</p>
+</div>
+</div>
+</div>
+<footer>Bài Giảng Tương Tác · Tin học 12 — Tạo trang web (HTML/CSS)</footer>
+<script>
+const SAMPLES=[
+{html:`<h1>Lớp 11/1</h1>
+<p>Chào mừng bạn đến với trang giới thiệu của lớp 11/1.
+Lớp chúng em học Tin học và yêu thích lập trình.</p>
+<p>Môn học yêu thích: <b>Tin học</b>, <i>Toán</i> và <u>Vật lí</u>.</p>`,
+css:`body { font-family: sans-serif; background: #f0f9ff; padding: 16px; }
+h1 { color: #0369a1; }
+p { font-size: 17px; line-height: 1.6; }`},
+{html:`<h2>Thời khóa biểu sáng thứ Hai</h2>
+<ul>
+  <li>Tiết 1: Toán</li>
+  <li>Tiết 2: Tin học</li>
+  <li>Tiết 3: Ngữ văn</li>
+</ul>
+<table>
+  <tr><th>Tiết</th><th>Môn</th><th>Phòng</th></tr>
+  <tr><td>1</td><td>Toán</td><td>201</td></tr>
+  <tr><td>2</td><td>Tin học</td><td>Phòng máy 1</td></tr>
+</table>`,
+css:`body { font-family: sans-serif; padding: 16px; }
+h2 { color: #0d9488; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #7dd3fc; padding: 6px 14px; }
+th { background: #e0f2fe; }`},
+{html:`<div class="the">
+  <h2>Câu lạc bộ Tin học</h2>
+  <p>Sinh hoạt chiều thứ Sáu hằng tuần tại phòng máy 1.
+  Nội dung: Python, làm web và robot.</p>
+  <a href="https://example.com">Đăng ký tham gia</a>
+</div>`,
+css:`body { font-family: sans-serif; background: #ecfdf5; padding: 20px; }
+.the { background: white; border: 2px solid #0d9488;
+  border-radius: 14px; padding: 18px; max-width: 420px; }
+.the h2 { color: #0369a1; margin-top: 0; }
+.the a { color: #0d9488; font-weight: bold; }`}
+];
+const EXERCISES=[
+{desc:`Tạo trang giới thiệu lớp: một tiêu đề <code>&lt;h1&gt;</code> chứa chữ <b>Lớp 11/1</b> và một đoạn <code>&lt;p&gt;</code> giới thiệu (ít nhất 10 ký tự).`,
+ html:`<!-- Viết code của em ở đây -->
+<h1>...</h1>
+<p>...</p>`,
+ css:`body { font-family: sans-serif; padding: 16px; }`,
+ checks:d=>[
+  ['Có thẻ <h1> chứa chữ “Lớp 11/1”', [...d.querySelectorAll('h1')].some(e=>e.textContent.includes('Lớp 11/1'))],
+  ['Có đoạn <p> dài ít nhất 10 ký tự', [...d.querySelectorAll('p')].some(e=>e.textContent.trim().length>=10)]
+ ]},
+{desc:`Tạo danh sách <code>&lt;ul&gt;</code> có ít nhất <b>3 mục</b> <code>&lt;li&gt;</code> (ví dụ 3 môn học) và một liên kết <code>&lt;a&gt;</code> tới địa chỉ bắt đầu bằng <code>https://</code>.`,
+ html:`<!-- Viết code của em ở đây -->
+<ul>
+  <li>...</li>
+</ul>`,
+ css:`body { font-family: sans-serif; padding: 16px; }`,
+ checks:d=>[
+  ['Danh sách <ul> có ít nhất 3 mục <li>', [...d.querySelectorAll('ul')].some(u=>u.querySelectorAll('li').length>=3)],
+  ['Có liên kết <a href="https://…">', [...d.querySelectorAll('a')].some(a=>(a.getAttribute('href')||'').startsWith('https://'))]
+ ]},
+{desc:`Trang trí bằng CSS: tiêu đề <code>&lt;h1&gt;</code> có màu <b>#0d9488</b> (xanh ngọc) và đoạn <code>&lt;p&gt;</code> có cỡ chữ <b>18px</b>. Gợi ý: <code>h1 { color: #0d9488; }</code> và <code>p { font-size: 18px; }</code>.`,
+ html:`<h1>Trang của em</h1>
+<p>Đoạn văn này sẽ được trang trí bằng CSS.</p>`,
+ css:`body { font-family: sans-serif; padding: 16px; }
+/* Viết CSS của em ở đây */`,
+ checks:d=>{
+  const h=d.querySelector('h1'), p=d.querySelector('p'), w=d.defaultView;
+  return [
+   ['<h1> có màu #0d9488', !!h && w.getComputedStyle(h).color==='rgb(13, 148, 136)'],
+   ['<p> có cỡ chữ 18px', !!p && w.getComputedStyle(p).fontSize==='18px']
+  ];}}
+];
+const $=id=>document.getElementById(id);
+function render(){
+ const doc=`<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>${$('cssCode').value}</style></head><body>${$('htmlCode').value}</body></html>`;
+ $('preview').srcdoc=doc;
+}
+let timer=null;
+for(const id of ['htmlCode','cssCode']) $(id).addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(render,350);});
+$('run').onclick=render;
+function loadSample(i){$('htmlCode').value=SAMPLES[i].html;$('cssCode').value=SAMPLES[i].css;render();}
+$('loadSample').onclick=()=>loadSample(+$('sample').value);
+function showEx(){const ex=EXERCISES[+$('exercise').value];$('exDesc').innerHTML=ex.desc;$('checkList').innerHTML='';}
+$('exercise').onchange=showEx;
+$('loadEx').onclick=()=>{const ex=EXERCISES[+$('exercise').value];$('htmlCode').value=ex.html;$('cssCode').value=ex.css;render();
+ $('gradeMsg').textContent='Đã nạp đề bài. Sửa code rồi bấm “Chấm bài”.';};
+$('grade').onclick=()=>{
+ render();
+ setTimeout(()=>{
+  const d=$('preview').contentDocument;
+  const res=EXERCISES[+$('exercise').value].checks(d);
+  $('checkList').innerHTML='';
+  for(const [t,ok] of res){const li=document.createElement('li');li.className=ok?'ok':'no';
+   li.textContent=(ok?'✅ ':'❌ ')+t;$('checkList').appendChild(li);}
+  const pass=res.filter(r=>r[1]).length;
+  $('gradeMsg').textContent=pass===res.length?`🎉 Đạt ${pass}/${res.length} yêu cầu — bài làm đúng!`:`Đạt ${pass}/${res.length} yêu cầu. Xem mục ❌ ở trên rồi sửa lại nhé.`;
+ },120);
+};
+loadSample(0);showEx();
+</script></body></html>
