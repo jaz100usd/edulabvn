@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hàm số & đồ thị: khảo sát hàm bậc ba, bậc bốn — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+label{font-weight:700;color:var(--blue);display:block;margin-top:10px}
+.seg{display:flex;gap:8px;margin:8px 0}.seg button{flex:1}.seg button.off{background:#e0f2fe;color:var(--blue)}
+#out p{margin:6px 0}.quiz input{width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Hàm số &amp; đồ thị: khảo sát hàm bậc ba, bậc bốn</h1>
+<p>Kéo thanh trượt hệ số để đổi hàm số — đồ thị, đạo hàm, điểm cực trị, khoảng đồng biến/nghịch biến và tiếp tuyến tại một điểm cập nhật tức thì (Toán 12, SGK Kết nối tri thức).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="540" style="width:100%;height:auto"></canvas></div>
+<div class="panel"><h2>Chọn dạng hàm</h2>
+<div class="seg"><button id="deg3">Bậc ba: y = ax³+bx²+cx+d</button><button id="deg4" class="off">Bậc bốn: y = ax⁴+bx³+cx²+dx+e</button></div>
+<div id="sliders"></div>
+<label>Điểm tiếp tuyến x₀ = <b id="x0v">0,00</b></label>
+<input type="range" id="x0" min="-3" max="3" step="0.1" value="0">
+<h2>Kết quả khảo sát</h2><div id="out"></div>
+<div class="answer" id="check"></div>
+<h2>Kiểm tra nhanh</h2>
+<div class="quiz">
+<p>Với hàm mặc định y = x³ − 3x + 2, giá trị cực đại bằng bao nhiêu?
+<input id="q1" inputmode="decimal" placeholder="vd: 4"> <button id="q1b">Chấm</button></p>
+<p id="q1r"></p>
+<p>Hàm số trên đồng biến trên khoảng (1; +∞) — đúng hay sai?
+<button class="ghost" id="q2t">Đúng</button> <button class="ghost" id="q2f">Sai</button></p>
+<p id="q2r"></p></div>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Canvas 2D · Cực trị kiểm chứng độc lập bằng SymPy</footer>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const fmt=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',').replace('-0,00','0,00').replace('-','−');
+let deg=3;
+const defs={3:[['a',1,-2,2,.1],['b',0,-3,3,.1],['c',-3,-4,4,.1],['d',2,-4,4,.1]],
+            4:[['a',1,-2,2,.1],['b',0,-3,3,.1],['c',-2,-4,4,.1],['d',0,-4,4,.1],['e',1,-4,4,.1]]};
+function buildSliders(){
+ const box=document.getElementById('sliders');box.innerHTML='';
+ defs[deg].forEach(([n,v,mn,mx,st])=>{
+  const l=document.createElement('label');l.innerHTML=`Hệ số ${n} = <b id="v_${n}">${fmt(v)}</b>`;
+  const r=document.createElement('input');r.type='range';r.id='s_'+n;r.min=mn;r.max=mx;r.step=st;r.value=v;
+  r.addEventListener('input',draw);box.append(l,r);});
+}
+function coef(){return defs[deg].map(([n])=>parseFloat(document.getElementById('s_'+n).value));}
+function f(cs,x){let y=0;cs.forEach(c=>y=y*x+c);return y;}
+function fp(cs,x){let y=0;const n=cs.length-1;for(let i=0;i<n;i++)y=y*x+cs[i]*(n-i);return y;}
+function critPoints(cs){ // nghiệm y'=0 trong [-6,6]: quét + chia đôi
+ const roots=[];let px=-6,py=fp(cs,px);
+ for(let x=-5.99;x<=6.001;x+=0.01){const y=fp(cs,x);
+  if(py===0)roots.push(px);
+  else if(py*y<0){let a=px,b=x;for(let i=0;i<60;i++){const m=(a+b)/2;fp(cs,a)*fp(cs,m)<=0?b=m:a=m;}roots.push((a+b)/2);}
+  px=x;py=y;}
+ return roots.filter((r,i)=>i===0||Math.abs(r-roots[i-1])>1e-6);
+}
+function draw(){
+ const cs=coef();
+ defs[deg].forEach(([n],i)=>document.getElementById('v_'+n).textContent=fmt(cs[i]));
+ const x0=parseFloat(document.getElementById('x0').value);
+ document.getElementById('x0v').textContent=fmt(x0);
+ const W=cv.width,H=cv.height,ox=W/2,oy=H/2,s=62;
+ g.clearRect(0,0,W,H);g.fillStyle='#f0f9ff';g.fillRect(0,0,W,H);
+ g.strokeStyle='#bae6fd';g.lineWidth=1;
+ for(let i=-6;i<=6;i++){g.beginPath();g.moveTo(ox+i*s,0);g.lineTo(ox+i*s,H);g.stroke();
+  g.beginPath();g.moveTo(0,oy+i*s);g.lineTo(W,oy+i*s);g.stroke();}
+ g.strokeStyle='#64748b';g.lineWidth=1.5;
+ g.beginPath();g.moveTo(0,oy);g.lineTo(W,oy);g.moveTo(ox,0);g.lineTo(ox,H);g.stroke();
+ g.fillStyle='#0f2a3d';g.font='bold 15px sans-serif';g.fillText('x',W-18,oy-8);g.fillText('y',ox+8,18);
+ const X=x=>ox+x*s,Y=y=>oy-y*s;
+ // tiếp tuyến tại x0 (vẽ trước, dưới đồ thị)
+ const y0=f(cs,x0),k=fp(cs,x0);
+ g.strokeStyle='#f59e0b';g.lineWidth=2;g.setLineDash([7,5]);g.beginPath();
+ g.moveTo(X(-6),Y(y0+k*(-6-x0)));g.lineTo(X(6),Y(y0+k*(6-x0)));g.stroke();g.setLineDash([]);
+ // đồ thị hàm số
+ g.strokeStyle='#0369a1';g.lineWidth=3;g.beginPath();let started=false;
+ for(let px=0;px<=W;px+=2){const x=(px-ox)/s,y=f(cs,x);
+  if(Math.abs(y)>7){started=false;continue;}
+  started?g.lineTo(px,Y(y)):g.moveTo(px,Y(y));started=true;}
+ g.stroke();
+ // điểm cực trị
+ const roots=cs[0]===0?[]:critPoints(cs);
+ const kinds=roots.map(r=>{const e=1e-3;return fp(cs,r-e)>0&&fp(cs,r+e)<0?'cực đại':fp(cs,r-e)<0&&fp(cs,r+e)>0?'cực tiểu':'điểm uốn (y′ không đổi dấu)';});
+ roots.forEach((r,i)=>{if(Math.abs(f(cs,r))>7)return;
+  g.fillStyle=kinds[i]==='cực đại'?'#dc2626':'#0d9488';g.beginPath();g.arc(X(r),Y(f(cs,r)),6,0,7);g.fill();
+  g.fillStyle='#0f2a3d';g.font='bold 13px sans-serif';
+  g.fillText(`(${fmt(r)}; ${fmt(f(cs,r))})`,X(r)+9,Y(f(cs,r))-8);});
+ // điểm tiếp tuyến
+ if(Math.abs(y0)<=7){g.fillStyle='#f59e0b';g.beginPath();g.arc(X(x0),Y(y0),6,0,7);g.fill();
+  g.fillStyle='#0f2a3d';g.font='bold 13px sans-serif';g.fillText('M',X(x0)+9,Y(y0)+16);}
+ // panel kết quả
+ const sup={3:'³',4:'⁴'},names=defs[deg].map(d=>d[0]);
+ let fn='y = '+cs.map((c,i)=>{const p=deg-i;return `${fmt(c)}${p>1?'x'+(p===2?'²':sup[p]):p===1?'x':''}`;}).join(' + ').replace(/\+ -/g,'− ');
+ let html=`<p><b>${fn}</b></p>`;
+ if(cs[0]===0)html+='<p>Hệ số a = 0: hàm hạ bậc, kéo a khác 0 để khảo sát đúng dạng đã chọn.</p>';
+ else if(!roots.length)html+='<p>y′ không có nghiệm thực: hàm số <b>đơn điệu</b> trên ℝ, không có cực trị.</p>';
+ else{
+  html+='<p>Nghiệm của y′ = 0 và cực trị:</p>'+roots.map((r,i)=>
+   `<p>• x = ${fmt(r)} → <b>${kinds[i]}</b>, y = ${fmt(f(cs,r))}</p>`).join('');
+  const pts=[-Infinity,...roots,Infinity],parts=[];
+  for(let i=0;i<pts.length-1;i++){const mid=pts[i]===-Infinity?pts[i+1]-1:pts[i+1]===Infinity?pts[i]+1:(pts[i]+pts[i+1])/2;
+   const lo=pts[i]===-Infinity?'−∞':fmt(pts[i]),hi=pts[i+1]===Infinity?'+∞':fmt(pts[i+1]);
+   parts.push(`${fp(cs,mid)>0?'↗ đồng biến':'↘ nghịch biến'} trên (${lo}; ${hi})`);}
+  html+='<p>'+parts.join('<br>')+'</p>';}
+ html+=`<p>Tiếp tuyến tại M(${fmt(x0)}; ${fmt(y0)}): hệ số góc k = y′(x₀) = <b>${fmt(k)}</b>,<br>phương trình: <b>y = ${fmt(k)}(x − (${fmt(x0)})) + (${fmt(y0)})</b></p>`;
+ document.getElementById('out').innerHTML=html;
+ document.getElementById('check').textContent=deg===3
+  ?'Kiểm chứng SymPy (mặc định a=1, b=0, c=−3, d=2): y′=3x²−3, cực đại (−1; 4), cực tiểu (1; 0), tiếp tuyến tại x₀=0 là y = −3x + 2.'
+  :'Kiểm chứng SymPy (mặc định y = x⁴−2x²+1): y′=4x³−4x, cực đại (0; 1), hai cực tiểu (−1; 0) và (1; 0).';
+}
+document.getElementById('deg3').onclick=()=>{deg=3;document.getElementById('deg3').classList.remove('off');document.getElementById('deg4').classList.add('off');buildSliders();draw();};
+document.getElementById('deg4').onclick=()=>{deg=4;document.getElementById('deg4').classList.remove('off');document.getElementById('deg3').classList.add('off');buildSliders();draw();};
+document.getElementById('x0').addEventListener('input',draw);
+document.getElementById('q1b').onclick=()=>{
+ const v=parseFloat(document.getElementById('q1').value.replace(',','.'));
+ document.getElementById('q1r').textContent=Math.abs(v-4)<0.01?'✓ Đúng! Cực đại tại x = −1, giá trị cực đại y(−1) = 4.':'✗ Chưa đúng. Gợi ý: y′ = 3x² − 3 = 0 tại x = ±1; xét dấu y′ để tìm điểm cực đại rồi thay vào hàm số.';};
+document.getElementById('q2t').onclick=()=>document.getElementById('q2r').textContent='✓ Đúng! Trên (1; +∞), y′ > 0 nên hàm số đồng biến.';
+document.getElementById('q2f').onclick=()=>document.getElementById('q2r').textContent='✗ Chưa đúng: với x > 1 thì y′ = 3x² − 3 > 0, hàm số đồng biến trên (1; +∞).';
+buildSliders();draw();window.__ready=true;
+</script></body></html>

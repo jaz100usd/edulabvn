@@ -11,8 +11,8 @@ Trạng thái: [x] xong · [ ] chưa làm · [~] đang làm
 ## Toán
 - [x] Hình học không gian 3D (hình chóp, góc SC với đáy) — hinh-khong-gian.html (đợt đầu 12/12/2026)
 - [x] Hình học giải tích: elip + đường thẳng, thanh trượt tham số — elip.html (đợt đầu)
-- [ ] Hàm số & đồ thị: khảo sát hàm bậc ba/bậc bốn, thanh trượt hệ số, tiếp tuyến
-- [ ] Lượng giác: đường tròn lượng giác tương tác
+- [x] Hàm số & đồ thị: khảo sát hàm bậc ba/bậc bốn, thanh trượt hệ số, tiếp tuyến — ham-so.html (16/12/2026, cực trị/khoảng đơn điệu/tiếp tuyến tự tính, kiểm chứng SymPy, kiểm tra nhanh 2 câu)
+- [x] Lượng giác: đường tròn lượng giác tương tác — luong-giac.html (16/12/2026, sin/cos/tan + đồ thị đồng bộ, giá trị góc đặc biệt đúng, kiểm chứng SymPy)
 - [ ] Xác suất – thống kê: mô phỏng gieo xúc xắc/đồng xu, biểu đồ tần suất
 - [ ] Video bài giảng Toán (lời giảng CIT Ngọc Huyền + phụ đề)
 

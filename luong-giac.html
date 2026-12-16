@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đường tròn lượng giác tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+label{font-weight:700;color:var(--blue);display:block;margin-top:10px}
+.angles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.angles button{padding:6px 10px}
+#out p{margin:6px 0}.quiz input{width:90px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Đường tròn lượng giác tương tác</h1>
+<p>Kéo thanh trượt góc α — điểm M trên đường tròn đơn vị, hình chiếu sin/cos và đồ thị y = sin x, y = cos x chuyển động đồng bộ (Toán 11, SGK Kết nối tri thức).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="560" style="width:100%;height:auto"></canvas></div>
+<div class="panel"><h2>Góc α</h2>
+<label>α = <b id="av">60°</b> <span id="rad"></span></label>
+<input type="range" id="a" min="0" max="360" step="1" value="60">
+<div class="angles" id="special"></div>
+<h2>Giá trị lượng giác</h2><div id="out"></div>
+<div class="answer">Kiểm chứng SymPy: sin 60° = √3/2 ≈ 0,87; cos 60° = 1/2; tan 60° = √3 ≈ 1,73. Góc 150°: sin = 1/2, cos = −√3/2. Góc 240°: sin = −√3/2, cos = −1/2, tan = √3.</div>
+<h2>Kiểm tra nhanh</h2>
+<div class="quiz">
+<p>sin 150° bằng bao nhiêu? <input id="q1" inputmode="decimal" placeholder="vd: 0,5"> <button id="q1b">Chấm</button></p>
+<p id="q1r"></p>
+<p>cos 240° âm hay dương? <button class="ghost" id="q2n">Âm</button> <button class="ghost" id="q2p">Dương</button></p>
+<p id="q2r"></p></div>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Canvas 2D · Giá trị đặc biệt kiểm chứng bằng SymPy</footer>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const fmt=n=>(Math.round(n*1000)/1000).toFixed(3).replace('.',',').replace('-0,000','0,000').replace('-','−');
+const special={0:'0',30:'1/2|√3/2',45:'√2/2|√2/2',60:'√3/2|1/2',90:'1|0',120:'√3/2|−1/2',135:'√2/2|−√2/2',150:'1/2|−√3/2',180:'0|−1',210:'−1/2|−√3/2',225:'−√2/2|−√2/2',240:'−√3/2|−1/2',270:'−1|0',300:'−√3/2|1/2',315:'−√2/2|√2/2',330:'−1/2|√3/2',360:'0|1'};
+const box=document.getElementById('special');
+[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330].forEach(d=>{
+ const b=document.createElement('button');b.className='ghost';b.textContent=d+'°';
+ b.onclick=()=>{document.getElementById('a').value=d;draw();};box.appendChild(b);});
+function draw(){
+ const deg=parseFloat(document.getElementById('a').value),rad=deg*Math.PI/180;
+ const sn=Math.sin(rad),cs=Math.cos(rad);
+ document.getElementById('av').textContent=deg+'°';
+ document.getElementById('rad').textContent='≈ '+fmt(rad)+' rad';
+ const W=cv.width,H=cv.height;
+ g.clearRect(0,0,W,H);g.fillStyle='#f0f9ff';g.fillRect(0,0,W,H);
+ // --- đường tròn đơn vị (trên) ---
+ const ox=250,oy=215,R=165;
+ g.strokeStyle='#bae6fd';g.lineWidth=1;
+ g.beginPath();g.moveTo(ox-R-35,oy);g.lineTo(ox+R+35,oy);g.moveTo(ox,oy-R-35);g.lineTo(ox,oy+R+35);g.stroke();
+ g.strokeStyle='#0369a1';g.lineWidth=2.5;g.beginPath();g.arc(ox,oy,R,0,7);g.stroke();
+ g.fillStyle='#0f2a3d';g.font='bold 14px sans-serif';
+ g.fillText('cos (trục hoành)',ox+R-40,oy+22);g.fillText('sin',ox+8,oy-R-12);
+ g.fillText('1',ox+R-4,oy-8);g.fillText('−1',ox-R-16,oy-8);g.fillText('1',ox+8,oy-R+4);g.fillText('−1',ox+8,oy+R+16);
+ const mx=ox+cs*R,my=oy-sn*R;
+ // cung góc
+ g.strokeStyle='#f59e0b';g.lineWidth=3;g.beginPath();g.arc(ox,oy,42,-rad,0);g.stroke();
+ g.fillStyle='#b45309';g.fillText('α',ox+50,oy-8);
+ // hình chiếu
+ g.setLineDash([6,5]);g.lineWidth=2;
+ g.strokeStyle='#0d9488';g.beginPath();g.moveTo(mx,my);g.lineTo(mx,oy);g.stroke();
+ g.strokeStyle='#dc2626';g.beginPath();g.moveTo(mx,my);g.lineTo(ox,my);g.stroke();g.setLineDash([]);
+ // bán kính OM
+ g.strokeStyle='#7c3aed';g.lineWidth=3;g.beginPath();g.moveTo(ox,oy);g.lineTo(mx,my);g.stroke();
+ g.fillStyle='#7c3aed';g.beginPath();g.arc(mx,my,7,0,7);g.fill();
+ g.fillStyle='#0f2a3d';g.font='bold 15px sans-serif';g.fillText('M',mx+11,my-9);
+ g.fillStyle='#0d9488';g.beginPath();g.arc(mx,oy,5,0,7);g.fill();
+ g.fillStyle='#dc2626';g.beginPath();g.arc(ox,my,5,0,7);g.fill();
+ g.font='bold 13px sans-serif';g.fillStyle='#0d9488';g.fillText('cos α',mx-16,oy+(sn>=0?24:-14));
+ g.fillStyle='#dc2626';g.fillText('sin α',ox+(cs>=0?-58:10),my+4);
+ // --- đồ thị sin/cos (dưới) ---
+ const gy=485,ga=52,gx0=70,gx1=680;
+ g.strokeStyle='#94a3b8';g.lineWidth=1.5;g.beginPath();g.moveTo(gx0,gy);g.lineTo(gx1,gy);g.stroke();
+ const gx=d=>gx0+(gx1-gx0)*d/360;
+ [[Math.sin,'#dc2626','y = sin x'],[Math.cos,'#0d9488','y = cos x']].forEach(([fn,col,lab],i)=>{
+  g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();
+  for(let d=0;d<=360;d+=2){const x=gx(d),y=gy-fn(d*Math.PI/180)*ga;d===0?g.moveTo(x,y):g.lineTo(x,y);}
+  g.stroke();g.fillStyle=col;g.font='bold 13px sans-serif';g.fillText(lab,gx0+6+i*110,gy-ga-12);});
+ g.strokeStyle='#f59e0b';g.setLineDash([5,4]);g.beginPath();g.moveTo(gx(deg),gy-ga-6);g.lineTo(gx(deg),gy+ga+6);g.stroke();g.setLineDash([]);
+ g.fillStyle='#dc2626';g.beginPath();g.arc(gx(deg),gy-sn*ga,6,0,7);g.fill();
+ g.fillStyle='#0d9488';g.beginPath();g.arc(gx(deg),gy-cs*ga,6,0,7);g.fill();
+ g.fillStyle='#0f2a3d';g.font='12px sans-serif';
+ [0,90,180,270,360].forEach(d=>g.fillText(d+'°',gx(d)-12,gy+ga+22));
+ // --- panel ---
+ const quad=deg%360===0||deg%90===0?'nằm trên trục tọa độ':'góc phần tư thứ '+['I','II','III','IV'][Math.floor(deg/90)%4];
+ let html=`<p>Điểm M(cos α; sin α) = (${fmt(cs)}; ${fmt(sn)}), ${quad}.</p>
+ <p><b>sin ${deg}° = ${fmt(sn)}</b> &nbsp;·&nbsp; <b>cos ${deg}° = ${fmt(cs)}</b></p>`;
+ html+=Math.abs(cs)<1e-9?`<p><b>tan ${deg}° không xác định</b> (cos α = 0).</p>`
+  :`<p><b>tan ${deg}° = sin/cos = ${fmt(sn/cs)}</b></p>`;
+ html+=`<p>Kiểm tra: sin²α + cos²α = ${fmt(sn*sn+cs*cs)} ✓</p>`;
+ if(special[deg]){const[s,c]=special[deg].split('|');
+  html+=`<p>Giá trị đúng (góc đặc biệt): sin ${deg}° = <b>${s}</b>, cos ${deg}° = <b>${c}</b>.</p>`;}
+ document.getElementById('out').innerHTML=html;
+}
+document.getElementById('a').addEventListener('input',draw);
+document.getElementById('q1b').onclick=()=>{
+ const v=parseFloat(document.getElementById('q1').value.replace(',','.'));
+ document.getElementById('q1r').textContent=Math.abs(v-0.5)<0.01?'✓ Đúng! sin 150° = sin(180° − 30°) = sin 30° = 1/2.':'✗ Chưa đúng. Gợi ý: 150° = 180° − 30°, sin(180° − α) = sin α.';};
+document.getElementById('q2n').onclick=()=>document.getElementById('q2r').textContent='✓ Đúng! 240° ở góc phần tư thứ III, cos âm: cos 240° = −1/2.';
+document.getElementById('q2p').onclick=()=>document.getElementById('q2r').textContent='✗ Chưa đúng: 240° ở góc phần tư thứ III (180°–270°), hình chiếu lên trục cos nằm bên trái gốc tọa độ nên cos 240° = −1/2.';
+draw();window.__ready=true;
+</script></body></html>
