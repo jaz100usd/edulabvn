@@ -13,12 +13,12 @@ Trạng thái: [x] xong · [ ] chưa làm · [~] đang làm
 - [x] Hình học giải tích: elip + đường thẳng, thanh trượt tham số — elip.html (đợt đầu)
 - [x] Hàm số & đồ thị: khảo sát hàm bậc ba/bậc bốn, thanh trượt hệ số, tiếp tuyến — ham-so.html (16/12/2026, cực trị/khoảng đơn điệu/tiếp tuyến tự tính, kiểm chứng SymPy, kiểm tra nhanh 2 câu)
 - [x] Lượng giác: đường tròn lượng giác tương tác — luong-giac.html (16/12/2026, sin/cos/tan + đồ thị đồng bộ, giá trị góc đặc biệt đúng, kiểm chứng SymPy)
-- [ ] Xác suất – thống kê: mô phỏng gieo xúc xắc/đồng xu, biểu đồ tần suất
+- [x] Xác suất – thống kê: mô phỏng gieo xúc xắc/đồng xu, biểu đồ tần suất — xac-suat.html (17/12/2026, gieo tới 1 000 lần/lượt bấm, tần suất vs lí thuyết 1/6–1/2, kì vọng/phương sai kiểm chứng Python phân số, kiểm tra nhanh 2 câu)
 - [ ] Video bài giảng Toán (lời giảng CIT Ngọc Huyền + phụ đề)
 
 ## Vật lí
 - [x] Video bài giảng ném ngang (Canvas + lời giảng CIT + phụ đề) — video-nem-ngang.html (đợt đầu)
-- [ ] Dao động điều hòa & con lắc đơn tương tác (thanh trượt biên độ/chu kì)
+- [x] Dao động điều hòa & con lắc đơn tương tác (thanh trượt biên độ/chu kì) — dao-dong.html (17/12/2026, thanh trượt l/θ₀/g gồm Mặt Trăng–sao Mộc, đồ thị s–t/v–t đồng bộ, T/ω/vmax kiểm chứng SymPy, kiểm tra nhanh 2 câu)
 - [ ] Mạch điện một chiều: định luật Ôm, ghép điện trở, đo hiệu điện thế/cường độ
 - [ ] Quang học: thấu kính hội tụ/phân kì, dựng ảnh tương tác
 - [ ] Định luật II Newton: lực – khối lượng – gia tốc mô phỏng

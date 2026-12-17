@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xác suất – thống kê: mô phỏng gieo xúc xắc, đồng xu — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+label{font-weight:700;color:var(--blue);display:block;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.btns button{padding:7px 12px}
+#out p{margin:6px 0}.quiz input{width:100px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.big{font-size:44px;text-align:center;padding:6px}
+</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Xác suất – thống kê: gieo xúc xắc &amp; tung đồng xu</h1>
+<p>Mô phỏng nhiều lần thử để thấy <b>tần suất</b> dần tiến về <b>xác suất lí thuyết</b> — luật số lớn (Toán 10–11, SGK Kết nối tri thức).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="560" style="width:100%;height:auto"></canvas></div>
+<div class="panel"><h2>Chọn phép thử</h2>
+<div class="btns">
+<button id="mDice">🎲 Gieo xúc xắc</button>
+<button id="mCoin" class="ghost">🪙 Tung đồng xu</button>
+</div>
+<div class="big" id="last">🎲</div>
+<h2>Gieo thêm</h2>
+<div class="btns">
+<button data-n="1">1 lần</button><button data-n="10">10 lần</button>
+<button data-n="100">100 lần</button><button data-n="1000">1 000 lần</button>
+<button id="reset" class="ghost">Đặt lại</button>
+</div>
+<div id="out"></div>
+<div class="answer">Kiểm chứng độc lập (Python/phân số): P(mặt 6) = 1/6 ≈ 16,67%; kì vọng số chấm E = 7/2 = 3,5; phương sai = 35/12 ≈ 2,92. Đồng xu cân đối: P(sấp) = P(ngửa) = 1/2 = 50%.</div>
+<p><b>Nhận xét:</b> gieo ít lần, tần suất nhảy mạnh quanh giá trị lí thuyết; gieo càng nhiều, cột tần suất càng bám sát đường đứt nét màu cam — đó là nội dung trực quan của luật số lớn. Tần suất của một đợt gieo cụ thể vẫn có thể lệch, không “bắt buộc” phải bằng đúng xác suất.</p>
+<h2>Kiểm tra nhanh</h2>
+<div class="quiz">
+<p>Gieo 2 xúc xắc, xác suất tổng số chấm bằng 7 là bao nhiêu phần trăm? <input id="q1" inputmode="decimal" placeholder="vd: 16,7"> <button id="q1b">Chấm</button></p>
+<p id="q1r"></p>
+<p>Gieo xúc xắc 600 lần, số lần xuất hiện mặt 6 <i>kì vọng</i> khoảng bao nhiêu? <input id="q2" inputmode="numeric" placeholder="vd: 100"> <button id="q2b">Chấm</button></p>
+<p id="q2r"></p></div>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Canvas 2D · Xác suất, kì vọng, phương sai kiểm chứng bằng Python (phân số)</footer>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const fmt=(n,d=2)=>n.toFixed(d).replace('.',',');
+let mode='dice',counts=[0,0,0,0,0,0],total=0,sum=0,last=null;
+const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+function labels(){return mode==='dice'?['1','2','3','4','5','6']:['Sấp','Ngửa'];}
+function theory(){return mode==='dice'?1/6:1/2;}
+function reset(){counts=mode==='dice'?[0,0,0,0,0,0]:[0,0];total=0;sum=0;last=null;
+ document.getElementById('last').textContent=mode==='dice'?'🎲':'🪙';draw();}
+function trial(n){
+ for(let i=0;i<n;i++){
+  if(mode==='dice'){const v=1+Math.floor(Math.random()*6);counts[v-1]++;sum+=v;last=v;}
+  else{const v=Math.random()<0.5?0:1;counts[v]++;sum+=v;last=v;}
+  total++;}
+ document.getElementById('last').textContent=mode==='dice'?faces[last-1]:(last===0?'SẤP':'NGỬA');
+ draw();}
+function draw(){
+ const W=cv.width,H=cv.height;
+ g.clearRect(0,0,W,H);g.fillStyle='#f0f9ff';g.fillRect(0,0,W,H);
+ const lab=labels(),k=lab.length,th=theory();
+ const x0=80,x1=680,y0=70,y1=460;
+ const ymax=Math.max(th*1.6,...counts.map(c=>total?c/total:0))*1.15;
+ const Y=f=>y1-(y1-y0)*f/ymax;
+ // trục + lưới
+ g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+ g.beginPath();g.moveTo(x0,y0-10);g.lineTo(x0,y1);g.lineTo(x1,y1);g.stroke();
+ g.font='12px sans-serif';g.fillStyle='#4b6b7f';
+ for(let i=0;i<=4;i++){const f=ymax*i/4,y=Y(f);
+  g.strokeStyle='#e0f2fe';g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke();
+  g.fillText(fmt(f*100,0)+'%',x0-42,y+4);}
+ g.fillStyle='#0f2a3d';g.font='bold 14px sans-serif';
+ g.fillText('Tần suất xuất hiện (%)',x0,y0-24);
+ // cột
+ const slot=(x1-x0)/k,bw=Math.min(90,slot*0.58);
+ lab.forEach((s,i)=>{
+  const f=total?counts[i]/total:0,x=x0+slot*i+(slot-bw)/2;
+  g.fillStyle=i%2?'#0d9488':'#0369a1';
+  g.fillRect(x,Y(f),bw,y1-Y(f));
+  g.fillStyle='#0f2a3d';g.font='bold 15px sans-serif';g.textAlign='center';
+  g.fillText(mode==='dice'?'Mặt '+s:s,x+bw/2,y1+24);
+  g.font='13px sans-serif';
+  g.fillText(counts[i]+' lần',x+bw/2,y1+44);
+  if(total)g.fillText(fmt(f*100,1)+'%',x+bw/2,Y(f)-8);
+  g.textAlign='left';});
+ // đường lí thuyết
+ g.strokeStyle='#f59e0b';g.lineWidth=3;g.setLineDash([8,5]);
+ g.beginPath();g.moveTo(x0,Y(th));g.lineTo(x1,Y(th));g.stroke();g.setLineDash([]);
+ g.fillStyle='#b45309';g.font='bold 13px sans-serif';g.textAlign='right';
+ g.fillText('— — Xác suất lí thuyết = '+(mode==='dice'?'1/6 ≈ 16,67%':'1/2 = 50%'),x1,y0-24);
+ g.textAlign='left';
+ // panel
+ let html=`<p><b>Tổng số lần thử: ${total.toLocaleString('vi-VN')}</b></p>`;
+ if(total){
+  if(mode==='dice'){
+   const mean=sum/total;
+   html+=`<p>Trung bình số chấm thực nghiệm: <b>${fmt(mean,3)}</b> (kì vọng lí thuyết 3,5; lệch ${fmt(Math.abs(mean-3.5),3)}).</p>`;
+   const dev=Math.max(...counts.map(c=>Math.abs(c/total-th)));
+   html+=`<p>Lệch tần suất lớn nhất so với 1/6: <b>${fmt(dev*100,2)} điểm phần trăm</b>.</p>`;
+  }else{
+   html+=`<p>Tần suất sấp: <b>${fmt(counts[0]/total*100,2)}%</b> · ngửa: <b>${fmt(counts[1]/total*100,2)}%</b> (lí thuyết đều 50%).</p>`;
+  }
+ }else html+='<p>Bấm “1 lần”, “10 lần”… để bắt đầu gieo.</p>';
+ document.getElementById('out').innerHTML=html;
+}
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>trial(+b.dataset.n));
+document.getElementById('reset').onclick=reset;
+document.getElementById('mDice').onclick=()=>{mode='dice';
+ document.getElementById('mDice').className='';document.getElementById('mCoin').className='ghost';reset();};
+document.getElementById('mCoin').onclick=()=>{mode='coin';
+ document.getElementById('mCoin').className='';document.getElementById('mDice').className='ghost';reset();};
+document.getElementById('q1b').onclick=()=>{
+ const v=parseFloat(document.getElementById('q1').value.replace(',','.'));
+ document.getElementById('q1r').textContent=Math.abs(v-100/6)<0.2
+  ?'✓ Đúng! Có 6 cặp tổng 7 trong 36 cặp: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) nên P = 6/36 = 1/6 ≈ 16,67%.'
+  :'✗ Chưa đúng. Gợi ý: đếm các cặp (a,b) với a + b = 7 trong 36 cặp có thể.';};
+document.getElementById('q2b').onclick=()=>{
+ const v=parseFloat(document.getElementById('q2').value.replace(',','.'));
+ document.getElementById('q2r').textContent=Math.abs(v-100)<1
+  ?'✓ Đúng! Số lần kì vọng = 600 × 1/6 = 100 lần (thực tế có thể lệch quanh 100).'
+  :'✗ Chưa đúng. Gợi ý: số lần kì vọng = số lần gieo × xác suất mặt 6.';};
+draw();window.__ready=true;
+</script></body></html>

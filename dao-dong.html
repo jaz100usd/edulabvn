@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dao động điều hòa &amp; con lắc đơn tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+label{font-weight:700;color:var(--blue);display:block;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.btns button{padding:7px 12px}
+#out p{margin:6px 0}.quiz input{width:100px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Dao động điều hòa &amp; con lắc đơn</h1>
+<p>Kéo thanh trượt chiều dài dây, góc lệch ban đầu, gia tốc trọng trường — con lắc dao động đồng bộ với đồ thị li độ, vận tốc theo thời gian (Vật lí 11, SGK Kết nối tri thức).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="560" style="width:100%;height:auto"></canvas></div>
+<div class="panel"><h2>Thông số</h2>
+<label>Chiều dài dây l = <b id="lv"></b></label>
+<input type="range" id="l" min="0.25" max="2" step="0.05" value="1">
+<label>Góc lệch cực đại θ₀ = <b id="tv"></b> (góc nhỏ)</label>
+<input type="range" id="th" min="3" max="20" step="1" value="15">
+<label>Gia tốc trọng trường g = <b id="gv"></b></label>
+<input type="range" id="g" min="1.6" max="24.8" step="0.1" value="9.8">
+<div class="btns">
+<button id="play">⏸ Tạm dừng</button>
+<button id="restart" class="ghost">↺ Về t = 0</button>
+<button class="ghost" data-g="1.6">Mặt Trăng 1,6</button>
+<button class="ghost" data-g="9.8">Trái Đất 9,8</button>
+<button class="ghost" data-g="24.8">Sao Mộc 24,8</button>
+</div>
+<div id="out"></div>
+<div class="answer">Kiểm chứng SymPy (g = 9,8 m/s²): l = 0,25 m → T ≈ 1,004 s; l = 1 m → T ≈ 2,007 s; l = 4 m → T ≈ 4,014 s. Với l = 1 m, θ₀ = 15°: ω ≈ 3,13 rad/s, biên độ cung s₀ ≈ 0,262 m, v<sub>max</sub> ≈ 0,82 m/s.</div>
+<p><b>Công thức (góc nhỏ):</b> T = 2π√(l/g), ω = √(g/l), s = s₀cos(ωt), v = −s₀ωsin(ωt). Chu kì không phụ thuộc khối lượng vật và (với góc nhỏ) không phụ thuộc biên độ.</p>
+<h2>Kiểm tra nhanh</h2>
+<div class="quiz">
+<p>Tăng chiều dài dây lên 4 lần (g không đổi) thì chu kì tăng mấy lần? <input id="q1" inputmode="decimal" placeholder="vd: 2"> <button id="q1b">Chấm</button></p>
+<p id="q1r"></p>
+<p>Thay quả nặng nặng gấp đôi, chu kì con lắc đơn (góc nhỏ) thay đổi thế nào?</p>
+<p><button class="ghost" id="q2a">Tăng gấp đôi</button> <button class="ghost" id="q2b">Không đổi</button> <button class="ghost" id="q2c">Giảm một nửa</button></p>
+<p id="q2r"></p></div>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Canvas 2D · Chu kì, ω, v<sub>max</sub> kiểm chứng bằng SymPy</footer>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const fmt=(n,d=2)=>n.toFixed(d).replace('.',',').replace('-','−');
+const $=id=>document.getElementById(id);
+let t=0,playing=true,lastTs=null;
+function params(){
+ const l=parseFloat($('l').value),thDeg=parseFloat($('th').value),g=parseFloat($('g').value);
+ const th=thDeg*Math.PI/180,w=Math.sqrt(g/l),T=2*Math.PI/w,s0=l*th;
+ return{l,thDeg,th,g,w,T,s0,f:1/T,vmax:s0*w,amax:s0*w*w};}
+function draw(){
+ const p=params();
+ $('lv').textContent=fmt(p.l)+' m';$('tv').textContent=p.thDeg+'°';$('gv').textContent=fmt(p.g,1)+' m/s²';
+ const W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#f0f9ff';ctx.fillRect(0,0,W,H);
+ // --- con lắc (trái) ---
+ const ox=215,oy=60,Lpx=110+p.l*110; // 0,25m->137px, 2m->330px
+ const ang=p.th*Math.cos(p.w*t);
+ const bx=ox+Lpx*Math.sin(ang),by=oy+Lpx*Math.cos(ang);
+ // cung quỹ đạo + vị trí cân bằng
+ ctx.strokeStyle='#bae6fd';ctx.lineWidth=2;ctx.beginPath();
+ ctx.arc(ox,oy,Lpx,Math.PI/2-p.th,Math.PI/2+p.th);ctx.stroke();
+ ctx.setLineDash([6,5]);ctx.strokeStyle='#94a3b8';ctx.beginPath();
+ ctx.moveTo(ox,oy);ctx.lineTo(ox,oy+Lpx);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#4b6b7f';ctx.font='13px sans-serif';ctx.fillText('VTCB',ox-46,oy+Lpx+4);
+ // trần + dây + quả nặng
+ ctx.fillStyle='#0369a1';ctx.fillRect(ox-90,oy-12,180,10);
+ ctx.strokeStyle='#0f2a3d';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(bx,by);ctx.stroke();
+ const grad=ctx.createRadialGradient(bx-7,by-7,3,bx,by,24);
+ grad.addColorStop(0,'#5eead4');grad.addColorStop(1,'#0d9488');
+ ctx.fillStyle=grad;ctx.beginPath();ctx.arc(bx,by,22,0,7);ctx.fill();
+ ctx.strokeStyle='#115e59';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#0f2a3d';ctx.font='bold 13px sans-serif';
+ ctx.fillText('l = '+fmt(p.l)+' m',(ox+bx)/2+10,(oy+by)/2);
+ // vectơ vận tốc (tiếp tuyến)
+ const v=-p.s0*p.w*Math.sin(p.w*t);
+ const vx=Math.cos(ang),vy=-Math.sin(ang),scale=55;
+ if(Math.abs(v)>0.02){ctx.strokeStyle='#dc2626';ctx.lineWidth=3;ctx.beginPath();
+  ctx.moveTo(bx,by);ctx.lineTo(bx+vx*v*scale,by+vy*v*scale);ctx.stroke();
+  ctx.fillStyle='#dc2626';ctx.fillText('v',bx+vx*v*scale+6,by+vy*v*scale);}
+ // --- đồ thị s-t, v-t (phải/dưới) ---
+ const gx0=470,gx1=700,gy=250,ga=120,tSpan=Math.max(2*p.T,1);
+ ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;ctx.beginPath();
+ ctx.moveTo(gx0,gy-ga-18);ctx.lineTo(gx0,gy+ga+18);ctx.lineTo(gx1,gy+ga+18);ctx.stroke();
+ const X=tt=>gx0+(gx1-gx0)*((tt%tSpan)/tSpan);
+ const sAmp=Math.max(p.s0,0.01),vAmp=Math.max(p.vmax,0.01);
+ [[tt=>p.s0*Math.cos(p.w*tt),sAmp,'#0369a1','s (m)'],
+  [tt=>-p.s0*p.w*Math.sin(p.w*tt),vAmp,'#dc2626','v (m/s)']].forEach(([fn,amp,col,lab],i)=>{
+  ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();
+  for(let i2=0;i2<160;i2++){const tt=tSpan*i2/160,x=gx0+(gx1-gx0)*i2/160,y=gy-fn(tt)/amp*ga;
+   i2===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();ctx.fillStyle=col;ctx.font='bold 13px sans-serif';
+  ctx.fillText(lab,gx0+6+i*64,gy-ga-26);});
+ const tc=t%tSpan,cx=X(tc);
+ ctx.strokeStyle='#f59e0b';ctx.setLineDash([5,4]);ctx.beginPath();
+ ctx.moveTo(cx,gy-ga-10);ctx.lineTo(cx,gy+ga+10);ctx.stroke();ctx.setLineDash([]);
+ const s=p.s0*Math.cos(p.w*t);
+ ctx.fillStyle='#0369a1';ctx.beginPath();ctx.arc(cx,gy-s/sAmp*ga,6,0,7);ctx.fill();
+ ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(cx,gy-v/vAmp*ga,6,0,7);ctx.fill();
+ ctx.fillStyle='#0f2a3d';ctx.font='12px sans-serif';
+ ctx.fillText('t (s), cửa sổ '+fmt(tSpan,1)+' s = 2T',gx0,gy+ga+40);
+ ctx.font='bold 14px sans-serif';
+ ctx.fillText('t = '+fmt(t,2)+' s',40,42);
+ // --- panel ---
+ $('out').innerHTML=
+ `<p>Chu kì <b>T = 2π√(l/g) = ${fmt(p.T,3)} s</b> · tần số f = ${fmt(p.f,3)} Hz · ω = ${fmt(p.w,3)} rad/s.</p>
+  <p>Biên độ cung s₀ = l·θ₀ = <b>${fmt(p.s0,3)} m</b>; v<sub>max</sub> = s₀ω = <b>${fmt(p.vmax,3)} m/s</b> (tại VTCB); a<sub>max</sub> = <b>${fmt(p.amax,3)} m/s²</b> (ở biên).</p>
+  <p>Tại t = ${fmt(t,2)} s: s = <b>${fmt(s,3)} m</b>, v = <b>${fmt(v,3)} m/s</b>, góc lệch θ = ${fmt(ang*180/Math.PI,1)}°.</p>
+  <p>s và v lệch pha nhau π/2: khi |s| lớn nhất (ở biên) thì v = 0; khi s = 0 (qua VTCB) thì |v| lớn nhất.</p>`;
+}
+function loop(ts){
+ if(lastTs===null)lastTs=ts;
+ if(playing)t+=(ts-lastTs)/1000;
+ lastTs=ts;draw();requestAnimationFrame(loop);}
+['l','th','g'].forEach(id=>$(id).addEventListener('input',draw));
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('g').value=b.dataset.g;draw();});
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'⏸ Tạm dừng':'▶ Phát';};
+$('restart').onclick=()=>{t=0;draw();};
+$('q1b').onclick=()=>{
+ const v=parseFloat($('q1').value.replace(',','.'));
+ $('q1r').textContent=Math.abs(v-2)<0.05
+  ?'✓ Đúng! T tỉ lệ với √l nên l tăng 4 lần thì T tăng √4 = 2 lần.'
+  :'✗ Chưa đúng. Gợi ý: T = 2π√(l/g), chu kì tỉ lệ với căn bậc hai của l.';};
+$('q2a').onclick=()=>$('q2r').textContent='✗ Chưa đúng: công thức T = 2π√(l/g) không chứa khối lượng.';
+$('q2b').onclick=()=>$('q2r').textContent='✓ Đúng! Với góc nhỏ, chu kì con lắc đơn chỉ phụ thuộc l và g, không phụ thuộc khối lượng.';
+$('q2c').onclick=()=>$('q2r').textContent='✗ Chưa đúng: công thức T = 2π√(l/g) không chứa khối lượng.';
+draw();requestAnimationFrame(loop);window.__ready=true;
+</script></body></html>
