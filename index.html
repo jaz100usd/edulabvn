@@ -3,18 +3,25 @@
 <title>Bài Giảng Tương Tác — Bài toán thành trang bài giảng & video</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css"><style>
-.filterbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
-.filterbar button{background:#fff;color:var(--blue);border:2px solid var(--teal);border-radius:999px;padding:10px 18px;min-height:44px;font-size:16px}
-.filterbar button.on{background:var(--teal);color:#fff}
-.filterbar button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#dem{color:var(--mut);margin:0 0 16px;font-weight:600}
+.loc-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 16px 6px;box-shadow:var(--shadow);margin-bottom:18px}
+.loc-panel .nhan-loc{font-weight:800;color:var(--blue);font-size:14px;letter-spacing:.4px;margin:0 0 8px}
+.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.filterbar button{background:#f0f9ff;color:var(--blue);border:2px solid var(--line);border-radius:999px;padding:10px 18px;min-height:46px;font-size:16px;box-shadow:none}
+.filterbar button:hover{border-color:var(--teal2);filter:none}
+.filterbar button.on{background:linear-gradient(90deg,var(--blue2),var(--teal));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(13,148,136,.30)}
+#tim-kiem{width:100%;font-size:16px;margin-bottom:12px}
+#dem{color:var(--mut);margin:0 0 14px;font-weight:700}
 .card[hidden]{display:none}
-@media(max-width:560px){.wrap{padding:14px}.grid{grid-template-columns:1fr}.filterbar{gap:8px}.filterbar button{flex:1 1 30%;padding:10px 6px;font-size:15px}header{padding:20px 14px}header h1{font-size:24px}}
+@media(max-width:560px){.loc-panel{padding:14px 12px 4px}.filterbar{gap:7px}.filterbar button{flex:1 1 30%;padding:10px 4px;font-size:15px}}
 </style><script src="auth-gate.js"></script></head>
 <body>
 <header><h1>🎓 Bài Giảng Tương Tác</h1>
-<p>Bài giảng tương tác Toán – Vật lí – Hóa học – Tin học khối 10, 11, 12 theo SGK Kết nối tri thức, bổ sung dần từng đợt. Biến bài toán thành trang bài giảng tương tác và video có lời giảng tiếng Việt. Đáp số được tính và kiểm chứng độc lập bằng SymPy trước khi hiển thị — hình vẽ và số liệu luôn khớp nhau.</p></header>
+<p>Bài giảng tương tác Toán – Vật lí – Hóa học – Tin học khối 10, 11, 12 theo SGK Kết nối tri thức, bổ sung dần từng đợt. Kéo thanh trượt, bấm từng bước, xem hình và số liệu cập nhật tức thì — đáp số được kiểm chứng độc lập trước khi hiển thị.</p>
+<div class="hero-badges"><span>📐 Toán</span><span>⚛️ Vật lí</span><span>🧪 Hóa học</span><span>💻 Tin học</span><span>🎯 Ôn thi tốt nghiệp</span><span>📱 Học trên điện thoại</span></div></header>
 <div class="wrap">
+<section class="loc-panel" aria-label="Tìm và phân loại bài giảng">
+<input type="search" id="tim-kiem" placeholder="🔎 Tìm bài giảng… (ví dụ: parabol, MySQL, pH, Newton)" aria-label="Tìm bài giảng">
+<p class="nhan-loc">MÔN HỌC</p>
 <nav class="filterbar" aria-label="Phân loại theo môn">
 <button type="button" data-loc="all" class="on" aria-pressed="true">Tất cả môn</button>
 <button type="button" data-loc="toan" aria-pressed="false">Toán</button>
@@ -28,6 +35,7 @@
 <button type="button" data-khoi-loc="11" aria-pressed="false">Khối 11</button>
 <button type="button" data-khoi-loc="12" aria-pressed="false">Khối 12</button>
 </nav>
+</section>
 <p id="dem" role="status"></p>
 <div class="grid">
  <div class="card" data-mon="toan" data-khoi="11"><span class="tag">TOÁN · 3D</span><h2>Hình học không gian</h2>
@@ -124,7 +132,8 @@
 <footer>Bài Giảng Tương Tác · Thuật ngữ theo SGK Kết nối tri thức · Đáp số kiểm chứng bằng SymPy</footer>
 <script>
 (function(){var ten={all:'Tất cả các môn',toan:'Toán',ly:'Vật lí',hoa:'Hóa học',tin:'Tin học'};
-var mon='all',khoi='all';
+var mon='all',khoi='all',tuKhoa='';
+function boDau(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');}
 var btnsMon=[].slice.call(document.querySelectorAll('[data-loc]'));
 var btnsKhoi=[].slice.call(document.querySelectorAll('[data-khoi-loc]'));
 var cards=[].slice.call(document.querySelectorAll('.card[data-mon]'));
@@ -133,16 +142,17 @@ var n=cards.filter(function(c){return fn(c,v)}).length;
 if(!b.dataset.ten)b.dataset.ten=b.textContent;b.textContent=b.dataset.ten+' · '+n;});}
 function loc(){var n=0;
 cards.forEach(function(c){var hien=(mon==='all'||c.dataset.mon===mon||c.dataset.mon==='all4')&&(khoi==='all'||c.dataset.khoi.split(' ').indexOf(khoi)>=0);
-c.hidden=!hien;if(hien)n++});
+c.hidden=!(hien&&(!tuKhoa||boDau(c.textContent).indexOf(tuKhoa)>=0));if(!c.hidden)n++});
 btnsMon.forEach(function(b){var on=b.dataset.loc===mon;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 btnsKhoi.forEach(function(b){var on=b.dataset.khoiLoc===khoi;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 dem(btnsMon,'loc',function(c,v){return(khoi==='all'||c.dataset.khoi.split(' ').indexOf(khoi)>=0)&&(v==='all'||c.dataset.mon===v)});
 dem(btnsKhoi,'khoiLoc',function(c,v){return(mon==='all'||c.dataset.mon===mon)&&(v==='all'||c.dataset.khoi.split(' ').indexOf(v)>=0)});
-document.getElementById('dem').textContent=ten[mon]+(khoi==='all'?' · tất cả khối':' · khối '+khoi)+': '+n+' bài giảng';
+document.getElementById('dem').textContent=ten[mon]+(khoi==='all'?' · tất cả khối':' · khối '+khoi)+(tuKhoa?' · khớp từ khóa':'')+': '+n+' bài giảng';
 var hash=(mon==='all'&&khoi==='all')?'':'#'+mon+(khoi==='all'?'':'-'+khoi);
 if(history.replaceState)history.replaceState(null,'',hash||location.pathname);}
 btnsMon.forEach(function(b){b.addEventListener('click',function(){mon=b.dataset.loc;loc()})});
 btnsKhoi.forEach(function(b){b.addEventListener('click',function(){khoi=b.dataset.khoiLoc;loc()})});
+document.getElementById('tim-kiem').addEventListener('input',function(e){tuKhoa=boDau(e.target.value.trim());loc();});
 var h=location.hash.slice(1).split('-');
 if(ten[h[0]])mon=h[0];if(['10','11','12'].indexOf(h[1])>=0)khoi=h[1];
 if(['10','11','12'].indexOf(h[0])>=0)khoi=h[0];
