@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khí lí tưởng — Vật lí 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}select{min-height:44px;font-size:16px;width:100%}
+.big{font-size:20px;font-weight:700;color:var(--blue)}@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style></head>
+<body><header><a class="back" href="index.html#ly">← Trang chủ</a>
+<h1>Khí lí tưởng &amp; các đẳng quá trình</h1><p>Vật lí 12 · Một lượng khí cố định trong xi lanh: chọn đẳng nhiệt, đẳng áp hay đẳng tích rồi kéo thanh trượt để xem p, V, T liên hệ qua phương trình trạng thái pV/T = hằng số.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Chọn quá trình</h2>
+<select id="mode"><option value="T">Đẳng nhiệt (T không đổi) — định luật Boyle</option>
+<option value="p">Đẳng áp (p không đổi) — định luật Charles</option>
+<option value="V">Đẳng tích (V không đổi)</option></select>
+<label id="lab"></label><input type="range" id="s" min="0" max="100" step="1" value="50">
+<div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Đẳng nhiệt, thể tích giảm một nửa thì áp suất:</p>
+<button data-q="1" data-ok="1">tăng gấp đôi</button><button data-q="1" data-ok="0">giảm một nửa</button>
+<p>2) 27 °C tương ứng nhiệt độ tuyệt đối:</p>
+<button data-q="2" data-ok="0">27 K</button><button data-q="2" data-ok="1">300 K</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> luôn dùng nhiệt độ tuyệt đối T (K) = t (°C) + 273. Trạng thái đầu của mô phỏng: p₁ = 100 kPa, V₁ = 2,0 lít, T₁ = 300 K.</div>
+</div><footer>Bài Giảng Tương Tác · Vật lí 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(z){return (Math.round(z*100)/100).toString().replace('.',',')}
+function state(){var mode=$('mode').value,s=+$('s').value/100,p,V,T;
+if(mode==='T'){V=1+s*3;T=300;p=100*2/V;$('lab').textContent='Thể tích V = '+fmt(V)+' lít (kéo để nén/giãn khí)'}
+else if(mode==='p'){T=200+s*400;p=100;V=2*T/300;$('lab').textContent='Nhiệt độ T = '+fmt(T)+' K (kéo để đun nóng/làm lạnh)'}
+else{T=200+s*400;V=2;p=100*T/300;$('lab').textContent='Nhiệt độ T = '+fmt(T)+' K (xi lanh cứng, V không đổi)'}
+return{mode:mode,p:p,V:V,T:T}}
+function draw(){var s=state();
+$('info').innerHTML='<p class="big">p = '+fmt(s.p)+' kPa · V = '+fmt(s.V)+' lít · T = '+fmt(s.T)+' K</p>'+
+'<p>pV/T = <b>'+fmt(s.p*s.V/s.T)+'</b> (không đổi trong mọi quá trình)</p>'+
+(s.mode==='T'?'<p>Đẳng nhiệt: p₁V₁ = p₂V₂ (Boyle).</p>':s.mode==='p'?'<p>Đẳng áp: V₁/T₁ = V₂/T₂ (Charles).</p>':'<p>Đẳng tích: p₁/T₁ = p₂/T₂.</p>');
+var cv=$('cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+var x0=90,y0=60,w=240,h=330,pistonY=y0+h-(s.V/4.2)*h;
+c.fillStyle='#e0f2fe';c.fillRect(x0,pistonY,w,y0+h-pistonY);
+c.strokeStyle='#0369a1';c.lineWidth=4;c.beginPath();c.moveTo(x0,y0-16);c.lineTo(x0,y0+h);c.lineTo(x0+w,y0+h);c.lineTo(x0+w,y0-16);c.stroke();
+c.fillStyle='#0d9488';c.fillRect(x0+3,pistonY-16,w-6,16);c.fillRect(x0+w/2-7,18,14,pistonY-34);
+c.fillStyle='#dc2626';var n=Math.round(14+s.p/12);
+for(var i=0;i<n;i++){var px=x0+18+((i*67)%(w-36)),py=pistonY+22+((i*41)%Math.max(30,(y0+h-pistonY-36)));
+c.beginPath();c.arc(px,py,5,0,7);c.fill()}
+c.fillStyle='#0f2a3d';c.font='bold 17px system-ui';c.fillText('pít-tông',x0+w+14,pistonY);
+c.fillText('khí',x0+w+14,(pistonY+y0+h)/2);
+// đồ thị p-V
+var gx=430,gy=70,gw=170,gh=260;c.strokeStyle='#0369a1';c.lineWidth=2;
+c.beginPath();c.moveTo(gx,gy);c.lineTo(gx,gy+gh);c.lineTo(gx+gw,gy+gh);c.stroke();
+c.fillStyle='#0369a1';c.fillText('p',gx-4,gy-10);c.fillText('V',gx+gw-6,gy+gh+24);
+c.strokeStyle='#0d9488';c.lineWidth=3;c.beginPath();
+for(var V=0.7;V<=4.2;V+=0.1){var p=s.p*s.V/V;var px2=gx+V/4.4*gw,py2=gy+gh-Math.min(p,320)/320*gh;
+if(V===0.7)c.moveTo(px2,py2);else c.lineTo(px2,py2)}
+c.stroke();c.fillStyle='#dc2626';c.beginPath();c.arc(gx+s.V/4.4*gw,gy+gh-Math.min(s.p,320)/320*gh,6,0,7);c.fill();
+c.fillStyle='#0f2a3d';c.font='15px system-ui';c.fillText('đường đẳng nhiệt',gx-8,gy+gh+48);
+window.__state=s;}
+['mode','s'].forEach(function(id){$(id).addEventListener('input',draw)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();
+if(location.hash==='#test'){var s=window.__state;document.title='TEST '+(Math.abs(s.p*s.V/s.T-200/300)<0.01?'OK':'FAIL')+' p='+s.p+' V='+s.V;}
+</script></body></html>

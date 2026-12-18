@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảng tuần hoàn tương tác — Hóa học 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.scrollx{overflow-x:auto;padding-bottom:8px}.ptable{display:grid;grid-template-columns:repeat(18,52px);gap:4px;min-width:1000px}
+.el{border:1px solid var(--line);border-radius:8px;padding:4px 2px;text-align:center;cursor:pointer;background:#fff;color:var(--ink);min-height:52px;font-weight:400}
+.el b{display:block;font-size:16px}.el small{font-size:10px;color:var(--mut)}.el .z{font-size:10px;text-align:left;display:block}
+.el.kim{background:#dbeafe}.el.phi{background:#fef9c3}.el.khi{background:#dcfce7}.el.a-kim{background:#ffedd5}.el.on{outline:3px solid var(--teal)}
+.legend span{display:inline-block;padding:3px 10px;border-radius:999px;margin:2px;font-size:13px;font-weight:600}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style></head>
+<body><header><a class="back" href="index.html#hoa">← Trang chủ</a>
+<h1>Bảng tuần hoàn các nguyên tố hóa học</h1><p>Hóa học 10 · 36 nguyên tố đầu: chạm vào một ô để xem số hiệu nguyên tử, khối lượng nguyên tử, nhóm – chu kì và cấu hình electron. Trên điện thoại, vuốt ngang để xem đủ 18 nhóm.</p></header>
+<div class="wrap">
+<p class="legend"><span style="background:#dbeafe">Kim loại</span><span style="background:#fef9c3">Phi kim</span><span style="background:#dcfce7">Khí hiếm</span><span style="background:#ffedd5">Á kim</span></p>
+<div class="scrollx"><div class="ptable" id="pt"></div></div>
+<div class="layout"><div class="panel" id="detail"><h2>Chọn một nguyên tố</h2><p>Ví dụ: chạm ô <b>Na</b> (số 11) hoặc <b>Cl</b> (số 17).</p></div>
+<div class="panel quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Nguyên tố nhóm IA (trừ H) là:</p>
+<button data-q="1" data-ok="1">kim loại kiềm</button><button data-q="1" data-ok="0">halogen</button><button data-q="1" data-ok="0">khí hiếm</button>
+<p>2) Số chu kì của nguyên tố bằng:</p>
+<button data-q="2" data-ok="0">số electron lớp ngoài cùng</button><button data-q="2" data-ok="1">số lớp electron</button>
+<p id="qmsg" role="status"></p></div></div>
+<div class="note"><b>Nhớ:</b> số thứ tự nhóm A = số electron lớp ngoài cùng; số chu kì = số lớp electron. Tính kim loại giảm dần, tính phi kim tăng dần trong một chu kì từ trái sang phải.</div>
+</div><footer>Bài Giảng Tương Tác · Hóa học 10 · SGK Kết nối tri thức</footer>
+<script>
+// [Z, kí hiệu, tên, khối lượng, nhóm(1-18), chu kì, loại]
+var E=[[1,'H','Hiđro',1,1,1,'phi'],[2,'He','Heli',4,18,1,'khi'],
+[3,'Li','Liti',7,1,2,'kim'],[4,'Be','Beri',9,2,2,'kim'],[5,'B','Bo',11,13,2,'a-kim'],[6,'C','Cacbon',12,14,2,'phi'],
+[7,'N','Nitơ',14,15,2,'phi'],[8,'O','Oxi',16,16,2,'phi'],[9,'F','Flo',19,17,2,'phi'],[10,'Ne','Neon',20,18,2,'khi'],
+[11,'Na','Natri',23,1,3,'kim'],[12,'Mg','Magie',24,2,3,'kim'],[13,'Al','Nhôm',27,13,3,'kim'],[14,'Si','Silic',28,14,3,'a-kim'],
+[15,'P','Photpho',31,15,3,'phi'],[16,'S','Lưu huỳnh',32,16,3,'phi'],[17,'Cl','Clo',35.5,17,3,'phi'],[18,'Ar','Agon',40,18,3,'khi'],
+[19,'K','Kali',39,1,4,'kim'],[20,'Ca','Canxi',40,2,4,'kim'],[21,'Sc','Scanđi',45,3,4,'kim'],[22,'Ti','Titan',48,4,4,'kim'],
+[23,'V','Vanađi',51,5,4,'kim'],[24,'Cr','Crom',52,6,4,'kim'],[25,'Mn','Mangan',55,7,4,'kim'],[26,'Fe','Sắt',56,8,4,'kim'],
+[27,'Co','Coban',59,9,4,'kim'],[28,'Ni','Niken',59,10,4,'kim'],[29,'Cu','Đồng',64,11,4,'kim'],[30,'Zn','Kẽm',65,12,4,'kim'],
+[31,'Ga','Gali',70,13,4,'kim'],[32,'Ge','Gecmani',73,14,4,'a-kim'],[33,'As','Asen',75,15,4,'a-kim'],[34,'Se','Selen',79,16,4,'phi'],
+[35,'Br','Brom',80,17,4,'phi'],[36,'Kr','Kripton',84,18,4,'khi']];
+var LOAI={kim:'Kim loại',phi:'Phi kim',khi:'Khí hiếm','a-kim':'Á kim'};
+function config(z){var sub=[['1s',2],['2s',2],['2p',6],['3s',2],['3p',6],['4s',2],['3d',10],['4p',6]];
+// ngoại lệ Cr, Cu theo SGK
+if(z===24)return'1s²2s²2p⁶3s²3p⁶3d⁵4s¹';if(z===29)return'1s²2s²2p⁶3s²3p⁶3d¹⁰4s¹';
+var sup={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','10':'¹⁰'};
+var out='',left=z;for(var i=0;i<sub.length&&left>0;i++){var n=Math.min(sub[i][1],left);out+=sub[i][0]+sup[n];left-=n}return out}
+var pt=document.getElementById('pt');
+E.forEach(function(e){var b=document.createElement('button');b.className='el '+e[6];b.dataset.z=e[0];
+b.style.gridColumn=e[4];b.style.gridRow=e[5];
+b.innerHTML='<span class="z">'+e[0]+'</span><b>'+e[1]+'</b><small>'+e[3]+'</small>';
+b.addEventListener('click',function(){show(e,b)});pt.appendChild(b)});
+function show(e,btn){document.querySelectorAll('.el.on').forEach(function(x){x.classList.remove('on')});if(btn)btn.classList.add('on');
+var nhom=e[4]<=2?['IA','IIA'][e[4]-1]:(e[4]>=13?['IIIA','IVA','VA','VIA','VIIA','VIIIA'][e[4]-13]:'B (kim loại chuyển tiếp)');
+document.getElementById('detail').innerHTML='<h2>'+e[1]+' — '+e[2]+'</h2><p>Số hiệu nguyên tử Z = <b>'+e[0]+'</b> ('+e[0]+' proton, '+e[0]+' electron)</p>'+
+'<p>Khối lượng nguyên tử ≈ <b>'+String(e[3]).replace('.',',')+'</b></p><p>Nhóm <b>'+nhom+'</b> · Chu kì <b>'+e[5]+'</b> · '+LOAI[e[6]]+'</p>'+
+'<p>Cấu hình electron: <b>'+config(e[0])+'</b></p>';
+window.__state={z:e[0],sym:e[1],config:config(e[0])};}
+show(E[10],document.querySelector('[data-z="11"]'));
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+document.getElementById('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+if(location.hash==='#test'){var s=window.__state;document.title='TEST '+(s.sym==='Na'&&s.config.indexOf('3s¹')>0&&E.length===36?'OK':'FAIL')+' '+s.config;}
+</script></body></html>

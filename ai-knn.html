@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trí tuệ nhân tạo: phân loại k-NN — Tin học 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px;touch-action:manipulation}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}button.on{background:var(--teal)}
+.big{font-size:19px;font-weight:700;color:var(--blue)}@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style></head>
+<body><header><a class="back" href="index.html#tin">← Trang chủ</a>
+<h1>Trí tuệ nhân tạo: máy học phân loại k-NN</h1><p>Tin học 12 · Mỗi điểm là một quả đã biết loại theo hai đặc trưng (khối lượng, độ ngọt). Chạm vào mặt phẳng để đặt một quả chưa biết — máy hỏi k quả gần nhất rồi biểu quyết.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="500"></canvas></div>
+<div class="panel ctl"><h2>Thử nghiệm</h2>
+<label>Số hàng xóm k = <span id="vk"></span></label><input type="range" id="k" min="1" max="9" step="2" value="3">
+<p>Chạm trên hình để: <button id="modeTest" class="on">đặt quả cần phân loại ★</button>
+<button id="modeA" class="ghost">thêm Táo 🍎</button><button id="modeB" class="ghost">thêm Cam 🍊</button></p>
+<p><button id="reset" class="ghost">↺ Dữ liệu mẫu ban đầu</button></p>
+<div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) k-NN phân loại dựa trên:</p>
+<button data-q="1" data-ok="1">k điểm dữ liệu gần nhất</button><button data-q="1" data-ok="0">công thức cố định không cần dữ liệu</button>
+<p>2) Học máy cần dữ liệu huấn luyện vì:</p>
+<button data-q="2" data-ok="0">máy tự biết mọi thứ</button><button data-q="2" data-ok="1">máy học quy luật từ ví dụ mẫu</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> chọn k lẻ để tránh hòa phiếu. k quá nhỏ dễ bị nhiễu, k quá lớn làm mờ ranh giới giữa hai lớp — đây là đánh đổi quen thuộc trong học máy.</div>
+</div><footer>Bài Giảng Tương Tác · Tin học 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)},mode='test',test={x:0.52,y:0.55},pts=[];
+function seed(){pts=[];var A=[[0.18,0.78],[0.26,0.86],[0.32,0.72],[0.22,0.64],[0.38,0.82],[0.30,0.58],[0.42,0.68],[0.16,0.55]];
+var B=[[0.68,0.30],[0.76,0.22],[0.82,0.36],[0.62,0.18],[0.72,0.44],[0.86,0.26],[0.58,0.34],[0.80,0.50]];
+A.forEach(function(p){pts.push({x:p[0],y:p[1],c:'A'})});B.forEach(function(p){pts.push({x:p[0],y:p[1],c:'B'})})}
+function classify(){var k=+$('k').value;
+var sorted=pts.map(function(p){return{p:p,d:Math.hypot(p.x-test.x,p.y-test.y)}}).sort(function(a,b){return a.d-b.d});
+var near=sorted.slice(0,k),votes={A:0,B:0};near.forEach(function(n){votes[n.p.c]++});
+return{k:k,near:near,votes:votes,pred:votes.A>=votes.B?'A':'B'}}
+function draw(){var r=classify();$('vk').textContent=r.k;
+$('info').innerHTML='<p class="big">Dự đoán: '+(r.pred==='A'?'🍎 Táo':'🍊 Cam')+'</p>'+
+'<p>'+r.k+' hàng xóm gần nhất biểu quyết: Táo <b>'+r.votes.A+'</b> phiếu · Cam <b>'+r.votes.B+'</b> phiếu.</p>'+
+'<p>Dữ liệu huấn luyện hiện có <b>'+pts.length+'</b> quả. Thêm dữ liệu mẫu rồi phân loại lại để thấy dự đoán thay đổi.</p>';
+var cv=$('cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+var X=function(x){return 60+x*(W-110)},Y=function(y){return H-60-y*(H-120)};
+c.strokeStyle='#0369a1';c.lineWidth=2;c.beginPath();c.moveTo(60,30);c.lineTo(60,H-60);c.lineTo(W-30,H-60);c.stroke();
+c.fillStyle='#0369a1';c.font='16px system-ui';c.fillText('khối lượng →',W-170,H-28);c.fillText('độ ngọt ↑',66,26);
+r.near.forEach(function(n){c.strokeStyle='rgba(220,38,38,.55)';c.lineWidth=2;c.beginPath();
+c.moveTo(X(test.x),Y(test.y));c.lineTo(X(n.p.x),Y(n.p.y));c.stroke()});
+pts.forEach(function(p){c.fillStyle=p.c==='A'?'#dc2626':'#f97316';c.beginPath();c.arc(X(p.x),Y(p.y),11,0,7);c.fill();
+c.fillStyle='#fff';c.font='bold 12px system-ui';c.fillText(p.c,X(p.x)-4,Y(p.y)+4)});
+c.fillStyle='#0f2a3d';c.font='30px system-ui';c.fillText('★',X(test.x)-15,Y(test.y)+11);
+c.font='bold 16px system-ui';c.fillText(r.pred==='A'?'Táo?':'Cam?',X(test.x)+16,Y(test.y)-12);
+window.__state={pred:r.pred,votes:r.votes,k:r.k,n:pts.length};}
+$('cv').addEventListener('click',function(ev){var rect=this.getBoundingClientRect();
+var x=((ev.clientX-rect.left)/rect.width*640-60)/(640-110);
+var y=1-((ev.clientY-rect.top)/rect.height*500-30)/(500-120);
+x=Math.max(0.02,Math.min(0.98,x));y=Math.max(0.02,Math.min(0.98,y));
+if(mode==='test')test={x:x,y:y};else pts.push({x:x,y:y,c:mode});
+draw()});
+function setMode(m,btn){mode=m;['modeTest','modeA','modeB'].forEach(function(id){$(id).classList.remove('on');$(id).classList.add('ghost')});
+btn.classList.add('on');btn.classList.remove('ghost')}
+$('modeTest').addEventListener('click',function(){setMode('test',this)});
+$('modeA').addEventListener('click',function(){setMode('A',this)});
+$('modeB').addEventListener('click',function(){setMode('B',this)});
+$('reset').addEventListener('click',function(){seed();test={x:0.52,y:0.55};draw()});
+$('k').addEventListener('input',draw);
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+seed();draw();
+if(location.hash==='#test'){var s=window.__state;document.title='TEST '+(s.n===16&&(s.votes.A+s.votes.B)===3?'OK':'FAIL')+' pred='+s.pred;}
+</script></body></html>

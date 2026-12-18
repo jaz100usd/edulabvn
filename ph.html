@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pH của dung dịch — Hóa học 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}select{min-height:44px;font-size:16px;width:100%}
+.big{font-size:22px;font-weight:700;color:var(--blue)}@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style></head>
+<body><header><a class="back" href="index.html#hoa">← Trang chủ</a>
+<h1>pH của dung dịch axit – bazơ</h1><p>Hóa học 12 · Chọn chất và kéo nồng độ để xem pH, màu giấy quỳ và màu chất chỉ thị vạn năng thay đổi. Pha loãng 10 lần, pH axit mạnh tăng đúng 1 đơn vị.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="440"></canvas></div>
+<div class="panel ctl"><h2>Chọn dung dịch</h2>
+<select id="chat"><option value="hcl">Axit clohiđric HCl (axit mạnh)</option>
+<option value="naoh">Natri hiđroxit NaOH (bazơ mạnh)</option>
+<option value="ace">Axit axetic CH₃COOH (axit yếu, Kₐ = 1,8×10⁻⁵)</option>
+<option value="nh3">Amoniac NH₃ (bazơ yếu, K_b = 1,8×10⁻⁵)</option></select>
+<label>Nồng độ C = 10<sup><span id="vlog"></span></sup> mol/lít</label>
+<input type="range" id="logC" min="-6" max="0" step="0.5" value="-2">
+<div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Dung dịch HCl 0,001 M có pH:</p>
+<button data-q="1" data-ok="1">3</button><button data-q="1" data-ok="0">11</button><button data-q="1" data-ok="0">0,001</button>
+<p>2) pH &lt; 7 thì dung dịch có môi trường:</p>
+<button data-q="2" data-ok="1">axit</button><button data-q="2" data-ok="0">bazơ</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> pH = −lg[H⁺]; ở 25 °C, pH + pOH = 14. Axit/bazơ yếu chỉ phân li một phần nên pH gần 7 hơn axit/bazơ mạnh cùng nồng độ.</div>
+</div><footer>Bài Giảng Tương Tác · Hóa học 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(z){return (Math.round(z*100)/100).toString().replace('.',',')}
+function phOf(chat,C){var Ka=1.8e-5,H;
+if(chat==='hcl')H=C+1e-7;
+else if(chat==='naoh')H=1e-14/(C+1e-7);
+else if(chat==='ace')H=(-Ka+Math.sqrt(Ka*Ka+4*Ka*C))/2+1e-7;
+else{var OH=(-Ka+Math.sqrt(Ka*Ka+4*Ka*C))/2+1e-7;H=1e-14/OH}
+return -Math.log10(H)}
+var MAU=['#dc2626','#ea580c','#f97316','#f59e0b','#eab308','#a3e635','#22c55e','#14b8a6','#06b6d4','#0284c7','#2563eb','#4f46e5','#7c3aed','#9333ea','#a21caf'];
+function draw(){var chat=$('chat').value,logC=+$('logC').value,C=Math.pow(10,logC),pH=phOf(chat,C);
+$('vlog').textContent=fmt(logC);
+var moi=pH<6.5?'axit':(pH>7.5?'bazơ':'gần trung tính');
+var quy=pH<6.5?'đỏ':(pH>7.5?'xanh':'tím (không đổi màu)');
+$('info').innerHTML='<p class="big">pH = '+fmt(pH)+'</p><p>[H⁺] = 10<sup>−'+fmt(pH)+'</sup> mol/lít · pOH = '+fmt(14-pH)+'</p>'+
+'<p>Môi trường <b>'+moi+'</b> · giấy quỳ hóa <b>'+quy+'</b></p>';
+var cv=$('cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+// cốc
+c.strokeStyle='#0369a1';c.lineWidth=4;c.beginPath();c.moveTo(190,90);c.lineTo(210,360);c.lineTo(430,360);c.lineTo(450,90);c.stroke();
+c.fillStyle=MAU[Math.max(0,Math.min(14,Math.round(pH)))];c.globalAlpha=.75;
+c.beginPath();c.moveTo(202,180);c.lineTo(216,352);c.lineTo(424,352);c.lineTo(438,180);c.closePath();c.fill();c.globalAlpha=1;
+c.fillStyle='#0f2a3d';c.font='bold 26px system-ui';c.fillText('pH '+fmt(pH),282,275);
+// thang pH 0-14
+for(var i=0;i<=14;i++){var x=60+i*37;c.fillStyle=MAU[i];c.fillRect(x,392,35,22);
+c.fillStyle='#0f2a3d';c.font='13px system-ui';c.fillText(i,x+12,432)}
+var mx=60+pH*37;c.fillStyle='#0f2a3d';c.beginPath();c.moveTo(mx,384);c.lineTo(mx-8,368);c.lineTo(mx+8,368);c.closePath();c.fill();
+c.font='15px system-ui';c.fillText('axit',60,60);c.fillText('trung tính',282,60);c.fillText('bazơ',540,60);
+window.__state={pH:pH,chat:chat,C:C};}
+['chat','logC'].forEach(function(id){$(id).addEventListener('input',draw)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();
+if(location.hash==='#test'){var ok=Math.abs(phOf('hcl',0.001)-3)<0.01&&Math.abs(phOf('naoh',0.01)-12)<0.01&&phOf('ace',0.1)>2.8&&phOf('ace',0.1)<3.0;
+document.title='TEST '+(ok?'OK':'FAIL')+' pH='+fmt(window.__state.pH);}
+</script></body></html>

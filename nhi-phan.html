@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hệ nhị phân &amp; biểu diễn số — Tin học 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.bits{display:flex;gap:8px;flex-wrap:wrap}.bit{flex:1 1 64px;min-height:84px;font-size:30px;border-radius:14px;background:#e0f2fe;color:var(--blue)}
+.bit.on{background:var(--teal);color:#fff}.bit small{display:block;font-size:13px;font-weight:600}
+.ctl label{display:block;margin:14px 0 4px;font-weight:600}button{min-height:44px}
+.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}.big{font-size:24px;font-weight:700;color:var(--blue)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}.bit{flex-basis:calc(25% - 8px)}}</style></head>
+<body><header><a class="back" href="index.html#tin">← Trang chủ</a>
+<h1>Hệ nhị phân: máy tính đếm bằng 0 và 1</h1><p>Tin học 10 · Chạm vào từng bit để bật/tắt, hoặc kéo thanh trượt số thập phân. Mỗi bit là một công tắc: 8 bit = 1 byte biểu diễn được 256 giá trị.</p></header>
+<div class="wrap">
+<div class="panel"><div class="bits" id="bits"></div>
+<p class="big" id="out"></p><div id="detail"></div>
+<label style="display:block;font-weight:600;margin-top:14px">Số thập phân: <span id="vnum"></span></label>
+<input type="range" id="num" min="0" max="255" step="1" value="13" style="width:100%;accent-color:var(--teal)">
+<p><button id="rand" class="ghost">🎲 Số ngẫu nhiên</button> <button id="zero" class="ghost">Đặt về 0</button></p></div>
+<div class="layout"><div class="panel quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Số nhị phân 1010₂ bằng số thập phân:</p>
+<button data-q="1" data-ok="0">8</button><button data-q="1" data-ok="1">10</button><button data-q="1" data-ok="0">12</button>
+<p>2) 1 byte biểu diễn được tối đa bao nhiêu giá trị khác nhau?</p>
+<button data-q="2" data-ok="0">8</button><button data-q="2" data-ok="0">255</button><button data-q="2" data-ok="1">256</button>
+<p id="qmsg" role="status"></p></div>
+<div class="note"><b>Nhớ:</b> bit ở vị trí k (đếm từ phải, bắt đầu 0) có trọng số 2<sup>k</sup>. Hệ thập lục phân (hex) gom 4 bit thành một chữ số 0–9, A–F.</div></div>
+</div><footer>Bài Giảng Tương Tác · Tin học 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)},bitsEl=$('bits'),btns=[];
+for(var k=7;k>=0;k--){(function(k){var b=document.createElement('button');b.className='bit';b.dataset.k=k;
+b.innerHTML='0<small>2<sup>'+k+'</sup> = '+(1<<k)+'</small>';
+b.addEventListener('click',function(){setVal((+$('num').value)^(1<<k))});
+bitsEl.appendChild(b);btns.push(b)})(k)}
+function setVal(n){n=Math.max(0,Math.min(255,n));$('num').value=n;$('vnum').textContent=n;
+var bin=n.toString(2).padStart(8,'0'),hex=n.toString(16).toUpperCase().padStart(2,'0');
+btns.forEach(function(b){var on=(n>>(+b.dataset.k))&1;b.classList.toggle('on',!!on);
+b.firstChild.textContent=on});
+var parts=[];for(var k=7;k>=0;k--)if((n>>k)&1)parts.push(1<<k);
+$('out').textContent=bin+'₂ = '+n+'₁₀ = '+hex+'₁₆';
+$('detail').innerHTML='<p>'+(parts.length?parts.join(' + ')+' = <b>'+n+'</b>':'Không bit nào bật: giá trị <b>0</b>')+'</p>'+
+'<p>Kí tự ASCII tương ứng: <b>'+(n>=32&&n<127?String.fromCharCode(n):'(không in được)')+'</b></p>';
+window.__state={n:n,bin:bin,hex:hex};}
+$('num').addEventListener('input',function(){setVal(+this.value)});
+$('rand').addEventListener('click',function(){setVal(Math.floor(Math.random()*256))});
+$('zero').addEventListener('click',function(){setVal(0)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+setVal(13);
+if(location.hash==='#test'){var s=window.__state;document.title='TEST '+(s.bin==='00001101'&&s.hex==='0D'?'OK':'FAIL')+' '+s.bin+' '+s.hex;}
+</script></body></html>

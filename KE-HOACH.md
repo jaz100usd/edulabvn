@@ -58,3 +58,21 @@ Trạng thái: [x] xong · [ ] chưa làm · [~] đang làm
 1. **Video khởi động 2–4 phút**: tình huống hoạt hình mở đầu bài + câu hỏi nhanh trong video (dừng hỏi, học sinh trả lời rồi xem tiếp).
 2. **Đoạn thao tác/mô phỏng từng bước có thuyết minh**: Tin (truy vấn SQL, lắp phần cứng, viết HTML), Toán (dựng hình), Vật lí (lắp mạch/thí nghiệm), Hóa (thao tác thí nghiệm an toàn).
 - Giới hạn ghi rõ: thao tác phần mềm thật cần quay màn hình thật kết hợp lồng tiếng/phụ đề, mô phỏng không thay thế hoàn toàn.
+
+## Bổ sung dần khối 10–11–12 (user chốt 18/12/2026)
+Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin...), đếm tự động.
+Đợt 1 (18/12/2026, bài trọng tâm, chạy thật trên điện thoại, không thư viện ngoài):
+- [x] Toán 10: Hàm số bậc hai & parabol — parabol.html
+- [x] Toán 12: Nguyên hàm & tích phân (tổng hình chữ nhật) — tich-phan.html
+- [x] Vật lí 10: Định luật II Newton + ma sát — newton.html
+- [x] Vật lí 12: Khí lí tưởng, đẳng nhiệt/đẳng áp/đẳng tích — khi-li-tuong.html
+- [x] Hóa 10: Bảng tuần hoàn 36 nguyên tố + cấu hình electron — bang-tuan-hoan.html
+- [x] Hóa 11: Cân bằng hóa học N₂+3H₂⇌2NH₃, Le Chatelier — can-bang-hoa.html
+- [x] Hóa 12: pH axit/bazơ mạnh–yếu, giấy quỳ — ph.html
+- [x] Tin 10: Hệ nhị phân 8 bit → thập phân/hex/ASCII — nhi-phan.html
+- [x] Tin 12: AI phân loại k-NN — ai-knn.html
+Đợt tiếp theo (ưu tiên theo SGK KNTT, mỗi đợt vài bài trọng tâm/môn/khối):
+- [ ] Toán 10: vectơ, hệ thức lượng tam giác, bất phương trình bậc hai; Toán 11: dãy số/cấp số, giới hạn, đạo hàm; Toán 12: ứng dụng đạo hàm, hình học Oxyz, xác suất có điều kiện
+- [ ] Lý 10: chuyển động thẳng biến đổi đều, mômen lực; Lý 11: sóng, điện trường, dòng điện không đổi; Lý 12: vật lí nhiệt, từ trường, hạt nhân
+- [ ] Hóa 10: liên kết hóa học, phản ứng oxi hóa–khử; Hóa 11: pH/axit–bazơ (đã có bản 12), hiđrocacbon; Hóa 12: este–lipit, amin–amino acid, polime, điện phân/pin
+- [ ] Tin 10: thuật toán & Python nâng cao; Tin 11: MySQL (đã xong 14 bài), thuật toán; Tin 12: mạng & thiết bị mạng, thiết kế web nâng cao, AI/học máy tiếp

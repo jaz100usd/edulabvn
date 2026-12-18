@@ -13,71 +13,104 @@
 </style></head>
 <body>
 <header><h1>🎓 Bài Giảng Tương Tác</h1>
-<p>Biến bài toán Toán – Vật lí – Hóa học thành trang bài giảng tương tác và video có lời giảng tiếng Việt. Đáp số được tính và kiểm chứng độc lập bằng SymPy trước khi hiển thị — hình vẽ và số liệu luôn khớp nhau.</p></header>
+<p>Bài giảng tương tác Toán – Vật lí – Hóa học – Tin học khối 10, 11, 12 theo SGK Kết nối tri thức, bổ sung dần từng đợt. Biến bài toán thành trang bài giảng tương tác và video có lời giảng tiếng Việt. Đáp số được tính và kiểm chứng độc lập bằng SymPy trước khi hiển thị — hình vẽ và số liệu luôn khớp nhau.</p></header>
 <div class="wrap">
 <nav class="filterbar" aria-label="Phân loại theo môn">
-<button type="button" data-loc="all" class="on" aria-pressed="true">Tất cả · 18</button>
-<button type="button" data-loc="toan" aria-pressed="false">Toán · 5</button>
-<button type="button" data-loc="ly" aria-pressed="false">Vật lí · 4</button>
-<button type="button" data-loc="hoa" aria-pressed="false">Hóa học · 1</button>
-<button type="button" data-loc="tin" aria-pressed="false">Tin học · 8</button>
+<button type="button" data-loc="all" class="on" aria-pressed="true">Tất cả môn</button>
+<button type="button" data-loc="toan" aria-pressed="false">Toán</button>
+<button type="button" data-loc="ly" aria-pressed="false">Vật lí</button>
+<button type="button" data-loc="hoa" aria-pressed="false">Hóa học</button>
+<button type="button" data-loc="tin" aria-pressed="false">Tin học</button>
+</nav>
+<nav class="filterbar" aria-label="Phân loại theo khối">
+<button type="button" data-khoi-loc="all" class="on" aria-pressed="true">Tất cả khối</button>
+<button type="button" data-khoi-loc="10" aria-pressed="false">Khối 10</button>
+<button type="button" data-khoi-loc="11" aria-pressed="false">Khối 11</button>
+<button type="button" data-khoi-loc="12" aria-pressed="false">Khối 12</button>
 </nav>
 <p id="dem" role="status"></p>
 <div class="grid">
- <div class="card" data-mon="toan"><span class="tag">TOÁN · 3D</span><h2>Hình học không gian</h2>
+ <div class="card" data-mon="toan" data-khoi="11"><span class="tag">TOÁN · 3D</span><h2>Hình học không gian</h2>
  <p>Hình chóp S.ABCD: xoay mô hình 3D, bấm từng bước giải để làm nổi bật cạnh, mặt và góc cần tính.</p>
  <a class="btn" href="hinh-khong-gian.html">Mở bài giảng</a></div>
- <div class="card" data-mon="toan"><span class="tag">TOÁN · TƯƠNG TÁC</span><h2>Hình học giải tích</h2>
+ <div class="card" data-mon="toan" data-khoi="10"><span class="tag">TOÁN · TƯƠNG TÁC</span><h2>Hình học giải tích</h2>
  <p>Elip và đường thẳng: kéo thanh trượt hệ số góc, hệ số tự do — giao điểm và độ dài dây cung tính lại tức thì.</p>
  <a class="btn" href="elip.html">Mở bài giảng</a></div>
- <div class="card" data-mon="hoa"><span class="tag">HÓA HỌC · 3D</span><h2>Phản ứng hóa học</h2>
+ <div class="card" data-mon="hoa" data-khoi="12"><span class="tag">HÓA HỌC · 3D</span><h2>Phản ứng hóa học</h2>
  <p>Điện phân nước ở cấp độ phân tử: kéo thanh tiến trình xem liên kết đứt ra và tạo thành, đếm bảo toàn nguyên tử.</p>
  <a class="btn" href="dien-phan.html">Mở bài giảng</a></div>
- <div class="card" data-mon="ly"><span class="tag">VẬT LÍ · VIDEO</span><h2>Video bài giảng</h2>
+ <div class="card" data-mon="ly" data-khoi="10"><span class="tag">VẬT LÍ · VIDEO</span><h2>Video bài giảng</h2>
  <p>Chuyển động ném ngang: hoạt hình 16:9 đồng bộ lời giảng tiếng Việt và phụ đề, phát/tạm dừng như video.</p>
  <a class="btn" href="video-nem-ngang.html">Xem video</a></div>
- <div class="card" data-mon="tin"><span class="tag">TIN HỌC · SQL</span><h2>Truy vấn SQL chạy thật</h2>
- <p>Cơ sở dữ liệu lớp học chạy ngay trong trình duyệt: bấm truy vấn mẫu hoặc tự viết câu SELECT, xem bảng kết quả tức thì.</p>
+ <div class="card" data-mon="tin" data-khoi="11"><span class="tag">TIN HỌC 11 · MYSQL</span><h2>MySQL — mô phỏng HeidiSQL theo từng bài</h2>
+ <p>Bài 10–15 và 17–24, CSDL mymusic: tạo bảng, khóa chính/ngoài, INSERT/UPDATE/DELETE, JOIN, sao lưu — chạy SQL thật ngay trên điện thoại.</p>
  <a class="btn" href="sql.html">Mở bài giảng</a></div>
- <div class="card" data-mon="tin"><span class="tag">SÁCH → HOẠT HÌNH</span><h2>Sách giáo khoa thành bài học hoạt hình</h2>
+ <div class="card" data-mon="tin" data-khoi="11"><span class="tag">SÁCH → HOẠT HÌNH</span><h2>Sách giáo khoa thành bài học hoạt hình</h2>
  <p>Bài Tin học 11 “Mạng máy tính và Internet” thành bài học hoạt hình có thuyết minh, phụ đề và kiểm tra nhanh trong bài.</p>
  <a class="btn" href="sach-hoat-hinh.html">Mở bài học</a></div>
- <div class="card" data-mon="tin"><span class="tag">TIN HỌC · PHẦN CỨNG</span><h2>Phần cứng máy tính</h2>
+ <div class="card" data-mon="tin" data-khoi="10"><span class="tag">TIN HỌC · PHẦN CỨNG</span><h2>Phần cứng máy tính</h2>
  <p>Sơ đồ bo mạch chủ tương tác: bấm CPU, RAM, SSD, GPU… xem chức năng từng linh kiện, so sánh SSD/HDD và kiểm tra nhanh.</p>
  <a class="btn" href="phan-cung.html">Mở bài giảng</a></div>
- <div class="card" data-mon="tin"><span class="tag">TIN HỌC · THUẬT TOÁN</span><h2>Thuật toán sắp xếp</h2>
+ <div class="card" data-mon="tin" data-khoi="11"><span class="tag">TIN HỌC · THUẬT TOÁN</span><h2>Thuật toán sắp xếp</h2>
  <p>Nổi bọt, chọn, chèn chạy từng bước trên cột số: đếm lần so sánh/hoán đổi, kèm mã giả và nhận xét độ phức tạp O(n²).</p>
  <a class="btn" href="sap-xep.html">Mở bài giảng</a></div>
- <div class="card" data-mon="tin"><span class="tag">TIN HỌC · THUẬT TOÁN</span><h2>Thuật toán tìm kiếm</h2>
+ <div class="card" data-mon="tin" data-khoi="11"><span class="tag">TIN HỌC · THUẬT TOÁN</span><h2>Thuật toán tìm kiếm</h2>
  <p>Tìm kiếm tuần tự và nhị phân chạy từng bước trên cùng một dãy: đếm lần so sánh, xem phạm vi xét thu hẹp một nửa mỗi bước.</p>
  <a class="btn" href="tim-kiem.html">Mở bài giảng</a></div>
- <div class="card" data-mon="tin"><span class="tag">TIN HỌC · MẠNG</span><h2>Mạng máy tính</h2>
+ <div class="card" data-mon="tin" data-khoi="11"><span class="tag">TIN HỌC · MẠNG</span><h2>Mạng máy tính</h2>
  <p>Gói tin mở một trang web đi qua switch, router, DNS tới máy chủ: bấm từng thiết bị xem chức năng, chạy mô phỏng 8 bước.</p>
  <a class="btn" href="mang-may-tinh.html">Mở bài giảng</a></div>
- <div class="card" data-mon="tin"><span class="tag">TIN HỌC · HTML/CSS</span><h2>Sân chơi HTML/CSS</h2>
+ <div class="card" data-mon="tin" data-khoi="12"><span class="tag">TIN HỌC · HTML/CSS</span><h2>Sân chơi HTML/CSS</h2>
  <p>Gõ HTML và CSS, xem trang web hiện ngay bên dưới: ví dụ mẫu, bài tập chấm tự động kiểm tra thẻ, danh sách, liên kết và màu sắc.</p>
  <a class="btn" href="html-css.html">Mở bài giảng</a></div>
- <div class="card" data-mon="tin"><span class="tag">TIN HỌC · PYTHON</span><h2>Python cơ bản</h2>
+ <div class="card" data-mon="tin" data-khoi="10"><span class="tag">TIN HỌC · PYTHON</span><h2>Python cơ bản</h2>
  <p>Viết và chạy chương trình Python thật ngay trong trình duyệt: biến, rẽ nhánh, vòng lặp, danh sách và bài tập chấm kết quả.</p>
  <a class="btn" href="python-co-ban.html">Mở bài giảng</a></div>
- <div class="card" data-mon="toan"><span class="tag">TOÁN · HÀM SỐ</span><h2>Hàm số &amp; đồ thị</h2>
+ <div class="card" data-mon="toan" data-khoi="12"><span class="tag">TOÁN · HÀM SỐ</span><h2>Hàm số &amp; đồ thị</h2>
  <p>Khảo sát hàm bậc ba, bậc bốn: kéo thanh trượt hệ số, xem cực trị, khoảng đồng biến/nghịch biến và tiếp tuyến cập nhật tức thì.</p>
  <a class="btn" href="ham-so.html">Mở bài giảng</a></div>
- <div class="card" data-mon="toan"><span class="tag">TOÁN · LƯỢNG GIÁC</span><h2>Đường tròn lượng giác</h2>
+ <div class="card" data-mon="toan" data-khoi="11"><span class="tag">TOÁN · LƯỢNG GIÁC</span><h2>Đường tròn lượng giác</h2>
  <p>Kéo góc α trên đường tròn đơn vị: sin, cos, tan, hình chiếu và đồ thị y = sin x, y = cos x chuyển động đồng bộ.</p>
  <a class="btn" href="luong-giac.html">Mở bài giảng</a></div>
- <div class="card" data-mon="toan"><span class="tag">TOÁN · XÁC SUẤT</span><h2>Xác suất – thống kê</h2>
+ <div class="card" data-mon="toan" data-khoi="11"><span class="tag">TOÁN · XÁC SUẤT</span><h2>Xác suất – thống kê</h2>
  <p>Gieo xúc xắc, tung đồng xu tới 1 000 lần: biểu đồ tần suất bám dần về xác suất lí thuyết 1/6, 1/2 — luật số lớn hiện ra trước mắt.</p>
  <a class="btn" href="xac-suat.html">Mở bài giảng</a></div>
- <div class="card" data-mon="ly"><span class="tag">VẬT LÍ · DAO ĐỘNG</span><h2>Dao động điều hòa &amp; con lắc đơn</h2>
+ <div class="card" data-mon="ly" data-khoi="11"><span class="tag">VẬT LÍ · DAO ĐỘNG</span><h2>Dao động điều hòa &amp; con lắc đơn</h2>
  <p>Kéo chiều dài dây, góc lệch, gia tốc trọng trường (kể cả Mặt Trăng, sao Mộc): con lắc và đồ thị li độ, vận tốc chạy đồng bộ.</p>
  <a class="btn" href="dao-dong.html">Mở bài giảng</a></div>
- <div class="card" data-mon="ly"><span class="tag">VẬT LÍ · MẠCH ĐIỆN</span><h2>Mạch điện một chiều</h2>
+ <div class="card" data-mon="ly" data-khoi="11"><span class="tag">VẬT LÍ · MẠCH ĐIỆN</span><h2>Mạch điện một chiều</h2>
  <p>Nối tiếp ⇄ song song: kéo nguồn và hai điện trở, xem dòng điện chạy, ampe kế/vôn kế và công suất cập nhật tức thì.</p>
  <a class="btn" href="mach-dien.html">Mở bài giảng</a></div>
- <div class="card" data-mon="ly"><span class="tag">VẬT LÍ · QUANG HỌC</span><h2>Thấu kính hội tụ &amp; phân kì</h2>
+ <div class="card" data-mon="ly" data-khoi="11"><span class="tag">VẬT LÍ · QUANG HỌC</span><h2>Thấu kính hội tụ &amp; phân kì</h2>
  <p>Kéo vật qua các vị trí đặc biệt: ba tia sáng dựng ảnh thật/ảo, tính d′, độ phóng đại và tính chất ảnh tức thì.</p>
  <a class="btn" href="quang-hoc.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="toan" data-khoi="10"><span class="tag">TOÁN 10 · HÀM SỐ</span><h2>Hàm số bậc hai &amp; parabol</h2>
+ <p>Kéo hệ số a, b, c: đỉnh, trục đối xứng, Δ và nghiệm cập nhật tức thì trên đồ thị.</p>
+ <a class="btn" href="parabol.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="toan" data-khoi="12"><span class="tag">TOÁN 12 · TÍCH PHÂN</span><h2>Nguyên hàm &amp; tích phân</h2>
+ <p>Chia hình thang cong thành n hình chữ nhật: n càng lớn càng gần giá trị tích phân đúng.</p>
+ <a class="btn" href="tich-phan.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="ly" data-khoi="10"><span class="tag">VẬT LÍ 10 · ĐỘNG LỰC HỌC</span><h2>Định luật II Newton</h2>
+ <p>Kéo lực, khối lượng, ma sát rồi cho vật chạy: a = (F − μmg)/m hiện rõ từng số.</p>
+ <a class="btn" href="newton.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="ly" data-khoi="12"><span class="tag">VẬT LÍ 12 · KHÍ LÍ TƯỞNG</span><h2>Khí lí tưởng &amp; đẳng quá trình</h2>
+ <p>Xi lanh pít-tông đẳng nhiệt/đẳng áp/đẳng tích, đồ thị p–V và pV/T không đổi.</p>
+ <a class="btn" href="khi-li-tuong.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="hoa" data-khoi="10"><span class="tag">HÓA HỌC 10 · BẢNG TUẦN HOÀN</span><h2>Bảng tuần hoàn tương tác</h2>
+ <p>36 nguyên tố đầu: chạm một ô xem nhóm, chu kì, cấu hình electron và loại nguyên tố.</p>
+ <a class="btn" href="bang-tuan-hoan.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="hoa" data-khoi="11"><span class="tag">HÓA HỌC 11 · CÂN BẰNG</span><h2>Cân bằng hóa học</h2>
+ <p>N₂ + 3H₂ ⇌ 2NH₃: kéo nhiệt độ, áp suất, lượng NH₃ xem cân bằng dịch chuyển Le Chatelier.</p>
+ <a class="btn" href="can-bang-hoa.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="hoa" data-khoi="12"><span class="tag">HÓA HỌC 12 · pH</span><h2>pH của dung dịch</h2>
+ <p>Axit/bazơ mạnh và yếu: kéo nồng độ, xem pH, màu quỳ và thang chỉ thị vạn năng.</p>
+ <a class="btn" href="ph.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="tin" data-khoi="10"><span class="tag">TIN HỌC 10 · NHỊ PHÂN</span><h2>Hệ nhị phân &amp; biểu diễn số</h2>
+ <p>Bật/tắt 8 bit trên điện thoại: đổi ngay sang thập phân, thập lục phân và kí tự ASCII.</p>
+ <a class="btn" href="nhi-phan.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="tin" data-khoi="12"><span class="tag">TIN HỌC 12 · TRÍ TUỆ NHÂN TẠO</span><h2>AI phân loại k-NN</h2>
+ <p>Chạm đặt quả chưa biết, máy hỏi k hàng xóm gần nhất rồi biểu quyết Táo hay Cam.</p>
+ <a class="btn" href="ai-knn.html">Mở bài giảng</a></div>
 </div>
 <p></p>
 <div class="note"><b>Giới thiệu bộ công cụ:</b> đây là bản tự dựng của chúng tôi (HTML/CSS/JavaScript + Three.js + Canvas + KaTeX, kiểm chứng bằng Python/SymPy, lời giảng CIT Voice Studio giọng Ngọc Huyền), lấy cảm hứng từ ý tưởng “bài toán → bài giảng tương tác” đang phổ biến, không sao chép mã nguồn của dự án nào khác; đây là bản tự dựng lấy cảm hứng, không phải EduLab hay Papermorph gốc. Các mẫu trên chứng minh năng lực theo từng dạng bài; gửi đề bài thật, chúng tôi sinh trang bài giảng mới theo cùng khuôn, đáp số luôn được kiểm chứng trước khi bàn giao.</div>
@@ -85,14 +118,28 @@
 <footer>Bài Giảng Tương Tác · Thuật ngữ theo SGK Kết nối tri thức · Đáp số kiểm chứng bằng SymPy</footer>
 <script>
 (function(){var ten={all:'Tất cả các môn',toan:'Toán',ly:'Vật lí',hoa:'Hóa học',tin:'Tin học'};
-var btns=[].slice.call(document.querySelectorAll('.filterbar button'));
+var mon='all',khoi='all';
+var btnsMon=[].slice.call(document.querySelectorAll('[data-loc]'));
+var btnsKhoi=[].slice.call(document.querySelectorAll('[data-khoi-loc]'));
 var cards=[].slice.call(document.querySelectorAll('.card[data-mon]'));
-function loc(mon){if(!ten[mon])mon='all';var n=0;
-cards.forEach(function(c){var hien=mon==='all'||c.dataset.mon===mon;c.hidden=!hien;if(hien)n++});
-btns.forEach(function(b){var on=b.dataset.loc===mon;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-document.getElementById('dem').textContent=ten[mon]+': '+n+' bài giảng';
-if(history.replaceState)history.replaceState(null,'',mon==='all'?location.pathname:'#'+mon);}
-btns.forEach(function(b){b.addEventListener('click',function(){loc(b.dataset.loc)})});
-loc(location.hash.slice(1));})();
+function dem(btns,attr,fn){btns.forEach(function(b){var v=b.dataset[attr];
+var n=cards.filter(function(c){return fn(c,v)}).length;
+if(!b.dataset.ten)b.dataset.ten=b.textContent;b.textContent=b.dataset.ten+' · '+n;});}
+function loc(){var n=0;
+cards.forEach(function(c){var hien=(mon==='all'||c.dataset.mon===mon)&&(khoi==='all'||c.dataset.khoi===khoi);
+c.hidden=!hien;if(hien)n++});
+btnsMon.forEach(function(b){var on=b.dataset.loc===mon;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+btnsKhoi.forEach(function(b){var on=b.dataset.khoiLoc===khoi;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+dem(btnsMon,'loc',function(c,v){return(khoi==='all'||c.dataset.khoi===khoi)&&(v==='all'||c.dataset.mon===v)});
+dem(btnsKhoi,'khoiLoc',function(c,v){return(mon==='all'||c.dataset.mon===mon)&&(v==='all'||c.dataset.khoi===v)});
+document.getElementById('dem').textContent=ten[mon]+(khoi==='all'?' · tất cả khối':' · khối '+khoi)+': '+n+' bài giảng';
+var hash=(mon==='all'&&khoi==='all')?'':'#'+mon+(khoi==='all'?'':'-'+khoi);
+if(history.replaceState)history.replaceState(null,'',hash||location.pathname);}
+btnsMon.forEach(function(b){b.addEventListener('click',function(){mon=b.dataset.loc;loc()})});
+btnsKhoi.forEach(function(b){b.addEventListener('click',function(){khoi=b.dataset.khoiLoc;loc()})});
+var h=location.hash.slice(1).split('-');
+if(ten[h[0]])mon=h[0];if(['10','11','12'].indexOf(h[1])>=0)khoi=h[1];
+if(['10','11','12'].indexOf(h[0])>=0)khoi=h[0];
+loc();})();
 </script>
 </body></html>

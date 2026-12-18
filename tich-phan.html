@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nguyên hàm &amp; tích phân — Toán 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}select{min-height:44px;font-size:16px;width:100%}
+.big{font-size:20px;font-weight:700;color:var(--blue)}@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style></head>
+<body><header><a class="back" href="index.html#toan">← Trang chủ</a>
+<h1>Nguyên hàm &amp; tích phân</h1><p>Toán 12 · Chia hình thang cong thành n hình chữ nhật: n càng lớn, tổng diện tích càng gần tích phân đúng — ý tưởng cốt lõi của tích phân xác định.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="480"></canvas></div>
+<div class="panel ctl"><h2>Chọn hàm và cận</h2>
+<label>Hàm số f(x)</label><select id="fn"><option value="0">f(x) = x²</option><option value="1">f(x) = √x</option><option value="2">f(x) = sin x</option><option value="3">f(x) = eˣ</option></select>
+<label>Cận dưới a = <span id="va"></span></label><input type="range" id="a" min="0" max="2" step="0.5" value="0">
+<label>Cận trên b = <span id="vb"></span></label><input type="range" id="b" min="1" max="3" step="0.5" value="2">
+<label>Số hình chữ nhật n = <span id="vn"></span></label><input type="range" id="n" min="2" max="100" step="1" value="8">
+<div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) ∫₀² x² dx bằng:</p>
+<button data-q="1" data-ok="0">4</button><button data-q="1" data-ok="1">8/3</button><button data-q="1" data-ok="0">2</button>
+<p>2) Nguyên hàm của sin x là:</p>
+<button data-q="2" data-ok="0">cos x + C</button><button data-q="2" data-ok="1">−cos x + C</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Công thức Newton–Leibniz:</b> ∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a), với F là một nguyên hàm của f. Khi f(x) ≥ 0, tích phân là diện tích hình thang cong.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var FNS=[{f:function(x){return x*x},F:function(x){return x*x*x/3},ten:'x²',nguyen:'x³/3'},
+{f:function(x){return Math.sqrt(x)},F:function(x){return 2*Math.pow(x,1.5)/3},ten:'√x',nguyen:'(2/3)x√x'},
+{f:function(x){return Math.sin(x)},F:function(x){return -Math.cos(x)},ten:'sin x',nguyen:'−cos x'},
+{f:function(x){return Math.exp(x)},F:function(x){return Math.exp(x)},ten:'eˣ',nguyen:'eˣ'}];
+function fmt(x){return (Math.round(x*10000)/10000).toString().replace('.',',')}
+function draw(){var fn=FNS[+$('fn').value],a=+$('a').value,b=+$('b').value,n=+$('n').value;
+if(b<=a){b=a+0.5;$('b').value=b}
+$('va').textContent=fmt(a);$('vb').textContent=fmt(b);$('vn').textContent=n;
+var h=(b-a)/n,tong=0;for(var i=0;i<n;i++)tong+=fn.f(a+(i+0.5)*h)*h;
+var dung=fn.F(b)-fn.F(a);
+$('info').innerHTML='<p class="big">∫<sub>'+fmt(a)+'</sub><sup>'+fmt(b)+'</sup> '+fn.ten+' dx</p>'+
+'<p>Nguyên hàm F(x) = '+fn.nguyen+' + C</p><p>Giá trị đúng F(b) − F(a) = <b>'+fmt(dung)+'</b></p>'+
+'<p>Tổng '+n+' hình chữ nhật (điểm giữa) ≈ <b>'+fmt(tong)+'</b></p><p>Sai số ≈ <b>'+fmt(Math.abs(tong-dung))+'</b> — kéo n lớn lên để xem sai số nhỏ dần.</p>';
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var ymax=Math.max(fn.f(b),fn.f(a),1)*1.15,X=function(x){return 50+x/(3.4)*(W-80)},Y=function(y){return H-50-y/ymax*(H-100)};
+g.strokeStyle='#0369a1';g.lineWidth=2;g.beginPath();g.moveTo(50,20);g.lineTo(50,H-50);g.lineTo(W-20,H-50);g.stroke();
+g.fillStyle='#0369a1';g.font='16px system-ui';g.fillText('x',W-24,H-28);g.fillText('y',56,30);
+for(var i=0;i<n;i++){var x0=a+i*h,xm=x0+h/2;g.fillStyle='rgba(13,148,136,.35)';g.strokeStyle='#0d9488';
+g.fillRect(X(x0),Y(fn.f(xm)),X(x0+h)-X(x0),Y(0)-Y(fn.f(xm)));g.strokeRect(X(x0),Y(fn.f(xm)),X(x0+h)-X(x0),Y(0)-Y(fn.f(xm)))}
+g.strokeStyle='#dc2626';g.lineWidth=3;g.beginPath();
+for(var px=0;px<=100;px++){var x=px/100*3.4;var py=Y(fn.f(x));if(px===0)g.moveTo(X(x),py);else g.lineTo(X(x),py)}
+g.stroke();g.fillStyle='#0f2a3d';g.fillText('a',X(a)-4,H-28);g.fillText('b',X(b)-4,H-28);
+window.__state={dung:dung,tong:tong,n:n};}
+['fn','a','b','n'].forEach(function(id){$(id).addEventListener('input',draw)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();
+if(location.hash==='#test'){var s=window.__state;document.title='TEST '+(Math.abs(s.dung-8/3)<1e-9&&Math.abs(s.tong-s.dung)<0.05?'OK':'FAIL')+' dung='+s.dung;}
+</script></body></html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hàm số bậc hai &amp; parabol — Toán 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}.big{font-size:20px;font-weight:700;color:var(--blue)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style></head>
+<body><header><a class="back" href="index.html#toan">← Trang chủ</a>
+<h1>Hàm số bậc hai &amp; parabol</h1><p>Toán 10 · Kéo các hệ số a, b, c của y = ax² + bx + c (a ≠ 0) để thấy đỉnh, trục đối xứng và nghiệm thay đổi tức thì.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="520"></canvas></div>
+<div class="panel ctl"><h2>Điều chỉnh hệ số</h2>
+<label>a = <span id="va"></span></label><input type="range" id="a" min="-3" max="3" step="0.5" value="1">
+<label>b = <span id="vb"></span></label><input type="range" id="b" min="-6" max="6" step="0.5" value="-2">
+<label>c = <span id="vc"></span></label><input type="range" id="c" min="-6" max="6" step="0.5" value="-3">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Parabol y = −x² + 4x có đỉnh tại:</p>
+<button data-q="1" data-ok="0">(0; 0)</button><button data-q="1" data-ok="1">(2; 4)</button><button data-q="1" data-ok="0">(4; 0)</button>
+<p>2) a &gt; 0 thì parabol:</p>
+<button data-q="2" data-ok="1">quay bề lõm lên trên, có giá trị nhỏ nhất</button><button data-q="2" data-ok="0">quay bề lõm xuống dưới</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> đỉnh I(−b/2a; −Δ/4a), trục đối xứng x = −b/2a. Δ &gt; 0: cắt Ox tại hai điểm; Δ = 0: tiếp xúc Ox; Δ &lt; 0: không cắt Ox.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(x){return (Math.round(x*100)/100).toString().replace('.',',')}
+function draw(){var a=+$('a').value,b=+$('b').value,c=+$('c').value;
+if(a===0){a=0.5;$('a').value=0.5}
+$('va').textContent=fmt(a);$('vb').textContent=fmt(b);$('vc').textContent=fmt(c);
+$('fx').textContent='y = '+fmt(a)+'x² + ('+fmt(b)+')x + ('+fmt(c)+')';
+var D=b*b-4*a*c,xv=-b/(2*a),yv=a*xv*xv+b*xv+c;
+var nghiem=D>0?('x₁ = '+fmt((-b-Math.sqrt(D))/(2*a))+', x₂ = '+fmt((-b+Math.sqrt(D))/(2*a))):(D===0?('nghiệm kép x = '+fmt(xv)):'không có nghiệm thực');
+$('info').innerHTML='<p>Δ = b² − 4ac = <b>'+fmt(D)+'</b></p><p>Đỉnh <b>I('+fmt(xv)+'; '+fmt(yv)+')</b> · trục đối xứng <b>x = '+fmt(xv)+'</b></p><p>Nghiệm: <b>'+nghiem+'</b></p><p>'+(a>0?'Hàm số đạt <b>giá trị nhỏ nhất</b> '+fmt(yv)+' tại x = '+fmt(xv):'Hàm số đạt <b>giá trị lớn nhất</b> '+fmt(yv)+' tại x = '+fmt(xv))+'</p>';
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var X=function(x){return W/2+x*42},Y=function(y){return H/2-y*30};
+g.strokeStyle='#bae6fd';g.lineWidth=1;for(var i=-7;i<=7;i++){g.beginPath();g.moveTo(X(i),0);g.lineTo(X(i),H);g.stroke();g.beginPath();g.moveTo(0,Y(i*1.4));g.lineTo(W,Y(i*1.4));g.stroke()}
+g.strokeStyle='#0369a1';g.lineWidth=2;g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),H);g.stroke();
+g.fillStyle='#0369a1';g.font='16px system-ui';g.fillText('x',W-18,Y(0)-8);g.fillText('y',X(0)+8,18);
+g.strokeStyle='#0d9488';g.setLineDash([6,5]);g.beginPath();g.moveTo(X(xv),0);g.lineTo(X(xv),H);g.stroke();g.setLineDash([]);
+g.strokeStyle='#dc2626';g.lineWidth=3;g.beginPath();var started=false;
+for(var px=0;px<=W;px+=3){var x=(px-W/2)/42,y=a*x*x+b*x+c,py=Y(y);if(py<-40||py>H+40){started=false;continue}if(!started){g.moveTo(px,py);started=true}else g.lineTo(px,py)}
+g.stroke();g.fillStyle='#dc2626';g.beginPath();g.arc(X(xv),Y(yv),6,0,7);g.fill();
+g.fillStyle='#0f2a3d';g.fillText('I',X(xv)+9,Y(yv)-8);
+window.__state={a:a,b:b,c:c,D:D,xv:xv,yv:yv};}
+['a','b','c'].forEach(function(id){$(id).addEventListener('input',draw)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();
+if(location.hash==='#test'){var s=window.__state;document.title='TEST '+(s.D===16&&s.xv===1&&s.yv===-4?'OK':'FAIL')+' D='+s.D+' xv='+s.xv+' yv='+s.yv;}
+</script></body></html>

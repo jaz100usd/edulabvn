@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Định luật II Newton — Vật lí 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:20px;font-weight:700;color:var(--blue)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style></head>
+<body><header><a class="back" href="index.html#ly">← Trang chủ</a>
+<h1>Định luật II Newton: F = ma</h1><p>Vật lí 10 · Kéo lực kéo, khối lượng và hệ số ma sát, rồi bấm Chạy để xem vật tăng tốc trên mặt phẳng ngang.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="420"></canvas></div>
+<div class="panel ctl"><h2>Thông số</h2>
+<label>Lực kéo F = <span id="vF"></span> N</label><input type="range" id="F" min="0" max="100" step="5" value="50">
+<label>Khối lượng m = <span id="vm"></span> kg</label><input type="range" id="m" min="1" max="20" step="1" value="10">
+<label>Hệ số ma sát trượt μ = <span id="vmu"></span></label><input type="range" id="mu" min="0" max="0.6" step="0.05" value="0.2">
+<p><button id="run">▶ Chạy</button><button id="reset" class="ghost">↺ Đặt lại</button></p>
+<div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) F = 60 N, m = 12 kg, bỏ qua ma sát. Gia tốc a bằng:</p>
+<button data-q="1" data-ok="0">72 m/s²</button><button data-q="1" data-ok="1">5 m/s²</button><button data-q="1" data-ok="0">0,2 m/s²</button>
+<p>2) Cùng một lực, khối lượng tăng gấp đôi thì gia tốc:</p>
+<button data-q="2" data-ok="1">giảm một nửa</button><button data-q="2" data-ok="0">tăng gấp đôi</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> a = F<sub>hợp lực</sub>/m, cùng hướng với hợp lực. Lấy g = 10 m/s². Lực ma sát trượt F<sub>ms</sub> = μmg, ngược chiều chuyển động.</div>
+</div><footer>Bài Giảng Tương Tác · Vật lí 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)},g=10,t=0,x=0,v=0,playing=false,last=0;
+function fmt(z){return (Math.round(z*100)/100).toString().replace('.',',')}
+function params(){var F=+$('F').value,m=+$('m').value,mu=+$('mu').value,Fms=mu*m*g;
+var a=F>Fms?(F-Fms)/m:0;return{F:F,m:m,mu:mu,Fms:Fms,a:a}}
+function draw(){var p=params();$('vF').textContent=p.F;$('vm').textContent=p.m;$('vmu').textContent=fmt(p.mu);
+$('info').innerHTML='<p>Lực ma sát F<sub>ms</sub> = μmg = <b>'+fmt(p.Fms)+' N</b></p>'+
+'<p class="big">a = (F − F<sub>ms</sub>)/m = '+fmt(p.a)+' m/s²</p>'+
+(p.a===0?'<p>Lực kéo chưa thắng ma sát: vật đứng yên.</p>':'')+
+'<p>t = <b>'+fmt(t)+' s</b> · v = at = <b>'+fmt(v)+' m/s</b> · s = ½at² = <b>'+fmt(x)+' m</b></p>';
+var cv=$('cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+c.fillStyle='#e0f2fe';c.fillRect(0,0,W,300);c.fillStyle='#bbf7d0';c.fillRect(0,300,W,H-300);
+c.strokeStyle='#0369a1';c.lineWidth=3;c.beginPath();c.moveTo(0,300);c.lineTo(W,300);c.stroke();
+for(var i=0;i<16;i++){var gx=((i*80-(x*30)%80)+W)%W;c.strokeStyle='#86efac';c.lineWidth=2;c.beginPath();c.moveTo(gx,300);c.lineTo(gx-14,326);c.stroke()}
+var bx=170,by=300-92;c.fillStyle='#0d9488';c.fillRect(bx,by,110,92);c.strokeStyle='#115e59';c.strokeRect(bx,by,110,92);
+c.fillStyle='#fff';c.font='bold 22px system-ui';c.fillText(p.m+' kg',bx+22,by+55);
+function arrow(x0,y0,x1,col,lab){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y0);c.stroke();
+var d=x1>x0?1:-1;c.beginPath();c.moveTo(x1,y0);c.lineTo(x1-14*d,y0-7);c.lineTo(x1-14*d,y0+7);c.closePath();c.fill();c.font='bold 17px system-ui';c.fillText(lab,Math.min(x0,x1),y0-14)}
+if(p.F>0)arrow(bx+110,by+40,bx+110+p.F*2.2,'#dc2626','F = '+p.F+' N');
+if(p.Fms>0)arrow(bx,by+78,bx-Math.min(p.Fms*2.2,150),'#b45309','Fms');
+c.fillStyle='#0f2a3d';c.font='18px system-ui';c.fillText('v = '+fmt(v)+' m/s',24,40);c.fillText('s = '+fmt(x)+' m',24,68);
+window.__state={a:p.a,Fms:p.Fms,t:t,v:v,x:x};}
+function step(ts){if(!playing)return;if(!last)last=ts;var dt=Math.min((ts-last)/1000,0.05);last=ts;
+var p=params();t+=dt;v=p.a*t;x=0.5*p.a*t*t;draw();if(t<12)requestAnimationFrame(step);else{playing=false;$('run').textContent='▶ Chạy'}}
+$('run').addEventListener('click',function(){if(playing){playing=false;this.textContent='▶ Chạy';return}
+if(t>=12){t=0;x=0;v=0}playing=true;last=0;this.textContent='⏸ Tạm dừng';requestAnimationFrame(step)});
+$('reset').addEventListener('click',function(){playing=false;t=0;x=0;v=0;$('run').textContent='▶ Chạy';draw()});
+['F','m','mu'].forEach(function(id){$(id).addEventListener('input',function(){t=0;x=0;v=0;playing=false;$('run').textContent='▶ Chạy';draw()})});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();
+if(location.hash==='#test'){var s=window.__state;document.title='TEST '+(s.Fms===20&&s.a===3?'OK':'FAIL')+' a='+s.a;}
+</script></body></html>
