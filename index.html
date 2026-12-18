@@ -45,6 +45,9 @@
  <div class="card" data-mon="tin" data-khoi="11"><span class="tag">TIN HỌC 11 · MYSQL</span><h2>MySQL — mô phỏng HeidiSQL theo từng bài</h2>
  <p>Bài 10–15 và 17–24, CSDL mymusic: tạo bảng, khóa chính/ngoài, INSERT/UPDATE/DELETE, JOIN, sao lưu — chạy SQL thật ngay trên điện thoại.</p>
  <a class="btn" href="sql.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="tin" data-khoi="10 11 12"><span class="tag">TIN HỌC 10–11–12 · MA TRẬN</span><h2>Ma trận kiểm tra & ngân hàng câu hỏi Tin học</h2>
+ <p>13 ma trận giữa kì, cuối kì lớp 10, 11, 12 (lớp 12 kèm bảng đặc tả): xem trực tiếp, tải DOCX gốc, luyện câu hỏi theo chủ đề từng ma trận, chấm ngay trên điện thoại.</p>
+ <a class="btn" href="ma-tran-tin.html">Xem ma trận</a></div>
  <div class="card" data-mon="tin" data-khoi="11"><span class="tag">SÁCH → HOẠT HÌNH</span><h2>Sách giáo khoa thành bài học hoạt hình</h2>
  <p>Bài Tin học 11 “Mạng máy tính và Internet” thành bài học hoạt hình có thuyết minh, phụ đề và kiểm tra nhanh trong bài.</p>
  <a class="btn" href="sach-hoat-hinh.html">Mở bài học</a></div>
@@ -129,12 +132,12 @@ function dem(btns,attr,fn){btns.forEach(function(b){var v=b.dataset[attr];
 var n=cards.filter(function(c){return fn(c,v)}).length;
 if(!b.dataset.ten)b.dataset.ten=b.textContent;b.textContent=b.dataset.ten+' · '+n;});}
 function loc(){var n=0;
-cards.forEach(function(c){var hien=(mon==='all'||c.dataset.mon===mon||c.dataset.mon==='all4')&&(khoi==='all'||c.dataset.khoi===khoi);
+cards.forEach(function(c){var hien=(mon==='all'||c.dataset.mon===mon||c.dataset.mon==='all4')&&(khoi==='all'||c.dataset.khoi.split(' ').indexOf(khoi)>=0);
 c.hidden=!hien;if(hien)n++});
 btnsMon.forEach(function(b){var on=b.dataset.loc===mon;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 btnsKhoi.forEach(function(b){var on=b.dataset.khoiLoc===khoi;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-dem(btnsMon,'loc',function(c,v){return(khoi==='all'||c.dataset.khoi===khoi)&&(v==='all'||c.dataset.mon===v)});
-dem(btnsKhoi,'khoiLoc',function(c,v){return(mon==='all'||c.dataset.mon===mon)&&(v==='all'||c.dataset.khoi===v)});
+dem(btnsMon,'loc',function(c,v){return(khoi==='all'||c.dataset.khoi.split(' ').indexOf(khoi)>=0)&&(v==='all'||c.dataset.mon===v)});
+dem(btnsKhoi,'khoiLoc',function(c,v){return(mon==='all'||c.dataset.mon===mon)&&(v==='all'||c.dataset.khoi.split(' ').indexOf(v)>=0)});
 document.getElementById('dem').textContent=ten[mon]+(khoi==='all'?' · tất cả khối':' · khối '+khoi)+': '+n+' bài giảng';
 var hash=(mon==='all'&&khoi==='all')?'':'#'+mon+(khoi==='all'?'':'-'+khoi);
 if(history.replaceState)history.replaceState(null,'',hash||location.pathname);}
