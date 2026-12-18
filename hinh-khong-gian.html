@@ -3,9 +3,9 @@
 <title>Góc giữa SC và mặt đáy — Hình học không gian 3D</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script defer src="lib/katex/katex.min.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
 </head><body>
 <header><a class="back" href="index.html">← Trang chủ</a><h1>Góc giữa đường thẳng SC và mặt phẳng đáy</h1>
 <p>Cho hình chóp S.ABCD có đáy ABCD là hình vuông cạnh 4, SA vuông góc với mặt phẳng đáy và SA = 4. Tính góc giữa SC và mặt phẳng (ABCD). Kéo chuột để xoay mô hình, lăn chuột để phóng to.</p></header>
@@ -25,11 +25,11 @@
 </div></div></div>
 <footer>Bài Giảng Tương Tác · Mô hình Three.js · Đáp số kiểm chứng bằng SymPy</footer>
 <script>
-window.addEventListener('load',()=>document.querySelectorAll('.tex').forEach(e=>katex.render(e.textContent,e)));
+window.addEventListener('load',()=>document.querySelectorAll('.tex').forEach(e=>window.katex&&katex.render(e.textContent,e)));
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {OrbitControls} from 'three/addons/OrbitControls.js';
 const stage=document.getElementById('stage');
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xf0f9ff);
 const cam=new THREE.PerspectiveCamera(45,stage.clientWidth/440,0.1,100); cam.position.set(9,7,11);

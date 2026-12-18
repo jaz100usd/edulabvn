@@ -4,6 +4,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="lib/sqljs/sql-wasm.js"></script>
+<script src="lib/sqljs/sql-wasm-b64.js"></script>
 <style>
 .lessons{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
 .lessons button{flex:0 0 auto;min-height:44px;background:#e0f2fe;color:var(--blue)}
@@ -319,7 +320,7 @@ $('check').onclick=()=>{
   $('checkmsg').innerHTML=`<span class="ok">🎉 Đạt Bài ${l.n}! Em có thể chuyển bài tiếp theo.</span>`;}
  else $('checkmsg').innerHTML=`<span class="err">Chưa đạt:</span> ${esc(why)}`;
 };
-initSqlJs({locateFile:f=>'lib/sqljs/'+f}).then(s=>{
+initSqlJs({wasmBinary:Uint8Array.from(atob(window.SQL_WASM_B64),c=>c.charCodeAt(0))}).then(s=>{
  SQL=s;resetDb();renderLessons();renderLesson();
  $('status').innerHTML='<span class="ok">Sẵn sàng ✓</span> Chạm tên bảng để xem dữ liệu, hoặc sang thẻ Truy vấn chạy SQL.';
  switchTab('query');runSql('SELECT b.tenBannhac, n.tenNhacsi\nFROM bannhac b\nINNER JOIN nhacsi n ON b.idNhacsi = n.idNhacsi\nORDER BY b.tenBannhac;');

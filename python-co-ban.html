@@ -65,7 +65,12 @@ code{background:#e0f2fe;border-radius:5px;padding:1px 6px;font-family:ui-monospa
 </div>
 </div>
 <footer>Bài Giảng Tương Tác · Tin học 10 — Lập trình Python (Pyodide)</footer>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+window.__pyReady=new Promise((res,rej)=>{const cdns=['https://cdn.jsdelivr.net/pyodide/v0.26.4/full/','https://unpkg.com/pyodide@0.26.4/'];
+ let i=0;const tryLoad=()=>{if(i>=cdns.length)return rej(new Error('CDN'));
+  const s=document.createElement('script');s.src=cdns[i]+'pyodide.js';
+  s.onload=()=>res(cdns[i]);s.onerror=()=>{i++;tryLoad();};document.head.appendChild(s);};tryLoad();});
+</script>
 <script>
 const SAMPLES=[
 {code:`# Biến và phép tính
@@ -117,7 +122,8 @@ const $=id=>document.getElementById(id);
 let pyodide=null;
 async function init(){
  try{
-  pyodide=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
+  const base=await window.__pyReady;
+  pyodide=await loadPyodide({indexURL:base});
   $('status').textContent='✅ Python đã sẵn sàng.';
   $('run').disabled=false;$('grade').disabled=false;
  }catch(e){

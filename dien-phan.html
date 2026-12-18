@@ -3,7 +3,7 @@
 <title>Điện phân nước — Phản ứng hóa học 3D</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
 </head><body>
 <header><a class="back" href="index.html">← Trang chủ</a><h1>Điện phân nước ở cấp độ phân tử</h1>
 <p>Kéo thanh tiến trình (hoặc bấm Phát) để xem hai phân tử nước tách ra và sắp xếp lại thành khí hiđro và khí oxi. Kéo chuột để xoay mô hình.</p></header>
@@ -12,7 +12,7 @@
 <div class="panel"><h2>Phương trình phản ứng</h2>
 <p style="font-size:20px;text-align:center"><b>2H₂O &nbsp;—điện phân→&nbsp; 2H₂↑ + O₂↑</b></p>
 <label>Tiến trình phản ứng: <b id="pv">0%</b></label>
-<input type="range" id="prog" min="0" max="100" value="0">
+<input type="range" id="prog" min="0" max="100" step="0.1" value="0">
 <p><button id="play">▶ Phát</button></p>
 <div class="answer" id="step">Ban đầu: 2 phân tử nước H₂O. Mỗi phân tử gồm 1 nguyên tử oxi (đỏ) liên kết với 2 nguyên tử hiđro (trắng).</div>
 <h2>Đếm bảo toàn nguyên tử</h2>
@@ -24,7 +24,7 @@
 <footer>Bài Giảng Tương Tác · Mô hình phân tử Three.js · Bảo toàn nguyên tử kiểm chứng bằng script</footer>
 <script type="module">
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {OrbitControls} from 'three/addons/OrbitControls.js';
 const stage=document.getElementById('stage');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf0f9ff);
 const cam=new THREE.PerspectiveCamera(45,stage.clientWidth/440,.1,100);cam.position.set(0,2.5,9);
@@ -65,14 +65,18 @@ function setProgress(t){
   : 'Kết thúc: thu được 2 phân tử H₂ (khí hiđro, ở cực âm) và 1 phân tử O₂ (khí oxi, ở cực dương). Số nguyên tử H và O trước — sau bằng nhau.';
 }
 const slider=document.getElementById('prog');
-slider.addEventListener('input',()=>setProgress(slider.value/100));
+let cur=0; // tiến trình dạng số thực, không phụ thuộc step của thanh trượt
+slider.addEventListener('input',()=>{cur=+slider.value;setProgress(cur/100);});
 let playing=false;
 document.getElementById('play').onclick=e=>{playing=!playing;e.target.textContent=playing?'⏸ Tạm dừng':'▶ Phát';
- if(playing&&+slider.value>=100)slider.value=0;};
+ if(playing&&cur>=100){cur=0;slider.value=0;setProgress(0);}};
 setProgress(0);
-(function loop(){requestAnimationFrame(loop);
- if(playing){slider.value=Math.min(100,+slider.value+.45);setProgress(slider.value/100);
-  if(+slider.value>=100){playing=false;document.getElementById('play').textContent='▶ Phát lại';}}
- ctl.update();ren.render(scene,cam);})();
+let lastT=performance.now();
+(function loop(now){requestAnimationFrame(loop);
+ const dt=Math.min(.1,((now||performance.now())-lastT)/1000);lastT=now||performance.now();
+ if(playing){cur=Math.min(100,cur+dt*25);slider.value=cur;setProgress(cur/100);
+  if(cur>=100){playing=false;document.getElementById('play').textContent='▶ Phát lại';}}
+ ctl.update();ren.render(scene,cam);})(performance.now());
+window.__prog=()=>cur;
 window.__ready=true;
 </script></body></html>

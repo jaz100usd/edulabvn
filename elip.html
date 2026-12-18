@@ -3,8 +3,8 @@
 <title>Elip và đường thẳng — Hình học giải tích tương tác</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script defer src="lib/katex/katex.min.js"></script>
 </head><body>
 <header><a class="back" href="index.html">← Trang chủ</a><h1>Elip và đường thẳng: giao điểm & dây cung</h1>
 <p>Cho elip (E): x²/25 + y²/9 = 1 và đường thẳng d: y = mx + b. Kéo thanh trượt để thay đổi m, b — hình vẽ, giao điểm và độ dài dây cung cập nhật tức thì.</p></header>
@@ -25,7 +25,7 @@
 </div></div></div>
 <footer>Bài Giảng Tương Tác · Canvas 2D · Công thức kiểm chứng bằng SymPy</footer>
 <script>
-window.addEventListener('load',()=>document.querySelectorAll('.tex').forEach(e=>katex.render(e.textContent,e)));
+window.addEventListener('load',()=>document.querySelectorAll('.tex').forEach(e=>window.katex&&katex.render(e.textContent,e)));
 const cv=document.getElementById('cv'),x2=cv.getContext('2d');
 const fmt=n=>n.toFixed(2).replace('.',',');
 function draw(){
