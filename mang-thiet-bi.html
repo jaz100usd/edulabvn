@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mạng máy tính &amp; thiết bị mạng — Tin học 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}
+svg{width:100%;height:auto;display:block;background:linear-gradient(180deg,#f0f9ff,#ecfdf5);border-radius:14px}
+.node{cursor:pointer}.node rect{fill:#fff;stroke:#38bdf8;stroke-width:2.5}
+.node.sel rect{stroke:#0d9488;stroke-width:5}.node.hot rect{stroke:#dc2626;stroke-width:5;fill:#fff7ed}
+.node text{font-family:system-ui,"Segoe UI",Roboto,sans-serif;fill:#0f2a3d;font-weight:700}
+.zone{fill:none;stroke-dasharray:7 6;stroke-width:2}.zonelab{font:700 15px system-ui;fill:#0369a1}
+.devbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.devbtns button{background:#e0f2fe;color:var(--blue);box-shadow:none;flex:1 1 30%}
+.devbtns button.on{background:linear-gradient(90deg,var(--blue2),var(--teal));color:#fff}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.controls button{flex:1 1 auto}
+.stepmsg{background:#f0f9ff;border:1px solid var(--line);border-radius:14px;padding:14px;min-height:86px}
+table{width:100%;margin:10px 0}th,td{text-align:left;vertical-align:top}
+.big{font-size:19px;font-weight:700;color:var(--blue)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}.devbtns button{flex:1 1 44%}}
+</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#tin">← Trang chủ</a>
+<h1>Mạng máy tính &amp; thiết bị mạng</h1>
+<p>Tin học 12 · SGK Kết nối tri thức — Bấm vào từng thiết bị trong sơ đồ để xem chức năng, rồi cho một gói tin đi từng bước từ máy khách trong nhà (LAN) ra máy chủ trên Internet (WAN) và quay về.</p></header>
+<div class="wrap">
+<div class="layout">
+<div class="stage" style="padding:10px">
+<svg id="net" viewBox="0 0 920 420" role="img" aria-label="Sơ đồ mạng: máy khách nối qua access point và switch tới router, modem, Internet và máy chủ">
+<rect class="zone" x="18" y="52" width="560" height="330" rx="18" stroke="#0d9488"/>
+<text class="zonelab" x="36" y="82">LAN — mạng trong nhà / trường học</text>
+<rect class="zone" x="606" y="52" width="296" height="330" rx="18" stroke="#0284c7"/>
+<text class="zonelab" x="624" y="82">WAN — Internet</text>
+<line x1="140" y1="190" x2="252" y2="150" stroke="#7dd3fc" stroke-width="4"/>
+<line x1="140" y1="260" x2="252" y2="300" stroke="#7dd3fc" stroke-width="4"/>
+<line x1="372" y1="150" x2="452" y2="205" stroke="#7dd3fc" stroke-width="4"/>
+<line x1="372" y1="300" x2="452" y2="245" stroke="#7dd3fc" stroke-width="4"/>
+<line x1="572" y1="225" x2="640" y2="225" stroke="#7dd3fc" stroke-width="4"/>
+<line x1="712" y1="225" x2="772" y2="225" stroke="#7dd3fc" stroke-width="4"/>
+<g id="nodes"></g>
+<circle id="packet" r="13" fill="#dc2626" stroke="#fff" stroke-width="3" cx="80" cy="225" style="transition:cx .7s ease,cy .7s ease"/>
+<text id="packetLab" x="80" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#dc2626" style="transition:x .7s ease,y .7s ease">gói tin</text>
+</svg>
+<div class="devbtns" id="devbtns"></div>
+</div>
+<div class="panel">
+<h2 id="devName">Chọn một thiết bị</h2>
+<p id="devDesc">Bấm vào thiết bị trên sơ đồ hoặc nút bên dưới để xem chức năng. Gợi ý: ở nhà, một hộp “router Wi-Fi” thường tích hợp cả router, access point, switch nhỏ và đôi khi cả modem — nhưng về chức năng chúng vẫn là các vai trò khác nhau.</p>
+<h2>Mô phỏng gói tin</h2>
+<p>Tình huống: học sinh mở trang bài giảng trên máy chủ ở xa. Bấm “Bước tiếp” để gói tin đi từng chặng.</p>
+<div class="controls">
+<button id="prev" type="button" class="ghost">← Bước trước</button>
+<button id="next" type="button">Bước tiếp →</button>
+<button id="play" type="button" class="ghost">▶ Chạy tự động</button>
+<button id="restart" type="button" class="ghost">↺ Từ đầu</button>
+</div>
+<div class="stepmsg" id="stepmsg" role="status"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Thiết bị nào chuyển dữ liệu giữa các máy trong cùng một LAN, dựa vào địa chỉ MAC?</p>
+<button data-q="1" data-ok="0">Router</button><button data-q="1" data-ok="1">Switch</button><button data-q="1" data-ok="0">Modem</button>
+<p>2) Mạng máy tính trong một phòng máy của trường, nối các máy với nhau, là:</p>
+<button data-q="2" data-ok="1">LAN</button><button data-q="2" data-ok="0">WAN</button><button data-q="2" data-ok="0">Internet</button>
+<p id="qmsg" role="status"></p></div>
+</div></div>
+<div class="panel" style="margin-top:18px">
+<h2>Phân biệt LAN và WAN</h2>
+<table>
+<tr><th>Tiêu chí</th><th>LAN (Local Area Network)</th><th>WAN (Wide Area Network)</th></tr>
+<tr><td>Phạm vi</td><td>Hẹp: một nhà, một phòng máy, một trường học, một tòa nhà.</td><td>Rộng: nối nhiều LAN ở xa nhau qua thành phố, quốc gia, toàn cầu. Internet là WAN lớn nhất.</td></tr>
+<tr><td>Quản lí &amp; đường truyền</td><td>Chủ nhà/trường tự lắp và quản lí; cáp mạng, Wi-Fi trong phạm vi ngắn.</td><td>Thuê đường truyền của nhà cung cấp dịch vụ Internet (ISP); qua cáp quang, cáp biển, vệ tinh…</td></tr>
+<tr><td>Tốc độ &amp; độ trễ</td><td>Thường nhanh, độ trễ thấp vì khoảng cách ngắn.</td><td>Phụ thuộc gói cước và khoảng cách; độ trễ cao hơn LAN.</td></tr>
+<tr><td>Thiết bị tiêu biểu</td><td>Switch, access point, cáp mạng, máy khách, máy chủ nội bộ.</td><td>Router nối LAN ra ngoài, modem/ONT của ISP, hệ thống định tuyến của ISP.</td></tr>
+</table>
+<p class="big">Một câu để nhớ: switch lo việc <i>trong nhà</i> (LAN), router lo việc <i>ra khỏi nhà</i> (nối LAN với mạng khác/WAN).</p>
+</div>
+<div class="note"><b>Nhớ:</b> dữ liệu được chia thành các <b>gói tin</b> (packet), mỗi gói mang địa chỉ nguồn và địa chỉ đích. Trong LAN, switch chuyển gói theo địa chỉ MAC của card mạng; khi gói ra khỏi LAN, router chọn đường đi tiếp theo dựa vào địa chỉ IP đích.</div>
+</div><footer>Bài Giảng Tương Tác · Tin học 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var DEV=[
+{id:'client',name:'Máy khách',sub:'(client)',x:80,y:225,desc:'Máy khách (client) là máy của người dùng: máy tính, điện thoại, máy tính bảng. Nó gửi yêu cầu (mở trang web, xem video, gửi bài) và hiển thị kết quả nhận về. Mỗi máy khách có địa chỉ MAC của card mạng và được cấp địa chỉ IP trong LAN.'},
+{id:'ap',name:'Access point',sub:'(điểm truy cập Wi-Fi)',x:312,y:150,desc:'Access point (AP) phát sóng Wi-Fi, cho phép thiết bị không dây kết nối vào LAN. AP chỉ là “cửa vào không dây” của mạng nội bộ; nó không tự nối ra Internet — dữ liệu vẫn phải qua switch/router. Nhiều AP phủ sóng cho cả trường học.'},
+{id:'switch',name:'Switch',sub:'(bộ chuyển mạch)',x:312,y:300,desc:'Switch nối các thiết bị có dây trong cùng một LAN và chuyển dữ liệu đúng tới máy đích dựa vào địa chỉ MAC, thay vì gửi cho mọi máy. Switch làm việc trong phạm vi LAN, không chọn đường đi ra Internet.'},
+{id:'router',name:'Router',sub:'(bộ định tuyến)',x:512,y:225,desc:'Router nối hai mạng khác nhau — điển hình là LAN trong nhà với mạng của nhà cung cấp dịch vụ (ra WAN/Internet) — và chọn đường đi (định tuyến) cho gói tin dựa vào địa chỉ IP đích. Router ở nhà còn thường cấp địa chỉ IP cho các máy trong LAN (DHCP) và dịch địa chỉ (NAT) để nhiều máy dùng chung một đường Internet.'},
+{id:'modem',name:'Modem',sub:'(hoặc ONT cáp quang)',x:676,y:225,desc:'Modem chuyển đổi tín hiệu giữa mạng trong nhà và đường truyền của nhà cung cấp dịch vụ: ví dụ đường cáp quang dùng thiết bị ONT, đường cáp đồng trục/ADSL dùng modem tương ứng. Modem là điểm nối vật lí ra WAN; router đứng sau modem lo định tuyến và chia mạng cho các máy trong nhà.'},
+{id:'server',name:'Máy chủ',sub:'(server)',x:832,y:225,desc:'Máy chủ (server) là máy tính chạy liên tục để cung cấp dịch vụ cho nhiều máy khách: máy chủ web chứa trang bài giảng, máy chủ thư điện tử, máy chủ tệp tin… Máy chủ có thể đặt trong LAN của trường hoặc ở trung tâm dữ liệu xa, truy cập qua Internet.'}
+];
+var STEPS=[
+{at:'client',msg:'<b>Bước 1 — Máy khách tạo yêu cầu.</b> Học sinh bấm mở trang bài giảng; máy khách đóng yêu cầu thành các gói tin ghi địa chỉ đích là máy chủ.'},
+{at:'ap',msg:'<b>Bước 2 — Vào LAN qua Wi-Fi.</b> Nếu dùng laptop không dây, gói tin đi qua access point để vào mạng nội bộ. (Máy cắm dây sẽ đi qua switch ở bước tương tự.)'},
+{at:'switch',msg:'<b>Bước 3 — Switch chuyển trong LAN.</b> Switch đọc địa chỉ MAC đích và chuyển gói tin về phía router — vì máy chủ đích không nằm trong LAN này.'},
+{at:'router',msg:'<b>Bước 4 — Router định tuyến ra ngoài.</b> Router thấy địa chỉ IP đích thuộc mạng khác nên chọn đường đi tiếp theo ra WAN, đồng thời dịch địa chỉ (NAT) để biết gói trả về thuộc máy nào trong nhà.'},
+{at:'modem',msg:'<b>Bước 5 — Modem/ONT đưa tín hiệu lên đường truyền.</b> Gói tin được chuyển thành tín hiệu phù hợp với cáp quang của nhà cung cấp dịch vụ.'},
+{at:'server',msg:'<b>Bước 6 — Qua WAN tới máy chủ.</b> Gói tin đi qua nhiều router của các nhà cung cấp trên Internet rồi tới máy chủ chứa trang bài giảng; máy chủ xử lí yêu cầu và gửi dữ liệu trả về.'},
+{at:'client',msg:'<b>Bước 7 — Dữ liệu quay về máy khách.</b> Các gói trả về đi ngược đường: modem → router (dịch ngược NAT) → switch/access point → máy khách, và trang bài giảng hiện lên. Hoàn thành một vòng khách – chủ!'}
+];
+var selected=null,step=0,timer=null;
+function devById(id){return DEV.filter(function(d){return d.id===id})[0]}
+function drawNodes(){
+ $('nodes').innerHTML=DEV.map(function(d){
+  var cls='node'+(selected===d.id?' sel':'')+(STEPS[step].at===d.id?' hot':'');
+  return '<g class="'+cls+'" data-id="'+d.id+'" tabindex="0" role="button" aria-label="'+d.name+'">'+
+   '<rect x="'+(d.x-60)+'" y="'+(d.y-34)+'" width="120" height="68" rx="14"/>'+
+   '<text x="'+d.x+'" y="'+(d.y-2)+'" text-anchor="middle" font-size="16">'+d.name+'</text>'+
+   '<text x="'+d.x+'" y="'+(d.y+18)+'" text-anchor="middle" font-size="11.5" font-weight="400">'+d.sub+'</text></g>'}).join('');
+ document.querySelectorAll('.node').forEach(function(n){
+  n.addEventListener('click',function(){select(n.dataset.id)});
+  n.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.dataset.id)}})});
+ document.querySelectorAll('#devbtns button').forEach(function(b){b.className=b.dataset.id===selected?'on':''});
+}
+function select(id){selected=id;var d=devById(id);
+ $('devName').textContent=d.name+' '+d.sub;$('devDesc').textContent=d.desc;drawNodes();sync()}
+function showStep(){var d=devById(STEPS[step].at);
+ var p=$('packet');p.setAttribute('cx',d.x);p.setAttribute('cy',d.y-52);
+ var l=$('packetLab');l.setAttribute('x',d.x);l.setAttribute('y',d.y-74);
+ $('stepmsg').innerHTML=STEPS[step].msg+'<br><small>Chặng '+(step+1)+'/'+STEPS.length+'</small>';
+ $('prev').disabled=step===0;$('next').disabled=step===STEPS.length-1;
+ drawNodes();sync()}
+function sync(){window.__state={selected:selected,step:step,at:STEPS[step].at,devices:DEV.length,steps:STEPS.length}}
+$('devbtns').innerHTML=DEV.map(function(d){return '<button type="button" data-id="'+d.id+'">'+d.name+'</button>'}).join('');
+document.querySelectorAll('#devbtns button').forEach(function(b){b.addEventListener('click',function(){select(b.dataset.id)})});
+function stopPlay(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Chạy tự động'}}
+$('next').addEventListener('click',function(){stopPlay();if(step<STEPS.length-1){step++;showStep()}});
+$('prev').addEventListener('click',function(){stopPlay();if(step>0){step--;showStep()}});
+$('restart').addEventListener('click',function(){stopPlay();step=0;showStep()});
+$('play').addEventListener('click',function(){
+ if(timer){stopPlay();return}
+ if(step===STEPS.length-1)step=0;
+ $('play').textContent='⏸ Tạm dừng';showStep();
+ timer=setInterval(function(){if(step<STEPS.length-1){step++;showStep()}else stopPlay()},1800)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+showStep();
+if(location.hash==='#test'){
+ var ids=DEV.map(function(d){return d.id}).join(',');
+ var path=STEPS.map(function(s){return s.at}).join('>');
+ var ok=DEV.length===6&&ids==='client,ap,switch,router,modem,server'&&
+   path==='client>ap>switch>router>modem>server>client'&&
+   document.querySelectorAll('.quiz button[data-ok="1"]').length===2;
+ document.title='TEST '+(ok?'OK':'FAIL')+' devices='+DEV.length+' path='+path;
+}
+</script></body></html>

@@ -76,3 +76,11 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [ ] Lý 10: chuyển động thẳng biến đổi đều, mômen lực; Lý 11: sóng, điện trường, dòng điện không đổi; Lý 12: vật lí nhiệt, từ trường, hạt nhân
 - [ ] Hóa 10: liên kết hóa học, phản ứng oxi hóa–khử; Hóa 11: pH/axit–bazơ (đã có bản 12), hiđrocacbon; Hóa 12: este–lipit, amin–amino acid, polime, điện phân/pin
 - [ ] Tin 10: thuật toán & Python nâng cao; Tin 11: MySQL (đã xong 14 bài), thuật toán; Tin 12: mạng & thiết bị mạng, thiết kế web nâng cao, AI/học máy tiếp
+- [x] Ôn thi tốt nghiệp 4 môn Toán/Lý/Hóa/Tin — on-thi.html + bank-*.js (18/12/2026, mỗi môn 36 MCQ + 6 đúng/sai + 12 trả lời ngắn, ma trận chủ đề×NB/TH/VD, thi thử cấu trúc 2025 tính giờ chấm kèm giải thích, live edulabvn.vercel.app/on-thi.html)
+- Gói bàn giao Claude: ~/workspace/your_files/EDULABVN-ma-nguon-gui-Claude-18-12.zip + PROMPT-CLAUDE-EDULABVN-4-MON-10-12.md (tranh thủ trước hạn gói 22/12/2026; chưa lái Claude trên laptop vì chưa có xác nhận thầy nhường màn hình)
+
+Đợt nhanh phân công 18/12/2026 tối (Claude giao diện, ChatGPT Toán–Lý, Gemini Hóa–Tin, Muse kiểm chứng/đẩy live; chi tiết PHAN-CONG-4-MON-3-KHOI.md):
+- [x] Toán 11: Cấp số cộng & cấp số nhân — cap-so.html
+- [x] Vật lí 11: Sóng cơ — song-co.html
+- [x] Hóa 10: Phản ứng oxi hóa–khử & cân bằng — oxi-hoa-khu.html
+- [x] Tin 12: Mạng & thiết bị mạng — mang-thiet-bi.html

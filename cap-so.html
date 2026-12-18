@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dãy số, cấp số cộng &amp; cấp số nhân — Toán 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}.big{font-size:20px;font-weight:700;color:var(--blue)}
+.modes{display:flex;gap:8px;flex-wrap:wrap}.modes button{flex:1;background:#e0f2fe;color:var(--blue);box-shadow:none}
+.modes button.on{background:linear-gradient(90deg,var(--blue2),var(--teal));color:#fff}
+.terms{word-break:break-word}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#toan">← Trang chủ</a>
+<h1>Dãy số, cấp số cộng &amp; cấp số nhân</h1><p>Toán 11 · Chuyển giữa cấp số cộng (CSC) và cấp số nhân (CSN), kéo u₁, công sai d / công bội q và số số hạng n để thấy các số hạng, số hạng cuối u<sub>n</sub> và tổng S<sub>n</sub> thay đổi tức thì.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="520"></canvas></div>
+<div class="panel ctl"><h2>Điều chỉnh dãy số</h2>
+<div class="modes" role="group" aria-label="Loại cấp số">
+<button id="m-csc" class="on" aria-pressed="true">Cấp số cộng</button>
+<button id="m-csn" aria-pressed="false">Cấp số nhân</button></div>
+<label>Số hạng đầu u₁ = <span id="vu1"></span></label><input type="range" id="u1" min="-10" max="10" step="1" value="2">
+<div id="row-d"><label>Công sai d = <span id="vd"></span></label><input type="range" id="d" min="-5" max="5" step="0.5" value="3"></div>
+<div id="row-q" hidden><label>Công bội q = <span id="vq"></span></label><input type="range" id="q" min="-2" max="3" step="0.5" value="2"></div>
+<label>Số số hạng n = <span id="vn"></span></label><input type="range" id="n" min="1" max="15" step="1" value="10">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Cấp số cộng có u₁ = 5, d = 4. Số hạng u₁₀ bằng:</p>
+<button data-q="1" data-ok="0">36</button><button data-q="1" data-ok="1">41</button><button data-q="1" data-ok="0">45</button>
+<p>2) Cấp số nhân có u₁ = 3, q = 2. Tổng S₅ = u₁ + u₂ + u₃ + u₄ + u₅ bằng:</p>
+<button data-q="2" data-ok="0">48</button><button data-q="2" data-ok="1">93</button><button data-q="2" data-ok="0">96</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> CSC: u<sub>n</sub> = u₁ + (n − 1)d, S<sub>n</sub> = n(u₁ + u<sub>n</sub>)/2, mỗi số hạng (trừ đầu/cuối) là trung bình cộng của hai số hạng kề nó. CSN: u<sub>n</sub> = u₁·q<sup>n−1</sup>, S<sub>n</sub> = u₁(q<sup>n</sup> − 1)/(q − 1) với q ≠ 1 (q = 1 thì S<sub>n</sub> = n·u₁), u<sub>k</sub>² = u<sub>k−1</sub>·u<sub>k+1</sub>.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var mode='csc';
+function fmt(x){if(!isFinite(x))return '∞';var r=Math.round(x*100)/100;
+return r.toLocaleString('vi-VN',{maximumFractionDigits:2}).replace('-','−');}
+function calc(){var u1=+$('u1').value,d=+$('d').value,q=+$('q').value,n=+$('n').value;
+var terms=[],k;
+for(k=0;k<n;k++)terms.push(mode==='csc'?u1+k*d:u1*Math.pow(q,k));
+var un=terms[n-1];
+var Sn=mode==='csc'?n*(u1+un)/2:(q===1?n*u1:u1*(Math.pow(q,n)-1)/(q-1));
+return{u1:u1,d:d,q:q,n:n,terms:terms,un:un,Sn:Sn};}
+function draw(){var s=calc();
+$('vu1').textContent=fmt(s.u1);$('vd').textContent=fmt(s.d);$('vq').textContent=fmt(s.q);$('vn').textContent=s.n;
+$('fx').textContent=mode==='csc'
+?'uₙ = '+fmt(s.u1)+' + (n − 1)·('+fmt(s.d)+')'
+:'uₙ = '+fmt(s.u1)+'·('+fmt(s.q)+')ⁿ⁻¹';
+var sub=mode==='csc'
+?('u<sub>'+s.n+'</sub> = u₁ + ('+s.n+' − 1)d = <b>'+fmt(s.un)+'</b> · S<sub>'+s.n+'</sub> = '+s.n+'(u₁ + u<sub>'+s.n+'</sub>)/2 = <b>'+fmt(s.Sn)+'</b>')
+:('u<sub>'+s.n+'</sub> = u₁·q<sup>'+(s.n-1)+'</sup> = <b>'+fmt(s.un)+'</b> · S<sub>'+s.n+'</sub> = '+(s.q===1?'n·u₁':'u₁(q<sup>'+s.n+'</sup> − 1)/(q − 1)')+' = <b>'+fmt(s.Sn)+'</b>');
+$('info').innerHTML='<p>'+sub+'</p><p class="terms">Dãy '+s.n+' số hạng đầu: <b>'+s.terms.map(fmt).join('; ')+'</b></p>'
++'<p>'+(mode==='csc'
+?(s.d>0?'d &gt; 0: dãy <b>tăng</b>, các cột cao dần đều nhau.':s.d<0?'d &lt; 0: dãy <b>giảm</b>, các cột thấp dần đều nhau.':'d = 0: dãy <b>không đổi</b>, mọi số hạng đều bằng u₁.')
+:(s.q>1?'q &gt; 1: độ lớn các số hạng <b>tăng theo cấp số nhân</b> — cột sau cao vọt hơn cột trước.':s.q===1?'q = 1: dãy <b>không đổi</b>, mọi số hạng đều bằng u₁.':s.q===0?'q = 0: từ u₂ trở đi mọi số hạng đều bằng 0.':s.q>0?'0 &lt; q &lt; 1: các số hạng <b>tiến dần về 0</b>.':'q &lt; 0: các số hạng <b>đan dấu</b> (dương, âm, dương, …).'))+'</p>';
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var L=56,R=W-24,T=36,B=H-52;
+var lo=Math.min.apply(null,[0].concat(s.terms)),hi=Math.max.apply(null,[0].concat(s.terms));
+if(hi-lo<1){hi+=0.5;lo-=0.5}var pad=(hi-lo)*0.12;hi+=pad;lo-=pad;
+var Y=function(v){return B-(v-lo)/(hi-lo)*(B-T)};
+var slot=(R-L)/s.n,bw=Math.min(44,slot*0.62);
+var X=function(k){return L+slot*(k+0.5)};
+g.strokeStyle='#bae6fd';g.lineWidth=1;
+for(var i=0;i<=4;i++){var gv=lo+(hi-lo)*i/4,gy=Y(gv);
+g.beginPath();g.moveTo(L,gy);g.lineTo(R,gy);g.stroke();
+g.fillStyle='#47687d';g.font='12px system-ui';g.textAlign='right';g.fillText(fmt(gv),L-6,gy+4);}
+g.strokeStyle='#0369a1';g.lineWidth=2;g.beginPath();g.moveTo(L,T-8);g.lineTo(L,B);g.moveTo(L,Y(0));g.lineTo(R,Y(0));g.stroke();
+g.fillStyle='#0369a1';g.font='15px system-ui';g.textAlign='left';
+g.fillText('uₖ',L-4,T-16);g.fillText('k',R-6,Y(0)-8);
+s.terms.forEach(function(v,k){var x=X(k),y=Y(v),y0=Y(0);
+g.fillStyle=k===s.n-1?'#dc2626':'#14b8a6';
+g.fillRect(x-bw/2,Math.min(y,y0),bw,Math.max(2,Math.abs(y0-y)));});
+g.strokeStyle='#0369a1';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();
+s.terms.forEach(function(v,k){if(k===0)g.moveTo(X(k),Y(v));else g.lineTo(X(k),Y(v));});
+g.stroke();g.setLineDash([]);
+s.terms.forEach(function(v,k){var x=X(k),y=Y(v);
+g.fillStyle=k===s.n-1?'#dc2626':'#0369a1';g.beginPath();g.arc(x,y,k===s.n-1?6:4,0,7);g.fill();
+g.fillStyle='#0f2a3d';g.font='13px system-ui';g.textAlign='center';g.fillText(k+1,x,B+20);
+if(s.n<=10||k===0||k===s.n-1){g.font=(k===s.n-1?'bold ':'')+'12px system-ui';
+g.fillText(fmt(v),x,v>=0?y-10:y+18);}});
+g.fillStyle='#0f2a3d';g.font='13px system-ui';g.textAlign='center';
+g.fillText('chỉ số k = 1 … '+s.n,(L+R)/2,H-8);
+window.__state={mode:mode,u1:s.u1,d:s.d,q:s.q,n:s.n,terms:s.terms,un:s.un,Sn:s.Sn};}
+function setMode(m){mode=m;
+$('m-csc').classList.toggle('on',m==='csc');$('m-csn').classList.toggle('on',m==='csn');
+$('m-csc').setAttribute('aria-pressed',m==='csc');$('m-csn').setAttribute('aria-pressed',m==='csn');
+$('row-d').hidden=m!=='csc';$('row-q').hidden=m!=='csn';draw();}
+$('m-csc').addEventListener('click',function(){setMode('csc')});
+$('m-csn').addEventListener('click',function(){setMode('csn')});
+['u1','d','q','n'].forEach(function(id){$(id).addEventListener('input',draw)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();
+if(location.hash==='#test'){var s=window.__state;
+document.title='TEST '+(s.mode==='csc'&&s.un===29&&s.Sn===155?'OK':'FAIL')+' un='+s.un+' Sn='+s.Sn;}
+</script></body></html>

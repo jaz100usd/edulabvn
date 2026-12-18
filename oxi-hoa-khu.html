@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phản ứng oxi hóa – khử &amp; cân bằng phương trình — Hóa học 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}
+.rxbtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.rxbtns button{background:#e0f2fe;color:var(--blue);box-shadow:none}
+.rxbtns button.on{background:linear-gradient(90deg,var(--blue2),var(--teal));color:#fff}
+.eq{font-size:clamp(20px,4.6vw,30px);font-weight:800;color:var(--blue);text-align:center;padding:18px 8px;background:#f0f9ff;border:1px solid var(--line);border-radius:14px;overflow-x:auto;white-space:nowrap}
+.eq .coef{color:#dc2626}.eq sub{font-size:.62em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:999px;padding:7px 13px;font-weight:700}
+.chip.ox{background:#fff7ed;border-color:#fdba74}.chip sup{font-size:.72em}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.half div{border-radius:14px;padding:14px;border:1px solid var(--line)}
+.half .cho{background:#fff7ed}.half .nhan{background:#ecfdf5}.half b{display:block;margin-bottom:6px}
+table{width:100%;margin:10px 0}td.ok{background:#ecfdf5;font-weight:800;color:#065f46}td.bad{background:#fee2e2;font-weight:800;color:#991b1b}
+.ctl label{display:block;margin:10px 0 2px;font-weight:600}.ctl label b{color:#dc2626;font-size:18px}
+ol.steps{margin:8px 0;padding-left:22px}ol.steps li{margin:6px 0}
+.big{font-size:19px;font-weight:700}.good{color:#047857}.warn{color:#b45309}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}.half{grid-template-columns:1fr}.rxbtns button{flex:1 1 42%}}
+</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#hoa">← Trang chủ</a>
+<h1>Phản ứng oxi hóa – khử &amp; cân bằng phương trình</h1>
+<p>Hóa học 10 · SGK Kết nối tri thức — Chọn một phản ứng, xem số oxi hóa thay đổi, ai cho electron, ai nhận electron, rồi tự kéo hệ số để cân bằng số nguyên tử hai vế.</p></header>
+<div class="wrap"><div class="layout">
+<div class="panel">
+<h2>1. Chọn phản ứng</h2>
+<div class="rxbtns" id="rxbtns"></div>
+<div class="eq" id="eq" aria-live="polite"></div>
+<h2>2. Số oxi hóa thay đổi thế nào?</h2>
+<div class="chips" id="chips"></div>
+<div class="half">
+<div class="cho"><b>Quá trình oxi hóa (cho electron)</b><span id="halfCho"></span></div>
+<div class="nhan"><b>Quá trình khử (nhận electron)</b><span id="halfNhan"></span></div>
+</div>
+<p id="agents" class="big"></p>
+<h2>3. Cân bằng bằng phương pháp thăng bằng electron</h2>
+<ol class="steps" id="steps"></ol>
+</div>
+<div class="panel ctl">
+<h2>4. Tự thử cân bằng</h2>
+<p>Kéo hệ số của từng chất. Bảng dưới đếm nguyên tử mỗi nguyên tố ở hai vế: xanh là đã bằng nhau, đỏ là chưa.</p>
+<div id="sliders"></div>
+<table id="count" aria-live="polite"></table>
+<p id="verdict" class="big" role="status"></p>
+<button id="reveal" type="button">Xem hệ số đúng</button>
+<button id="reset" type="button" class="ghost">Đặt lại hệ số = 1</button>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Trong phản ứng Zn + 2HCl → ZnCl<sub>2</sub> + H<sub>2</sub>, chất khử là:</p>
+<button data-q="1" data-ok="1">Zn (số oxi hóa tăng 0 → +2)</button><button data-q="1" data-ok="0">HCl</button><button data-q="1" data-ok="0">H<sub>2</sub></button>
+<p>2) Nguyên tử Mn trong KMnO<sub>4</sub> có số oxi hóa +7, khi thành MnCl<sub>2</sub> (+2) thì Mn đã:</p>
+<button data-q="2" data-ok="0">cho 5 electron</button><button data-q="2" data-ok="1">nhận 5 electron</button><button data-q="2" data-ok="0">không thay đổi electron</button>
+<p id="qmsg" role="status"></p></div>
+</div></div>
+<div class="note"><b>Nhớ:</b> chất <b>khử</b> cho electron, số oxi hóa <b>tăng</b>; chất <b>oxi hóa</b> nhận electron, số oxi hóa <b>giảm</b>. Mẹo nhớ: “khử cho – o nhận”. Tổng electron cho = tổng electron nhận; đó là cơ sở của phương pháp thăng bằng electron.</div>
+</div><footer>Bài Giảng Tương Tác · Hóa học 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+// side: 0 = chất tham gia, 1 = sản phẩm. atoms: số nguyên tử mỗi nguyên tố trong 1 phân tử/đơn vị công thức.
+var RX=[
+{name:'Zn + HCl',note:'Kẽm tác dụng với axit clohiđric, giải phóng khí hiđro.',
+ sp:[{f:'Zn',atoms:{Zn:1},side:0,k:1},{f:'HCl',atoms:{H:1,Cl:1},side:0,k:2},
+     {f:'ZnCl<sub>2</sub>',atoms:{Zn:1,Cl:2},side:1,k:1},{f:'H<sub>2</sub>',atoms:{H:2},side:1,k:1}],
+ chips:['Zn: 0 → +2','H: +1 → 0','Cl: −1 → −1 (không đổi)'],
+ cho:'Zn → Zn<sup>2+</sup> + 2e<sup>−</sup> &nbsp;(cho 2e)',nhan:'2H<sup>+</sup> + 2e<sup>−</sup> → H<sub>2</sub> &nbsp;(nhận 2e)',
+ khu:'Zn',oxi:'HCl',eCho:2,eNhan:2,
+ steps:['Xác định số oxi hóa: Zn tăng 0 → +2; H giảm +1 → 0.','Viết quá trình: Zn cho 2e; mỗi H<sup>+</sup> nhận 1e nên 2H<sup>+</sup> nhận 2e.','Electron cho = electron nhận = 2, hệ số của Zn và H<sub>2</sub> đều là 1.','Điền hệ số còn lại theo bảo toàn nguyên tử: cần 2HCl để đủ 2H và 2Cl cho ZnCl<sub>2</sub>.']},
+{name:'Fe + CuSO₄',note:'Sắt đẩy đồng ra khỏi dung dịch đồng(II) sunfat — đinh sắt phủ lớp đồng đỏ.',
+ sp:[{f:'Fe',atoms:{Fe:1},side:0,k:1},{f:'CuSO<sub>4</sub>',atoms:{Cu:1,S:1,O:4},side:0,k:1},
+     {f:'FeSO<sub>4</sub>',atoms:{Fe:1,S:1,O:4},side:1,k:1},{f:'Cu',atoms:{Cu:1},side:1,k:1}],
+ chips:['Fe: 0 → +2','Cu: +2 → 0','S: +6 → +6, O: −2 → −2 (không đổi)'],
+ cho:'Fe → Fe<sup>2+</sup> + 2e<sup>−</sup> &nbsp;(cho 2e)',nhan:'Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu &nbsp;(nhận 2e)',
+ khu:'Fe',oxi:'CuSO<sub>4</sub>',eCho:2,eNhan:2,
+ steps:['Xác định số oxi hóa: Fe tăng 0 → +2; Cu giảm +2 → 0; nhóm SO<sub>4</sub> không đổi.','Viết quá trình: Fe cho 2e; Cu<sup>2+</sup> nhận 2e.','Electron cho = electron nhận = 2 nên tỉ lệ Fe : CuSO<sub>4</sub> = 1 : 1.','Kiểm tra nguyên tử: Fe, Cu, S đều 1 = 1; O là 4 = 4. Phương trình đã cân bằng với mọi hệ số bằng 1.']},
+{name:'KMnO₄ + HCl',note:'Phản ứng điều chế khí clo trong phòng thí nghiệm (khó hơn: chỉ một phần Cl bị oxi hóa).',
+ sp:[{f:'KMnO<sub>4</sub>',atoms:{K:1,Mn:1,O:4},side:0,k:2},{f:'HCl',atoms:{H:1,Cl:1},side:0,k:16},
+     {f:'KCl',atoms:{K:1,Cl:1},side:1,k:2},{f:'MnCl<sub>2</sub>',atoms:{Mn:1,Cl:2},side:1,k:2},
+     {f:'Cl<sub>2</sub>',atoms:{Cl:2},side:1,k:5},{f:'H<sub>2</sub>O',atoms:{H:2,O:1},side:1,k:8}],
+ chips:['Mn: +7 → +2','Cl: −1 → 0 (chỉ 10 trong 16 Cl)','K: +1, H: +1, O: −2 (không đổi)'],
+ cho:'2Cl<sup>−</sup> → Cl<sub>2</sub> + 2e<sup>−</sup> &nbsp;(mỗi Cl<sup>−</sup> cho 1e)',nhan:'Mn<sup>+7</sup> + 5e<sup>−</sup> → Mn<sup>+2</sup> &nbsp;(nhận 5e)',
+ khu:'HCl',oxi:'KMnO<sub>4</sub>',eCho:10,eNhan:10,
+ steps:['Xác định số oxi hóa: Mn giảm +7 → +2 (nhận 5e); Cl tăng −1 → 0 (mỗi Cl cho 1e).','Tìm bội chung nhỏ nhất của 5 và 1 là 10: nhân quá trình khử với 2 (2Mn nhận 10e), quá trình oxi hóa với 5 (10Cl<sup>−</sup> cho 10e, tạo 5Cl<sub>2</sub>).','Đặt hệ số: 2KMnO<sub>4</sub> và 5Cl<sub>2</sub>; theo K và Mn được 2KCl và 2MnCl<sub>2</sub>.','Đếm Cl ở sản phẩm: 2 (KCl) + 4 (MnCl<sub>2</sub>) + 10 (Cl<sub>2</sub>) = 16 nên cần 16HCl; 16H tạo 8H<sub>2</sub>O, vừa đủ 8O từ 2KMnO<sub>4</sub>. Lưu ý: 6 Cl vẫn giữ số oxi hóa −1 trong muối, chỉ 10 Cl bị oxi hóa thành Cl<sub>2</sub>.']},
+{name:'C + O₂',note:'Cacbon cháy trong oxi tạo khí cacbon đioxit.',
+ sp:[{f:'C',atoms:{C:1},side:0,k:1},{f:'O<sub>2</sub>',atoms:{O:2},side:0,k:1},
+     {f:'CO<sub>2</sub>',atoms:{C:1,O:2},side:1,k:1}],
+ chips:['C: 0 → +4','O: 0 → −2'],
+ cho:'C → C<sup>+4</sup> + 4e<sup>−</sup> &nbsp;(cho 4e)',nhan:'O<sub>2</sub> + 4e<sup>−</sup> → 2O<sup>−2</sup> &nbsp;(mỗi O nhận 2e, cả phân tử nhận 4e)',
+ khu:'C',oxi:'O<sub>2</sub>',eCho:4,eNhan:4,
+ steps:['Xác định số oxi hóa: C tăng 0 → +4; O giảm 0 → −2.','Viết quá trình: C cho 4e; một phân tử O<sub>2</sub> có 2 nguyên tử O, mỗi nguyên tử nhận 2e nên nhận tổng 4e.','Electron cho = electron nhận = 4 nên tỉ lệ C : O<sub>2</sub> = 1 : 1.','Kiểm tra nguyên tử: C là 1 = 1; O là 2 = 2. Mọi hệ số đều bằng 1.']}
+];
+var cur=0,coefs=[];
+function plain(f){return f.replace(/<[^>]+>/g,'')}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function counts(rx,cs){var L={},R={};rx.sp.forEach(function(s,i){var T=s.side?R:L;
+ for(var el in s.atoms)T[el]=(T[el]||0)+s.atoms[el]*cs[i]});return{L:L,R:R}}
+function balanced(rx,cs){var c=counts(rx,cs),els={};
+ Object.keys(c.L).concat(Object.keys(c.R)).forEach(function(e){els[e]=1});
+ return Object.keys(els).every(function(e){return (c.L[e]||0)===(c.R[e]||0)})}
+function render(keepSliders){
+ var rx=RX[cur];
+ document.querySelectorAll('#rxbtns button').forEach(function(b,i){b.className=i===cur?'on':''});
+ var left=[],right=[];
+ rx.sp.forEach(function(s,i){var t=(coefs[i]>1?'<span class="coef">'+coefs[i]+'</span>':'')+s.f;
+  (s.side?right:left).push(t)});
+ $('eq').innerHTML=left.join(' + ')+' → '+right.join(' + ');
+ $('chips').innerHTML=rx.chips.map(function(c,i){return '<span class="chip'+(i===1?' ox':'')+'">'+c+'</span>'}).join('');
+ $('halfCho').innerHTML=rx.cho;$('halfNhan').innerHTML=rx.nhan;
+ $('agents').innerHTML='Chất khử: <span class="warn">'+rx.khu+'</span> · Chất oxi hóa: <span class="good">'+rx.oxi+'</span><br><small>'+rx.note+'</small>';
+ $('steps').innerHTML=rx.steps.map(function(s){return '<li>'+s+'</li>'}).join('');
+ // sliders (keepSliders: khi đang kéo thì không dựng lại, tránh mất tay nắm)
+ if(!keepSliders){$('sliders').innerHTML=rx.sp.map(function(s,i){
+  return '<label>Hệ số của '+s.f+' = <b id="cv'+i+'">'+coefs[i]+'</b></label>'+
+  '<input type="range" id="cs'+i+'" min="1" max="18" step="1" value="'+coefs[i]+'" aria-label="Hệ số của '+plain(s.f)+'">'}).join('');
+ rx.sp.forEach(function(s,i){$('cs'+i).addEventListener('input',function(){coefs[i]=+this.value;$('cv'+i).textContent=coefs[i];render(true)})});}
+ // atom count table
+ var c=counts(rx,coefs),els=[];
+ rx.sp.forEach(function(s){for(var el in s.atoms)if(els.indexOf(el)<0)els.push(el)});
+ var html='<tr><th>Nguyên tố</th><th>Vế trái</th><th>Vế phải</th><th></th></tr>';
+ els.forEach(function(el){var l=c.L[el]||0,r=c.R[el]||0,ok=l===r;
+  html+='<tr><td>'+el+'</td><td class="'+(ok?'ok':'bad')+'">'+l+'</td><td class="'+(ok?'ok':'bad')+'">'+r+'</td><td>'+(ok?'✓':'✗')+'</td></tr>'});
+ $('count').innerHTML=html;
+ var bal=balanced(rx,coefs),g=coefs.reduce(gcd);
+ $('verdict').innerHTML=bal?(g>1?'<span class="warn">Đã cân bằng nguyên tử, nhưng hệ số còn rút gọn được (chia cho '+g+') — hãy dùng hệ số nguyên tối giản.</span>'
+   :'<span class="good">Đúng rồi! Phương trình đã cân bằng với hệ số nguyên tối giản.</span>')
+  :'<span class="warn">Chưa cân bằng: còn nguyên tố lệch số nguyên tử giữa hai vế (ô đỏ).</span>';
+ window.__state={rx:cur,coefs:coefs.slice(),balanced:bal,eCho:rx.eCho,eNhan:rx.eNhan};
+}
+function select(i){cur=i;coefs=RX[i].sp.map(function(){return 1});render()}
+$('rxbtns').innerHTML=RX.map(function(r,i){return '<button type="button" data-i="'+i+'">'+r.name+'</button>'}).join('');
+document.querySelectorAll('#rxbtns button').forEach(function(b){b.addEventListener('click',function(){select(+b.dataset.i)})});
+$('reveal').addEventListener('click',function(){coefs=RX[cur].sp.map(function(s){return s.k});render()});
+$('reset').addEventListener('click',function(){select(cur)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+select(0);
+if(location.hash==='#test'){
+ var allOk=RX.every(function(rx){return balanced(rx,rx.sp.map(function(s){return s.k}))&&rx.eCho===rx.eNhan});
+ document.title='TEST '+(allOk&&RX.length>=3?'OK':'FAIL')+' reactions='+RX.length+' allBalanced='+allOk+' eEqual='+RX.every(function(r){return r.eCho===r.eNhan});
+}
+</script></body></html>

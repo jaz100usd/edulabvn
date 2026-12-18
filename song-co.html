@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sóng cơ, bước sóng &amp; tốc độ truyền sóng — Vật lí 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}.big{font-size:20px;font-weight:700;color:var(--blue)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.btns button{flex:1}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#ly">← Trang chủ</a>
+<h1>Sóng cơ: bước sóng, tần số &amp; tốc độ truyền sóng</h1><p>Vật lí 11 · Kéo biên độ A, bước sóng λ và tần số f để thấy sóng sin truyền đi, trong khi mỗi phần tử môi trường (chấm đỏ) chỉ dao động lên xuống quanh vị trí cân bằng của nó.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="520"></canvas></div>
+<div class="panel ctl"><h2>Điều chỉnh sóng</h2>
+<label>Biên độ A = <span id="vA"></span></label><input type="range" id="A" min="1" max="10" step="0.5" value="4">
+<label>Bước sóng λ = <span id="vlam"></span></label><input type="range" id="lam" min="0.5" max="4" step="0.5" value="2">
+<label>Tần số f = <span id="vf"></span></label><input type="range" id="f" min="0.5" max="5" step="0.5" value="2">
+<div class="btns"><button id="play">⏸ Tạm dừng</button>
+<button id="restart" class="ghost">↺ Về t = 0</button></div>
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Sóng có bước sóng λ = 0,5 m, tần số f = 10 Hz. Tốc độ truyền sóng v = λf bằng:</p>
+<button data-q="1" data-ok="0">0,05 m/s</button><button data-q="1" data-ok="1">5 m/s</button><button data-q="1" data-ok="0">20 m/s</button>
+<p>2) Sóng có tần số f = 4 Hz. Chu kì dao động T = 1/f bằng:</p>
+<button data-q="2" data-ok="0">4 s</button><button data-q="2" data-ok="1">0,25 s</button><button data-q="2" data-ok="0">0,5 s</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> bước sóng λ là quãng đường sóng truyền được trong một chu kì, đồng thời là khoảng cách giữa hai đỉnh sóng liên tiếp. v = λ/T = λf, T = 1/f, ω = 2πf. Sóng truyền đi mang theo năng lượng, nhưng phần tử môi trường chỉ dao động quanh vị trí cân bằng, không trôi theo sóng.</div>
+</div><footer>Bài Giảng Tương Tác · Vật lí 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(x){return (Math.round(x*100)/100).toString().replace('.',',').replace('-','−');}
+var t=0,playing=true,lastTs=null,XMAX=8,SLOW=0.3;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)playing=false;
+function params(){var A=+$('A').value,lam=+$('lam').value,f=+$('f').value;
+return{A:A,lam:lam,f:f,v:lam*f,T:1/f,omega:2*Math.PI*f};}
+function draw(){var p=params();
+$('vA').textContent=fmt(p.A)+' cm';$('vlam').textContent=fmt(p.lam)+' m';$('vf').textContent=fmt(p.f)+' Hz';
+$('play').textContent=playing?'⏸ Tạm dừng':'▶ Chạy sóng';
+$('fx').textContent='v = λf = '+fmt(p.lam)+' × '+fmt(p.f)+' = '+fmt(p.v)+' m/s';
+$('info').innerHTML='<p>Chu kì <b>T = 1/f = '+fmt(p.T)+' s</b> · tần số góc <b>ω = 2πf ≈ '+fmt(p.omega)+' rad/s</b>.</p>'
++'<p>Phương trình sóng tại vị trí x: <b>u = '+fmt(p.A)+'·cos(2π·'+fmt(p.f)+'·t − 2πx/'+fmt(p.lam)+')</b> (u tính bằng cm, x bằng m, t bằng s).</p>'
++'<p>Trong một chu kì T = '+fmt(p.T)+' s, đỉnh sóng truyền đi đúng một bước sóng λ = '+fmt(p.lam)+' m. Chấm đỏ chỉ dao động lên xuống tại x = 2 m, không trôi theo sóng.</p>'
++'<p><i>Mô phỏng chạy chậm để dễ quan sát; các số liệu trên tính theo công thức thật.</i></p>';
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var L=64,R=W-28,Y0=252,Apx=p.A*14;
+var X=function(x){return L+(R-L)*x/XMAX};
+var U=function(x){return p.A*Math.cos(2*Math.PI*(p.f*t-x/p.lam))};
+var Y=function(x){return Y0-U(x)*14};
+g.strokeStyle='#bae6fd';g.lineWidth=1;
+for(var gx=0;gx<=XMAX;gx++){g.beginPath();g.moveTo(X(gx),44);g.lineTo(X(gx),H-64);g.stroke();
+g.fillStyle='#47687d';g.font='12px system-ui';g.textAlign='center';g.fillText(gx,X(gx),H-42);}
+g.strokeStyle='#94a3b8';g.lineWidth=1.5;g.setLineDash([6,5]);
+g.beginPath();g.moveTo(L,Y0);g.lineTo(R,Y0);g.stroke();g.setLineDash([]);
+g.fillStyle='#47687d';g.font='13px system-ui';g.textAlign='left';
+g.fillText('vị trí cân bằng',L+4,Y0+Apx+30);
+g.strokeStyle='#0369a1';g.lineWidth=2;g.beginPath();g.moveTo(L,Y0);g.lineTo(R,Y0);
+g.lineTo(R-10,Y0-5);g.moveTo(R,Y0);g.lineTo(R-10,Y0+5);g.stroke();
+g.fillStyle='#0369a1';g.font='15px system-ui';g.fillText('x (m)',R-44,Y0-12);
+// biên độ A (mũi tên hai đầu ở mép trái)
+g.strokeStyle='#0d9488';g.lineWidth=2.5;g.beginPath();
+g.moveTo(L-26,Y0);g.lineTo(L-26,Y0-Apx);
+g.moveTo(L-31,Y0-Apx+8);g.lineTo(L-26,Y0-Apx);g.lineTo(L-21,Y0-Apx+8);
+g.moveTo(L-31,Y0-8);g.lineTo(L-26,Y0);g.lineTo(L-21,Y0-8);g.stroke();
+g.fillStyle='#0d9488';g.font='bold 14px system-ui';g.textAlign='center';
+g.fillText('A',L-26,Y0-Apx-10);
+// sóng sin
+g.strokeStyle='#0284c7';g.lineWidth=3.5;g.beginPath();
+for(var px=L;px<=R;px+=3){var x=(px-L)/(R-L)*XMAX;
+if(px===L)g.moveTo(px,Y(x));else g.lineTo(px,Y(x));}
+g.stroke();
+// các phần tử môi trường
+for(var xp=0;xp<=XMAX+0.001;xp+=0.25){g.fillStyle='#14b8a6';
+g.beginPath();g.arc(X(xp),Y(xp),4,0,7);g.fill();}
+// phần tử được theo dõi tại x = 2 m
+g.strokeStyle='#dc2626';g.lineWidth=1.5;g.setLineDash([4,4]);
+g.beginPath();g.moveTo(X(2),Y0-Apx-6);g.lineTo(X(2),Y0+Apx+6);g.stroke();g.setLineDash([]);
+g.fillStyle='#dc2626';g.beginPath();g.arc(X(2),Y(2),8,0,7);g.fill();
+g.font='bold 13px system-ui';g.textAlign='left';
+g.fillText('phần tử chỉ dao động tại chỗ',X(2)+12,Y0+Apx+30);
+// ngoặc bước sóng giữa hai đỉnh liên tiếp
+var frac=p.f*t-Math.floor(p.f*t),xc1=p.lam*frac,xc2=xc1+p.lam,by=64;
+g.strokeStyle='#7c3aed';g.lineWidth=2.5;g.beginPath();
+g.moveTo(X(xc1),by+12);g.lineTo(X(xc1),by);g.lineTo(X(xc2),by);g.lineTo(X(xc2),by+12);g.stroke();
+g.setLineDash([3,4]);g.lineWidth=1.2;g.beginPath();
+g.moveTo(X(xc1),by+12);g.lineTo(X(xc1),Y(xc1)-8);
+g.moveTo(X(xc2),by+12);g.lineTo(X(xc2),Y(xc2)-8);g.stroke();g.setLineDash([]);
+g.fillStyle='#7c3aed';g.font='bold 15px system-ui';g.textAlign='center';
+g.fillText('λ = '+fmt(p.lam)+' m',(X(xc1)+X(xc2))/2,by-8);
+g.fillStyle='#0f2a3d';g.font='bold 14px system-ui';g.textAlign='left';
+g.fillText('t = '+fmt(t)+' s',L,30);
+window.__state={A:p.A,lam:p.lam,f:p.f,v:p.v,T:p.T,omega:p.omega,playing:playing,t:t};}
+function loop(ts){if(lastTs===null)lastTs=ts;
+if(playing)t+=(ts-lastTs)/1000*SLOW;
+lastTs=ts;draw();requestAnimationFrame(loop);}
+['A','lam','f'].forEach(function(id){$(id).addEventListener('input',draw)});
+$('play').addEventListener('click',function(){playing=!playing;draw();});
+$('restart').addEventListener('click',function(){t=0;draw();});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();requestAnimationFrame(loop);
+if(location.hash==='#test'){var s=window.__state;
+document.title='TEST '+(s.v===4&&s.T===0.5?'OK':'FAIL')+' v='+s.v+' T='+s.T;}
+</script></body></html>
