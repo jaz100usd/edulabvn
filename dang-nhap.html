@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng nhập — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+.box{max-width:520px;margin:32px auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 20px rgba(7,94,117,.15);text-align:center}
+.box h1{color:var(--blue);font-size:26px;margin:0 0 8px}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:14px 28px;min-height:52px;font-size:17px;font-weight:700;cursor:pointer;margin:8px 4px}
+.btn.phu{background:#fff;color:var(--blue);border:2px solid var(--teal)}
+#trang-thai{margin:16px 0;font-size:17px;line-height:1.55}
+.cho{color:#b26a00;font-weight:700}.ok{color:#0a7d42;font-weight:700}.het{color:#c0392b;font-weight:700}
+img.avt{width:72px;height:72px;border-radius:50%}
+</style></head>
+<body>
+<div class="wrap"><div class="box">
+<h1>🎓 Bài Giảng Tương Tác</h1>
+<p>Đăng nhập bằng tài khoản Google. Tài khoản mới cần <b>thầy duyệt</b> mới vào học được.</p>
+<div id="trang-thai">Đang kiểm tra…</div>
+<button class="btn" id="btn-google" hidden>Đăng nhập bằng Google</button>
+<button class="btn phu" id="btn-out" hidden>Đăng xuất</button>
+<p><a href="index.html">← Về trang chủ</a> · <a href="quan-tri.html">Trang quản trị (thầy)</a></p>
+</div></div>
+<script src="auth-config.js"></script>
+<script src="auth-logic.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var el=document.getElementById('trang-thai'),bG=document.getElementById('btn-google'),bO=document.getElementById('btn-out');
+var q=new URLSearchParams(location.search),next=q.get('next')||'index.html';
+if(!/^[a-z0-9\-]+\.html$/.test(next))next='index.html';
+if(!window.AUTH_CONFIG||!window.AUTH_CONFIG.enabled){
+  el.innerHTML='Cổng đăng nhập <b>chưa bật</b> (thầy đang hoàn thiện cấu hình). Trang học vẫn mở bình thường.';
+  return;
+}
+firebase.initializeApp(window.AUTH_CONFIG.firebaseConfig);
+var auth=firebase.auth(),db=firebase.firestore();
+bG.onclick=function(){
+  var p=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(p).catch(function(e){
+    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(p);
+    else el.textContent='Đăng nhập chưa được: '+e.message;
+  });
+};
+bO.onclick=function(){auth.signOut();};
+auth.onAuthStateChanged(function(u){
+  if(!u){el.textContent='Em bấm nút dưới để đăng nhập bằng Google nhé.';bG.hidden=false;bO.hidden=true;return;}
+  bG.hidden=true;bO.hidden=false;
+  var ref=db.collection('users').doc(u.uid);
+  ref.get().then(function(snap){
+    if(!snap.exists){
+      var isAdmin=window.AUTH_CONFIG.adminEmails.indexOf(u.email)>=0;
+      var data={email:u.email,name:u.displayName||'',photo:u.photoURL||'',
+        status:isAdmin?'approved':'pending',role:isAdmin?'admin':'student',
+        plan:isAdmin?'paid':'free',planExpiry:isAdmin?Date.now()+100*365*864e5:null,trialExpiry:null,
+        createdAt:Date.now(),approvedAt:isAdmin?Date.now():null,approvedBy:isAdmin?'admin':null};
+      return ref.set(data).then(function(){return data;});
+    }
+    return snap.data();
+  }).then(function(d){
+    function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    var head=(d.photo&&/^https:\/\//.test(d.photo)?'<img class="avt" src="'+esc(d.photo)+'" alt=""><br>':'')+'<b>'+esc(d.name||d.email)+'</b> ('+esc(d.email)+')<br>';
+    if(d.role==='admin'){el.innerHTML=head+'<span class="ok">Tài khoản thầy (quản trị).</span><br><a href="quan-tri.html">Mở trang duyệt học sinh</a> · <a href="'+next+'">Vào trang học</a>';return;}
+    if(d.status==='pending'){el.innerHTML=head+'<span class="cho">⏳ Đang chờ thầy duyệt.</span><br>Thầy duyệt xong em tải lại trang này là vào học được. Nếu lâu, em nhắn thầy kèm email trên nhé.';return;}
+    if(d.status==='rejected'){el.innerHTML=head+'<span class="het">Tài khoản chưa được duyệt.</span><br>Em liên hệ thầy để được hỗ trợ nhé.';return;}
+    var paid=d.plan==='paid'&&d.planExpiry&&d.planExpiry>Date.now();
+    var han=d.planExpiry?new Date(d.planExpiry).toLocaleDateString('vi-VN'):'';
+    if(paid){el.innerHTML=head+'<span class="ok">✓ Đã duyệt · Gói trả phí đến '+han+'.</span><br><a href="'+next+'">Vào học ngay →</a>';}
+    else if(d.plan==='paid'){el.innerHTML=head+'<span class="het">Gói trả phí đã hết hạn ngày '+han+'.</span><br>Em vẫn học được bài giảng miễn phí; phần ôn thi tốt nghiệp, ma trận đề và MySQL cần gia hạn — liên hệ thầy nhé.<br><a href="index.html">Vào học miễn phí →</a>';}
+    else if(d.trialExpiry&&d.trialExpiry>Date.now()){el.innerHTML=head+'<span class="ok">✓ Đã duyệt · Đang dùng thử full chức năng đến '+new Date(d.trialExpiry).toLocaleDateString('vi-VN')+'.</span><br><a href="'+next+'">Vào học ngay →</a>';}
+    else{el.innerHTML=head+'<span class="ok">✓ Đã duyệt · Gói miễn phí.</span><br><a href="'+next+'">Vào học ngay →</a>';}
+  }).catch(function(e){el.textContent='Có lỗi: '+e.message;});
+});
+})();
+</script>
+</body></html>

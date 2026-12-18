@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị duyệt học sinh — edulabvn</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+.box{max-width:980px;margin:20px auto;background:#fff;border-radius:16px;padding:22px;box-shadow:0 4px 20px rgba(7,94,117,.15)}
+h1{color:var(--blue);font-size:24px;margin:0 0 6px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;cursor:pointer;margin:2px}
+.btn.nho{padding:7px 13px;min-height:38px;font-size:14px}
+.btn.do{background:#c0392b}.btn.xam{background:#7f8c8d}.btn.phu{background:#fff;color:var(--blue);border:2px solid var(--teal)}
+.tabs button{margin:2px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{border-bottom:1px solid #d7eef2;padding:9px 6px;text-align:left;vertical-align:middle}
+.nhan{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.cho{background:#fff3d6;color:#b26a00}.ok{background:#dff5e6;color:#0a7d42}.tu{background:#fde3e0;color:#c0392b}.tra{background:#e1f0ff;color:#0b5fa5}
+input[type=search],input[type=date]{padding:10px;border:2px solid #bfe3ea;border-radius:10px;font-size:16px}
+@media(max-width:640px){table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid #d7eef2;border-radius:12px;margin:10px 0;padding:8px}td{border:0}}
+</style></head>
+<body>
+<div class="wrap"><div class="box">
+<h1>🛡 Quản trị: duyệt học sinh & gói cước</h1>
+<p id="tt">Đang kiểm tra đăng nhập…</p>
+<button class="btn" id="btn-google" hidden>Đăng nhập bằng Google (thầy)</button>
+<div id="khu" hidden>
+<div class="tabs">
+<button class="btn nho" data-loc="pending">⏳ Chờ duyệt (<span id="n-pending">0</span>)</button>
+<button class="btn nho phu" data-loc="approved">✓ Đã duyệt (<span id="n-approved">0</span>)</button>
+<button class="btn nho phu" data-loc="rejected">✕ Từ chối (<span id="n-rejected">0</span>)</button>
+<button class="btn nho phu" data-loc="all">Tất cả</button>
+<input type="search" id="tim" placeholder="Tìm tên / email…" aria-label="Tìm học sinh">
+</div>
+<p style="color:var(--mut)">Duyệt 1 chạm. Kích hoạt trả phí: chọn số tháng rồi bấm — hết hạn hệ thống tự khóa phần trả phí (ôn thi, ma trận, MySQL), học sinh vẫn học bài giảng miễn phí.</p>
+<table><thead><tr><th>Học sinh</th><th>Trạng thái</th><th>Gói / hạn</th><th>Thao tác</th></tr></thead>
+<tbody id="ds"></tbody></table>
+</div>
+<p><a href="index.html">← Trang chủ</a> · <a href="dang-nhap.html">Trang đăng nhập</a></p>
+</div></div>
+<script src="auth-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+var tt=document.getElementById('tt'),bG=document.getElementById('btn-google'),khu=document.getElementById('khu');
+if(!window.AUTH_CONFIG||!window.AUTH_CONFIG.enabled){tt.innerHTML='Cổng đăng nhập <b>chưa bật</b>. Thầy làm theo HUONG-DAN-DANG-NHAP-DUYET.md: tạo Firebase, dán cấu hình vào auth-config.js, đổi enabled: true.';return;}
+firebase.initializeApp(window.AUTH_CONFIG.firebaseConfig);
+var auth=firebase.auth(),db=firebase.firestore(),users=[],loc='pending';
+bG.onclick=function(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){tt.textContent='Đăng nhập chưa được: '+e.message;});};
+auth.onAuthStateChanged(function(u){
+  if(!u){tt.textContent='Thầy đăng nhập bằng email quản trị để duyệt học sinh.';bG.hidden=false;khu.hidden=true;return;}
+  bG.hidden=true;
+  if(window.AUTH_CONFIG.adminEmails.indexOf(u.email)<0){tt.innerHTML='Tài khoản <b>'+u.email+'</b> không phải quản trị. Thầy đăng xuất rồi đăng nhập đúng email thầy nhé. <a href="#" id="out">Đăng xuất</a>';document.getElementById('out').onclick=function(e){e.preventDefault();auth.signOut();};khu.hidden=true;return;}
+  tt.innerHTML='Xin chào thầy (<b>'+u.email+'</b>). Danh sách cập nhật trực tiếp.';
+  khu.hidden=false;
+  db.collection('users').orderBy('createdAt','desc').onSnapshot(function(snap){
+    users=snap.docs.map(function(d){var x=d.data();x.uid=d.id;return x;});
+    ['pending','approved','rejected'].forEach(function(s){
+      document.getElementById('n-'+s).textContent=users.filter(function(x){return x.status===s;}).length;
+    });
+    ve();
+  },function(e){tt.textContent='Lỗi đọc danh sách: '+e.message;});
+});
+document.querySelectorAll('[data-loc]').forEach(function(b){b.onclick=function(){
+  loc=b.dataset.loc;
+  document.querySelectorAll('[data-loc]').forEach(function(x){x.classList.toggle('phu',x!==b);});
+  ve();
+};});
+document.getElementById('tim').oninput=ve;
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ve(){
+  var kw=(document.getElementById('tim').value||'').toLowerCase();
+  var ds=users.filter(function(x){
+    return (loc==='all'||x.status===loc)&&(!kw||(x.name+' '+x.email).toLowerCase().indexOf(kw)>=0);
+  });
+  var tb=document.getElementById('ds');
+  if(!ds.length){tb.innerHTML='<tr><td colspan="4">Không có học sinh nào ở mục này.</td></tr>';return;}
+  tb.innerHTML=ds.map(function(x){
+    var nhan=x.status==='pending'?'<span class="nhan cho">⏳ Chờ duyệt</span>':x.status==='approved'?'<span class="nhan ok">✓ Đã duyệt</span>':'<span class="nhan tu">✕ Từ chối</span>';
+    var paid=x.plan==='paid'&&x.planExpiry&&x.planExpiry>Date.now();
+    var goi=x.role==='admin'?'<span class="nhan tra">Quản trị</span>':paid?'<span class="nhan tra">Trả phí đến '+new Date(x.planExpiry).toLocaleDateString('vi-VN')+'</span>':x.plan==='paid'?'<span class="nhan tu">Hết hạn '+new Date(x.planExpiry).toLocaleDateString('vi-VN')+'</span>':(x.trialExpiry&&x.trialExpiry>Date.now())?'<span class="nhan tra">Dùng thử full đến '+new Date(x.trialExpiry).toLocaleDateString('vi-VN')+'</span>':'<span class="nhan ok">Miễn phí</span>';
+    var nut='';
+    if(x.role!=='admin'){
+      if(x.status!=='approved')nut+='<button class="btn nho" data-act="duyet" data-uid="'+x.uid+'">✓ Duyệt</button>';
+      if(x.status!=='rejected')nut+='<button class="btn nho do" data-act="tuchoi" data-uid="'+x.uid+'">Từ chối</button>';
+      if(x.status==='approved'){
+        nut+='<button class="btn nho" data-act="tra1" data-uid="'+x.uid+'">Trả phí +1 tháng</button>';
+        nut+='<button class="btn nho" data-act="tra3" data-uid="'+x.uid+'">+3 tháng</button>';
+        nut+='<button class="btn nho" data-act="tra12" data-uid="'+x.uid+'">+12 tháng</button>';
+        if(x.plan==='paid')nut+='<button class="btn nho xam" data-act="huytra" data-uid="'+x.uid+'">Về miễn phí</button>';
+      }
+    }
+    return '<tr><td><b>'+esc(x.name||'(chưa có tên)')+'</b><br>'+esc(x.email)+'<br><small>Đăng ký: '+(x.createdAt?new Date(x.createdAt).toLocaleString('vi-VN'):'')+'</small></td><td>'+nhan+'</td><td>'+goi+'</td><td>'+nut+'</td></tr>';
+  }).join('');
+  tb.querySelectorAll('button[data-act]').forEach(function(b){b.onclick=function(){lam(b.dataset.act,b.dataset.uid);};});
+}
+function lam(act,uid){
+  var x=users.filter(function(u){return u.uid===uid;})[0];if(!x)return;
+  var ref=db.collection('users').doc(uid),now=Date.now(),upd=null;
+  if(act==='duyet')upd={status:'approved',approvedAt:now,approvedBy:auth.currentUser.email,trialExpiry:x.trialExpiry||(now+(window.AUTH_CONFIG.trialDays||7)*864e5)};
+  if(act==='tuchoi'){if(!confirm('Từ chối tài khoản '+x.email+'?'))return;upd={status:'rejected'};}
+  if(act.indexOf('tra')===0&&act!=='huytra'){
+    var thang=Number(act.slice(3));
+    var base=(x.plan==='paid'&&x.planExpiry&&x.planExpiry>now)?x.planExpiry:now;
+    var d=new Date(base);d.setMonth(d.getMonth()+thang);
+    upd={plan:'paid',planExpiry:d.getTime(),status:'approved'};
+  }
+  if(act==='huytra')upd={plan:'free',planExpiry:null};
+  if(upd)ref.update(upd).catch(function(e){alert('Chưa lưu được: '+e.message);});
+}
+})();
+</script>
+</body></html>

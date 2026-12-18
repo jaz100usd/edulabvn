@@ -1,0 +1,35 @@
+rules_version = '2';
+// Dán toàn bộ nội dung này vào Firebase Console > Firestore Database > Rules > Publish.
+// Chỉ thầy (email admin) mới duyệt / đổi gói được; học sinh không tự sửa trạng thái.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['cod4chil@gmail.com'];
+    }
+    match /users/{uid} {
+      // Học sinh đọc hồ sơ của mình; thầy đọc tất cả
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      // Lần đầu đăng nhập: tự tạo hồ sơ CHỜ DUYỆT, gói miễn phí (admin tự tạo đã duyệt)
+      allow create: if request.auth != null && request.auth.uid == uid && (
+        isAdmin()
+        || (request.resource.data.status == 'pending'
+            && request.resource.data.plan == 'free'
+            && request.resource.data.role == 'student'
+            && request.resource.data.email == request.auth.token.email
+            && request.resource.data.planExpiry == null
+            && request.resource.data.trialExpiry == null)
+      );
+      // Học sinh chỉ sửa được tên/ảnh; trạng thái, gói, hạn, vai trò chỉ thầy sửa
+      allow update: if isAdmin()
+        || (request.auth != null && request.auth.uid == uid
+            && request.resource.data.status == resource.data.status
+            && request.resource.data.plan == resource.data.plan
+            && request.resource.data.planExpiry == resource.data.planExpiry
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.trialExpiry == resource.data.trialExpiry
+            && request.resource.data.email == resource.data.email);
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chuyển động ném ngang — Video bài giảng Vật lí</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css"><script src="auth-gate.js"></script></head><body>
 <header><a class="back" href="index.html">← Trang chủ</a><h1>Video bài giảng: Chuyển động ném ngang</h1>
 <p>Bài toán: ném vật theo phương ngang từ độ cao 45 m, vận tốc ban đầu 20 m/s, g = 10 m/s². Tính thời gian rơi, tầm bay xa và vận tốc khi chạm đất. Lời giảng: CIT Voice Studio, giọng Ngọc Huyền.</p></header>
 <div class="wrap">
@@ -13,20 +13,18 @@
 <button id="play">▶ Phát</button>
 <input type="range" id="bar" min="0" max="1000" value="0" style="flex:1">
 <span id="time">0:00 / 0:44</span></div>
-<p style="text-align:center"><a class="btn" id="dlmp4" href="#" download="video-nem-ngang.mp4">⬇ Tải video MP4</a></p></div>
+<p style="text-align:center"><a class="btn" href="video-nem-ngang.mp4" download>⬇ Tải video MP4</a></p></div>
 <div class="panel" style="max-width:960px;margin:16px auto"><h2>Đáp số (kiểm chứng bằng SymPy)</h2>
 <div class="answer">Thời gian rơi t = 3 s · Tầm bay xa L = 60 m · Vận tốc chạm đất ≈ 36,1 m/s, hợp phương ngang góc ≈ 56,3°.</div></div>
 </div>
 <footer>Bài Giảng Tương Tác · Hoạt hình Canvas đồng bộ lời giảng + phụ đề tiếng Việt</footer>
-<script src="audio-data.js"></script>
-<script src="video-nem-ngang-mp4.js"></script>
 <script>
 const segs=[
- {src:window.AUDIO_NEM_NGANG.seg1,dur:10.72,sub:'Chào các em. Hôm nay chúng ta giải bài toán chuyển động ném ngang: ném vật từ độ cao 45 m, vận tốc ban đầu 20 m/s, g = 10 m/s².'},
- {src:window.AUDIO_NEM_NGANG.seg2,dur:6.48,sub:'Theo phương ngang, vật chuyển động thẳng đều với vận tốc không đổi 20 m/s.'},
- {src:window.AUDIO_NEM_NGANG.seg3,dur:7.60,sub:'Theo phương thẳng đứng, vật rơi tự do: h = ½gt² → t = √(2h/g) = 3 giây.'},
- {src:window.AUDIO_NEM_NGANG.seg4,dur:4.32,sub:'Tầm bay xa L = v₀·t = 20 × 3 = 60 mét.'},
- {src:window.AUDIO_NEM_NGANG.seg5,dur:15.34,sub:'Khi chạm đất: v_y = gt = 30 m/s; v = √(20² + 30²) ≈ 36,1 m/s, hợp phương ngang góc ≈ 56,3°. Cảm ơn các em đã theo dõi!'}];
+ {src:'audio/seg1.mp3',dur:10.72,sub:'Chào các em. Hôm nay chúng ta giải bài toán chuyển động ném ngang: ném vật từ độ cao 45 m, vận tốc ban đầu 20 m/s, g = 10 m/s².'},
+ {src:'audio/seg2.mp3',dur:6.48,sub:'Theo phương ngang, vật chuyển động thẳng đều với vận tốc không đổi 20 m/s.'},
+ {src:'audio/seg3.mp3',dur:7.60,sub:'Theo phương thẳng đứng, vật rơi tự do: h = ½gt² → t = √(2h/g) = 3 giây.'},
+ {src:'audio/seg4.mp3',dur:4.32,sub:'Tầm bay xa L = v₀·t = 20 × 3 = 60 mét.'},
+ {src:'audio/seg5.mp3',dur:15.34,sub:'Khi chạm đất: v_y = gt = 30 m/s; v = √(20² + 30²) ≈ 36,1 m/s, hợp phương ngang góc ≈ 56,3°. Cảm ơn các em đã theo dõi!'}];
 const total=segs.reduce((a,s)=>a+s.dur,0);
 const cv=document.getElementById('cv'),g=cv.getContext('2d');
 const audios=segs.map(s=>{const a=new Audio(s.src);a.preload='auto';return a;});
@@ -90,5 +88,4 @@ document.getElementById('bar').addEventListener('input',e=>{
  audios.forEach(a=>a.pause());cur=i;audios[cur].currentTime=t-starts[cur];
  if(playing)audios[cur].play();draw(t);});
 draw(0);window.__ready=true;
-</script><script>document.getElementById("dlmp4").addEventListener("click",function(e){if(!this.dataset.ready){e.preventDefault();var bin=atob(window.VIDEO_MP4_B64),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);this.href=URL.createObjectURL(new Blob([arr],{type:"video/mp4"}));this.dataset.ready=1;this.click();}});</script>
-</body></html>
+</script></body></html>

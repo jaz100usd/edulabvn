@@ -4,7 +4,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <style>.quiz button{display:block;width:100%;text-align:left;margin:6px 0;background:#e0f2fe;color:var(--ink)}
-.quiz button.right{background:#bbf7d0}.quiz button.wrong{background:#fecaca}</style></head><body>
+.quiz button.right{background:#bbf7d0}.quiz button.wrong{background:#fecaca}</style><script src="auth-gate.js"></script></head><body>
 <header><a class="back" href="index.html">← Trang chủ</a><h1>Sách giáo khoa thành bài học hoạt hình</h1>
 <p>Bài mẫu Tin học 11: <b>Mạng máy tính và Internet</b> — nội dung diễn giải lại theo chương trình SGK Kết nối tri thức, thuyết minh giọng Ngọc Huyền, hình động minh họa và câu hỏi kiểm tra nhanh trong bài.</p></header>
 <div class="wrap">
@@ -21,14 +21,13 @@
 <div class="answer" id="score" style="display:none"></div></div>
 </div>
 <footer>Bài Giảng Tương Tác · Bài học hoạt hình tự dựng · Tiến độ học được lưu trên trình duyệt của bạn</footer>
-<script src="audio-mang-data.js"></script>
 <script>
 const segs=[
- {src:window.AUDIO_MANG.seg1,dur:11.60,sub:'Mạng máy tính: các máy tính nối với nhau để chia sẻ máy in, tệp và cùng truy cập Internet.'},
- {src:window.AUDIO_MANG.seg2,dur:10.96,sub:'Mạng LAN: các máy trong phòng nối vào switch — phạm vi nhỏ như một phòng, một tòa nhà.'},
- {src:window.AUDIO_MANG.seg3,dur:10.40,sub:'Router (bộ định tuyến) nối mạng LAN với Internet, chọn đường đi cho dữ liệu.'},
- {src:window.AUDIO_MANG.seg4,dur:12.92,sub:'Dữ liệu chia thành gói tin mang địa chỉ IP; DNS dịch tên miền thành địa chỉ IP.'},
- {src:window.AUDIO_MANG.seg5,dur:13.65,sub:'Tóm lại: LAN — switch — router — Internet; gói tin + IP + DNS. Mời các em làm kiểm tra nhanh!'}];
+ {src:'audio-mang/seg1.mp3',dur:11.60,sub:'Mạng máy tính: các máy tính nối với nhau để chia sẻ máy in, tệp và cùng truy cập Internet.'},
+ {src:'audio-mang/seg2.mp3',dur:10.96,sub:'Mạng LAN: các máy trong phòng nối vào switch — phạm vi nhỏ như một phòng, một tòa nhà.'},
+ {src:'audio-mang/seg3.mp3',dur:10.40,sub:'Router (bộ định tuyến) nối mạng LAN với Internet, chọn đường đi cho dữ liệu.'},
+ {src:'audio-mang/seg4.mp3',dur:12.92,sub:'Dữ liệu chia thành gói tin mang địa chỉ IP; DNS dịch tên miền thành địa chỉ IP.'},
+ {src:'audio-mang/seg5.mp3',dur:13.65,sub:'Tóm lại: LAN — switch — router — Internet; gói tin + IP + DNS. Mời các em làm kiểm tra nhanh!'}];
 const total=segs.reduce((a,s)=>a+s.dur,0),starts=[];{let a=0;segs.forEach(s=>{starts.push(a);a+=s.dur;});}
 const cv=document.getElementById('cv'),g=cv.getContext('2d');
 const audios=segs.map(s=>{const a=new Audio(s.src);a.preload='auto';return a;});
