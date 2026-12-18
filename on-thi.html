@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn thi tốt nghiệp THPT — Toán · Vật lí · Hóa học · Tin học</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#fff;color:var(--blue);border:2px solid var(--teal);border-radius:999px;padding:10px 16px;min-height:44px;font-size:16px}
+.tabs button.on{background:var(--teal);color:#fff}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;line-height:1.6}
+.q h3{margin:0 0 8px;color:var(--blue);font-size:17px}.meta{color:var(--mut);font-size:13px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:#f0f9ff;color:var(--ink);border:1px solid var(--line);margin:6px 0;padding:12px;min-height:44px;font-size:16px}
+.opt.sel{background:#ccfbf1;border-color:var(--teal)}.opt.ok{background:#dcfce7;border-color:#16a34a}.opt.bad{background:#fee2e2;border-color:#dc2626}
+.tf{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding:10px 0}
+.tf button{min-height:44px;min-width:64px;background:#e0f2fe;color:var(--blue)}.tf button.sel{background:var(--teal);color:#fff}
+.tf button.ok{background:#16a34a;color:#fff}.tf button.bad{background:#dc2626;color:#fff}
+input.short{font-size:16px;padding:12px;width:min(320px,100%);border:2px solid var(--line);border-radius:10px}
+.exp{display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 14px;margin-top:10px}
+body.cham .exp{display:block}
+#bar{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--teal);padding:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:5}
+#bar button{min-height:48px;font-size:16px}#dongho{font-weight:800;color:var(--blue);font-size:18px}
+.tblwrap{overflow-x:auto}table{width:100%;background:#fff}td,th{padding:8px}
+select{font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);min-height:44px}
+@media(max-width:560px){.wrap{padding:12px}header{padding:18px 14px}.tabs button{flex:1 1 40%}}
+</style></head>
+<body><header><a class="back" href="index.html">← Trang chủ</a>
+<h1>🎯 Ôn thi tốt nghiệp THPT</h1>
+<p>Ngân hàng câu hỏi 4 môn Toán – Vật lí – Hóa học – Tin học theo chương trình GDPT 2018, cấu trúc đề 2025: trắc nghiệm nhiều lựa chọn · đúng/sai · trả lời ngắn. Xem ma trận, luyện theo chủ đề hoặc thi thử tính giờ ngay trên điện thoại.</p></header>
+<div class="wrap">
+<nav class="tabs" id="montabs" aria-label="Chọn môn"></nav>
+<div class="panel"><h2 id="tieude"></h2><div id="thongke"></div>
+<p><label>Chế độ: <select id="chedo">
+<option value="thi">Thi thử đúng cấu trúc (tính giờ)</option>
+<option value="luyen">Luyện tập (toàn bộ ngân hàng, chấm ngay từng câu)</option>
+</select></label>
+<label id="chudewrap" style="display:none"> Chủ đề: <select id="chude"></select></label>
+<button id="batdau" type="button">▶ Bắt đầu</button></p>
+<details><summary><b>Ma trận đề &amp; ngân hàng câu hỏi</b> (bấm để xem)</summary>
+<div class="tblwrap" id="matran"></div>
+<p class="meta">Cấu trúc thi thử — Toán: 12 câu nhiều lựa chọn (3,0đ) + 4 câu đúng/sai (4,0đ) + 6 câu trả lời ngắn (3,0đ), 90 phút. Vật lí/Hóa học/Tin học: 18 câu nhiều lựa chọn (4,5đ) + 4 câu đúng/sai (4,0đ) + 6 câu trả lời ngắn (1,5đ), 50 phút. Điểm đúng/sai mỗi câu: đúng 1 ý 0,1đ · 2 ý 0,25đ · 3 ý 0,5đ · 4 ý 1,0đ.</p>
+</details></div>
+<div id="bai"></div>
+<div id="bar" style="display:none"><span id="dongho"></span><span id="tiendo"></span>
+<button id="nop" type="button">Nộp bài &amp; chấm điểm</button>
+<button id="lamlai" type="button" class="ghost">Làm đề khác</button>
+<b id="diem"></b></div>
+<div class="note"><b>Lưu ý:</b> ngân hàng do giáo viên/AI biên soạn theo chương trình, dùng để ôn luyện; đáp án kèm giải thích hiện sau khi nộp. Kết quả lưu trên máy này.</div>
+</div><footer>Bài Giảng Tương Tác · Ôn thi tốt nghiệp · SGK Kết nối tri thức</footer>
+<script src="bank-toan.js"></script><script src="bank-ly.js"></script>
+<script src="bank-hoa.js"></script><script src="bank-tin.js"></script>
+<script>
+var MON={toan:{ten:'Toán',bank:window.BANK_TOAN,nMcq:12,phut:90,dMcq:.25,dShort:.5},
+ly:{ten:'Vật lí',bank:window.BANK_LY,nMcq:18,phut:50,dMcq:.25,dShort:.25},
+hoa:{ten:'Hóa học',bank:window.BANK_HOA,nMcq:18,phut:50,dMcq:.25,dShort:.25},
+tin:{ten:'Tin học',bank:window.BANK_TIN,nMcq:18,phut:50,dMcq:.25,dShort:.25}};
+var mon='toan',de=null,timer=null,conLai=0,daCham=false;
+function $(id){return document.getElementById(id)}
+function xao(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+Object.keys(MON).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=MON[k].ten;b.dataset.mon=k;
+b.onclick=function(){mon=k;veMon()};$('montabs').appendChild(b)});
+function veMon(){var m=MON[mon],bk=m.bank;
+document.querySelectorAll('#montabs button').forEach(function(b){b.classList.toggle('on',b.dataset.mon===mon)});
+$('tieude').textContent='Môn '+m.ten+' — ngân hàng '+(bk.mcq.length+bk.tf.length+bk.short.length)+' câu';
+var muc={};bk.mcq.concat(bk.short).forEach(function(q){muc[q[1]]=(muc[q[1]]||0)+1});
+$('thongke').innerHTML='<p>'+bk.mcq.length+' câu nhiều lựa chọn · '+bk.tf.length+' câu đúng/sai ('+(bk.tf.length*4)+' ý) · '+bk.short.length+' câu trả lời ngắn · Mức độ: '+
+Object.keys(muc).map(function(k){return k+': '+muc[k]}).join(' · ')+'</p>';
+var cd={};bk.mcq.forEach(function(q){cd[q[0]]=cd[q[0]]||{NB:0,TH:0,VD:0,tf:0,short:0};cd[q[0]][q[1]]=(cd[q[0]][q[1]]||0)+1});
+bk.tf.forEach(function(q){cd[q[0]]=cd[q[0]]||{NB:0,TH:0,VD:0,tf:0,short:0};cd[q[0]].tf++});
+bk.short.forEach(function(q){cd[q[0]]=cd[q[0]]||{NB:0,TH:0,VD:0,tf:0,short:0};cd[q[0]].short++});
+var h='<table><tr><th>Chủ đề</th><th>NB</th><th>TH</th><th>VD</th><th>Đúng/Sai</th><th>Trả lời ngắn</th></tr>';
+Object.keys(cd).forEach(function(k){var c=cd[k];h+='<tr><td style="text-align:left">'+esc(k)+'</td><td>'+(c.NB||0)+'</td><td>'+(c.TH||0)+'</td><td>'+(c.VD||0)+'</td><td>'+c.tf+'</td><td>'+c.short+'</td></tr>'});
+$('matran').innerHTML=h+'</table>';
+$('chude').innerHTML='<option value="">Tất cả chủ đề</option>'+Object.keys(cd).map(function(k){return '<option>'+esc(k)+'</option>'}).join('');
+$('bai').innerHTML='';$('bar').style.display='none';clearInterval(timer);}
+$('chedo').onchange=function(){$('chudewrap').style.display=this.value==='luyen'?'':'none'};
+function taoDe(){var m=MON[mon],bk=m.bank,luyen=$('chedo').value==='luyen',cd=$('chude').value;
+var mcq=bk.mcq,tf=bk.tf,sh=bk.short;
+if(luyen&&cd){mcq=mcq.filter(function(q){return q[0]===cd});tf=tf.filter(function(q){return q[0]===cd});sh=sh.filter(function(q){return q[0]===cd})}
+if(!luyen){mcq=xao(mcq).slice(0,m.nMcq);tf=xao(tf).slice(0,4);sh=xao(sh).slice(0,6)}
+else{mcq=xao(mcq);tf=xao(tf);sh=xao(sh)}
+de={mcq:mcq.map(function(q){var opts=q[3].map(function(t,i){return{t:t,ok:i===q[4]}});return{q:q,opts:xao(opts),chon:-1}}),
+tf:tf.map(function(q){return{q:q,chon:[null,null,null,null]}}),
+short:sh.map(function(q){return{q:q,tra:''}}),luyen:luyen};
+daCham=false;document.body.classList.remove('cham');veBai();
+conLai=luyen?0:m.phut*60;clearInterval(timer);
+if(!luyen){timer=setInterval(function(){conLai--;veDongHo();if(conLai<=0){clearInterval(timer);cham()}},1000)}
+veDongHo();$('bar').style.display='flex';$('diem').textContent='';
+window.scrollTo(0,$('bai').offsetTop-10);}
+function veDongHo(){$('dongho').textContent=de&&de.luyen?'Luyện tập':('⏱ '+Math.floor(conLai/60)+':'+('0'+conLai%60).slice(-2));
+if(de){var lam=de.mcq.filter(function(x){return x.chon>=0}).length+de.tf.filter(function(x){return x.chon.every(function(v){return v!==null})}).length+de.short.filter(function(x){return x.tra.trim()}).length;
+$('tiendo').textContent='Đã làm '+lam+'/'+(de.mcq.length+de.tf.length+de.short.length)+' câu'}}
+function veBai(){var h='<h2>Phần I. Trắc nghiệm nhiều lựa chọn</h2>';
+de.mcq.forEach(function(x,i){h+='<div class="q"><p class="meta">'+esc(x.q[0])+' · '+x.q[1]+'</p><h3>Câu '+(i+1)+'. '+esc(x.q[2])+'</h3>'+
+x.opts.map(function(o,j){return '<button type="button" class="opt" data-mcq="'+i+'" data-j="'+j+'">'+'ABCD'[j]+'. '+esc(o.t)+'</button>'}).join('')+
+'<div class="exp"><b>Giải thích:</b> '+esc(x.q[5])+'</div></div>'});
+h+='<h2>Phần II. Trắc nghiệm đúng/sai</h2>';
+de.tf.forEach(function(x,i){h+='<div class="q"><p class="meta">'+esc(x.q[0])+'</p><h3>Câu '+(i+1)+'. '+esc(x.q[1])+'</h3>'+
+x.q[2].map(function(y,j){return '<div class="tf"><span>'+'abcd'[j]+') '+esc(y[0])+'</span><span><button type="button" data-tf="'+i+'" data-j="'+j+'" data-v="1">Đúng</button> <button type="button" data-tf="'+i+'" data-j="'+j+'" data-v="0">Sai</button></span></div>'}).join('')+
+'<div class="exp">'+x.q[2].map(function(y,j){return '<p>'+'abcd'[j]+') <b>'+(y[1]?'Đúng':'Sai')+'</b> — '+esc(y[2])+'</p>'}).join('')+'</div></div>'});
+h+='<h2>Phần III. Trả lời ngắn</h2>';
+de.short.forEach(function(x,i){h+='<div class="q"><p class="meta">'+esc(x.q[0])+' · '+x.q[1]+'</p><h3>Câu '+(i+1)+'. '+esc(x.q[2])+'</h3>'+
+'<input class="short" data-short="'+i+'" inputmode="decimal" placeholder="Nhập đáp án" aria-label="Đáp án câu '+(i+1)+'">'+
+'<div class="exp"><b>Đáp án: '+esc(x.q[3])+'</b> — '+esc(x.q[4])+'</div></div>'});
+$('bai').innerHTML=h;
+document.querySelectorAll('[data-mcq]').forEach(function(b){b.onclick=function(){if(daCham)return;var i=+b.dataset.mcq;de.mcq[i].chon=+b.dataset.j;
+document.querySelectorAll('[data-mcq="'+i+'"]').forEach(function(x){x.classList.toggle('sel',x===b)});veDongHo()}});
+document.querySelectorAll('[data-tf]').forEach(function(b){b.onclick=function(){if(daCham)return;de.tf[+b.dataset.tf].chon[+b.dataset.j]=b.dataset.v==='1';
+document.querySelectorAll('[data-tf="'+b.dataset.tf+'"][data-j="'+b.dataset.j+'"]').forEach(function(x){x.classList.toggle('sel',x===b)});veDongHo()}});
+document.querySelectorAll('[data-short]').forEach(function(inp){inp.oninput=function(){de.short[+inp.dataset.short].tra=inp.value;veDongHo()}});}
+function chuan(s){return String(s).trim().toLowerCase().replace(',','.').replace(/\s+/g,'')}
+function cham(){if(!de||daCham)return;daCham=true;clearInterval(timer);document.body.classList.add('cham');
+var m=MON[mon],diem=0,toida=0;
+de.mcq.forEach(function(x,i){toida+=m.dMcq;var dung=x.chon>=0&&x.opts[x.chon].ok;if(dung)diem+=m.dMcq;
+document.querySelectorAll('[data-mcq="'+i+'"]').forEach(function(b,j){if(x.opts[j].ok)b.classList.add('ok');else if(j===x.chon)b.classList.add('bad')})});
+var bangTF=[0,.1,.25,.5,1];
+de.tf.forEach(function(x,i){toida+=1;var n=0;x.q[2].forEach(function(y,j){if(x.chon[j]===y[1])n++;
+document.querySelectorAll('[data-tf="'+i+'"][data-j="'+j+'"]').forEach(function(b){var v=b.dataset.v==='1';
+if(v===y[1])b.classList.add('ok');else if(x.chon[j]===v)b.classList.add('bad')})});diem+=bangTF[n]});
+de.short.forEach(function(x){toida+=m.dShort;if(chuan(x.tra)===chuan(x.q[3]))diem+=m.dShort});
+var txt='Điểm: '+(Math.round(diem*100)/100).toString().replace('.',',')+' / '+(Math.round(toida*100)/100).toString().replace('.',',');
+$('diem').textContent=txt;$('dongho').textContent='Đã chấm';
+try{localStorage.setItem('onthi-'+mon,JSON.stringify({diem:diem,toida:toida,luc:Date.now()}))}catch(e){}
+window.__ketqua={diem:diem,toida:toida};window.scrollTo(0,document.body.scrollHeight);}
+$('batdau').onclick=taoDe;$('lamlai').onclick=taoDe;$('nop').onclick=cham;
+var h=location.hash.slice(1);if(MON[h])mon=h;
+veMon();
+if(location.hash==='#test'){taoDe();de.mcq.forEach(function(x){x.chon=x.opts.findIndex(function(o){return o.ok})});
+de.tf.forEach(function(x){x.chon=x.q[2].map(function(y){return y[1]})});
+de.short.forEach(function(x){x.tra=x.q[3]});cham();
+document.title='TEST '+(Math.abs(window.__ketqua.diem-window.__ketqua.toida)<1e-9?'OK':'FAIL')+' '+window.__ketqua.diem+'/'+window.__ketqua.toida;}
+</script></body></html>

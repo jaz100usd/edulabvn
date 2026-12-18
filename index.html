@@ -111,6 +111,9 @@
  <div class="card" data-mon="tin" data-khoi="12"><span class="tag">TIN HỌC 12 · TRÍ TUỆ NHÂN TẠO</span><h2>AI phân loại k-NN</h2>
  <p>Chạm đặt quả chưa biết, máy hỏi k hàng xóm gần nhất rồi biểu quyết Táo hay Cam.</p>
  <a class="btn" href="ai-knn.html">Mở bài giảng</a></div>
+ <div class="card" data-mon="all4" data-khoi="12"><span class="tag">ÔN THI TỐT NGHIỆP · 4 MÔN</span><h2>Ngân hàng câu hỏi &amp; thi thử tốt nghiệp</h2>
+ <p>Toán – Vật lí – Hóa học – Tin học: mỗi môn 36 câu nhiều lựa chọn, 6 câu đúng/sai, 12 câu trả lời ngắn, ma trận chủ đề × mức độ, thi thử đúng cấu trúc tính giờ, chấm điểm kèm giải thích.</p>
+ <a class="btn" href="on-thi.html">Vào ôn thi</a></div>
 </div>
 <p></p>
 <div class="note"><b>Giới thiệu bộ công cụ:</b> đây là bản tự dựng của chúng tôi (HTML/CSS/JavaScript + Three.js + Canvas + KaTeX, kiểm chứng bằng Python/SymPy, lời giảng CIT Voice Studio giọng Ngọc Huyền), lấy cảm hứng từ ý tưởng “bài toán → bài giảng tương tác” đang phổ biến, không sao chép mã nguồn của dự án nào khác; đây là bản tự dựng lấy cảm hứng, không phải EduLab hay Papermorph gốc. Các mẫu trên chứng minh năng lực theo từng dạng bài; gửi đề bài thật, chúng tôi sinh trang bài giảng mới theo cùng khuôn, đáp số luôn được kiểm chứng trước khi bàn giao.</div>
@@ -126,7 +129,7 @@ function dem(btns,attr,fn){btns.forEach(function(b){var v=b.dataset[attr];
 var n=cards.filter(function(c){return fn(c,v)}).length;
 if(!b.dataset.ten)b.dataset.ten=b.textContent;b.textContent=b.dataset.ten+' · '+n;});}
 function loc(){var n=0;
-cards.forEach(function(c){var hien=(mon==='all'||c.dataset.mon===mon)&&(khoi==='all'||c.dataset.khoi===khoi);
+cards.forEach(function(c){var hien=(mon==='all'||c.dataset.mon===mon||c.dataset.mon==='all4')&&(khoi==='all'||c.dataset.khoi===khoi);
 c.hidden=!hien;if(hien)n++});
 btnsMon.forEach(function(b){var on=b.dataset.loc===mon;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 btnsKhoi.forEach(function(b){var on=b.dataset.khoiLoc===khoi;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
