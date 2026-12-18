@@ -19,8 +19,8 @@ Trạng thái: [x] xong · [ ] chưa làm · [~] đang làm
 ## Vật lí
 - [x] Video bài giảng ném ngang (Canvas + lời giảng CIT + phụ đề) — video-nem-ngang.html (đợt đầu)
 - [x] Dao động điều hòa & con lắc đơn tương tác (thanh trượt biên độ/chu kì) — dao-dong.html (17/12/2026, thanh trượt l/θ₀/g gồm Mặt Trăng–sao Mộc, đồ thị s–t/v–t đồng bộ, T/ω/vmax kiểm chứng SymPy, kiểm tra nhanh 2 câu)
-- [ ] Mạch điện một chiều: định luật Ôm, ghép điện trở, đo hiệu điện thế/cường độ
-- [ ] Quang học: thấu kính hội tụ/phân kì, dựng ảnh tương tác
+- [x] Mạch điện một chiều: định luật Ôm, ghép điện trở, đo hiệu điện thế/cường độ — mach-dien.html (18/12/2026, nối tiếp/song song, thanh trượt U/R₁/R₂, dòng điện chạy theo I, ampe kế/vôn kế, kiểm chứng SymPy, kiểm tra nhanh 2 câu)
+- [x] Quang học: thấu kính hội tụ/phân kì, dựng ảnh tương tác — quang-hoc.html (18/12/2026, 3 tia đặc biệt, ảnh thật/ảo/vô cực, d′/k kiểm chứng SymPy, kiểm tra nhanh 2 câu)
 - [ ] Định luật II Newton: lực – khối lượng – gia tốc mô phỏng
 
 ## Hóa học

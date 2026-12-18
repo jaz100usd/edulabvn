@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mạch điện một chiều tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+label{font-weight:700;color:var(--blue);display:block;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.btns button{padding:7px 12px}
+.btns button.on{background:var(--teal)}
+#out p{margin:6px 0}.quiz input{width:100px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Mạch điện một chiều</h1>
+<p>Kéo thanh trượt hiệu điện thế nguồn và hai điện trở, chuyển cách mắc nối tiếp ⇄ song song — sơ đồ mạch, dòng điện chạy (chấm vàng, nhanh chậm theo cường độ) và mọi số đo cập nhật tức thì (Vật lí 11, SGK Kết nối tri thức).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="560" style="width:100%;height:auto"></canvas></div>
+<div class="panel"><h2>Thông số</h2>
+<div class="btns">
+<button id="mSeries" class="on">Mắc nối tiếp R₁—R₂</button>
+<button id="mParallel" class="ghost">Mắc song song R₁ ∥ R₂</button>
+</div>
+<label>Hiệu điện thế nguồn U = <b id="uv"></b></label>
+<input type="range" id="u" min="3" max="24" step="1" value="12">
+<label>Điện trở R₁ = <b id="r1v"></b></label>
+<input type="range" id="r1" min="1" max="20" step="1" value="6">
+<label>Điện trở R₂ = <b id="r2v"></b></label>
+<input type="range" id="r2" min="1" max="20" step="1" value="3">
+<div class="btns"><button id="play">⏸ Tạm dừng dòng điện</button></div>
+<div id="out"></div>
+<div class="answer">Kiểm chứng SymPy (U = 12 V, R₁ = 6 Ω, R₂ = 3 Ω): nối tiếp R<sub>tđ</sub> = 9 Ω, I = 4/3 ≈ 1,33 A, U₁ = 8 V, U₂ = 4 V, P = 16 W · song song R<sub>tđ</sub> = 2 Ω, I = 6 A (I₁ = 2 A, I₂ = 4 A), P = 72 W.</div>
+<p><b>Định luật Ôm:</b> I = U/R. <b>Nối tiếp:</b> R<sub>tđ</sub> = R₁ + R₂, I như nhau, U = U₁ + U₂. <b>Song song:</b> 1/R<sub>tđ</sub> = 1/R₁ + 1/R₂, U như nhau, I = I₁ + I₂. Công suất P = U·I.</p>
+<h2>Kiểm tra nhanh</h2>
+<div class="quiz">
+<p>R₁ = 6 Ω mắc song song R₂ = 3 Ω thì điện trở tương đương bằng bao nhiêu Ω? <input id="q1" inputmode="decimal" placeholder="vd: 2"> <button id="q1b">Chấm</button></p>
+<p id="q1r"></p>
+<p>Hai điện trở như trên mắc nối tiếp vào nguồn 12 V, cường độ dòng điện qua mỗi điện trở thế nào?</p>
+<p><button class="ghost" id="q2a">Qua R₁ lớn hơn</button> <button class="ghost" id="q2b">Bằng nhau, ≈ 1,33 A</button> <button class="ghost" id="q2c">Qua R₂ lớn hơn</button></p>
+<p id="q2r"></p></div>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Canvas 2D · R<sub>tđ</sub>, I, U₁, U₂, P kiểm chứng bằng SymPy</footer>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const fmt=(n,d=2)=>n.toFixed(d).replace('.',',').replace('-','−');
+const $=id=>document.getElementById(id);
+let mode='series',playing=true,phase=0,lastTs=null;
+function params(){
+ const U=parseFloat($('u').value),R1=parseFloat($('r1').value),R2=parseFloat($('r2').value);
+ let Rtd,I,U1,U2,I1,I2;
+ if(mode==='series'){Rtd=R1+R2;I=U/Rtd;I1=I2=I;U1=I*R1;U2=I*R2;}
+ else{Rtd=R1*R2/(R1+R2);U1=U2=U;I1=U/R1;I2=U/R2;I=I1+I2;}
+ return{U,R1,R2,Rtd,I,U1,U2,I1,I2,P:U*I,P1:U1*I1,P2:U2*I2};}
+function resistor(x,y,len,label,sub,hot){
+ // zigzag ngang, tâm tại (x,y), dài len; hot 0..1 độ nóng (màu)
+ const n=6,amp=13,x0=x-len/2;
+ ctx.strokeStyle=hot>0.55?'#dc2626':hot>0.25?'#f59e0b':'#0369a1';
+ ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x0,y);
+ for(let i=0;i<n;i++){ctx.lineTo(x0+len*(i+0.5)/n,y+(i%2?amp:-amp));}
+ ctx.lineTo(x0+len,y);ctx.stroke();
+ ctx.fillStyle='#0f2a3d';ctx.font='bold 15px sans-serif';ctx.textAlign='center';
+ ctx.fillText(label,x,y-amp-10);
+ ctx.font='13px sans-serif';ctx.fillStyle='#4b6b7f';ctx.fillText(sub,x,y+amp+22);
+ ctx.textAlign='left';}
+function wire(pts){ctx.strokeStyle='#0f2a3d';ctx.lineWidth=2.5;ctx.beginPath();
+ pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
+function dots(pts,speed,offset){
+ // chấm điện tích chạy dọc đường gấp khúc pts; speed px/giây tỉ lệ I
+ let total=0;const seg=[];
+ for(let i=1;i<pts.length;i++){const dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1];
+  const L=Math.hypot(dx,dy);seg.push(L);total+=L;}
+ const spacing=64;ctx.fillStyle='#f59e0b';
+ for(let s=(offset*speed)%spacing;s<total;s+=spacing){
+  let d=s,i=0;while(i<seg.length&&d>seg[i]){d-=seg[i];i++;}
+  if(i>=seg.length)break;
+  const t=seg[i]?d/seg[i]:0;
+  const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*t,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*t;
+  ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();
+  ctx.strokeStyle='#b45309';ctx.lineWidth=1.5;ctx.stroke();}}
+function battery(x,y,U){
+ ctx.fillStyle='#0f2a3d';ctx.fillRect(x-3,y-34,6,68);          // bản dài (+)
+ ctx.fillRect(x+12,y-18,10,36);                                // bản ngắn (−)
+ ctx.font='bold 15px sans-serif';ctx.fillStyle='#dc2626';ctx.fillText('+',x-16,y-40);
+ ctx.fillStyle='#0369a1';ctx.fillText('−',x+12,y-26);
+ ctx.fillStyle='#0f2a3d';ctx.font='bold 14px sans-serif';
+ ctx.fillText('Nguồn '+fmt(U,0)+' V',x-34,y+62);}
+function meter(x,y,txt,unit){
+ ctx.fillStyle='#fff';ctx.strokeStyle='#0d9488';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#0f2a3d';ctx.font='bold 16px sans-serif';ctx.textAlign='center';
+ ctx.fillText(txt,x,y+6);ctx.font='12px sans-serif';ctx.fillStyle='#4b6b7f';
+ ctx.fillText(unit,x,y+48);ctx.textAlign='left';}
+function draw(){
+ const p=params();
+ $('uv').textContent=fmt(p.U,0)+' V';$('r1v').textContent=fmt(p.R1,0)+' Ω';$('r2v').textContent=fmt(p.R2,0)+' Ω';
+ const W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#f0f9ff';ctx.fillRect(0,0,W,H);
+ const speed=Math.min(40+p.I*45,420);
+ if(mode==='series'){
+  // vòng: nguồn trái, R1 trên, R2 phải-dưới
+  const loop=[[120,300],[120,120],[300,120],[560,120],[560,440],[120,440],[120,300]];
+  wire(loop);
+  battery(120,300,p.U);
+  resistor(300,120,130,'R₁ = '+fmt(p.R1,0)+' Ω','U₁ = '+fmt(p.U1)+' V',p.P1/60);
+  resistor(430,440,130,'R₂ = '+fmt(p.R2,0)+' Ω','U₂ = '+fmt(p.U2)+' V',p.P2/60);
+  meter(430,120,'A','ampe kế: I = '+fmt(p.I)+' A');
+  // vôn kế đo U1
+  wire([[235,120],[235,205],[365,205],[365,120]]);
+  meter(300,205,'V','vôn kế: U₁ = '+fmt(p.U1)+' V');
+  dots(loop,speed,phase);
+ }else{
+  const main=[[120,300],[120,120],[300,120]];
+  const br1=[[300,120],[560,120],[560,250],[300,250]];
+  const br2=[[300,250],[560,250],[560,440],[120,440],[120,300]];
+  const join=[[300,120],[300,250]];
+  wire(main);wire(br1);wire(br2);wire(join);
+  battery(120,300,p.U);
+  resistor(430,120,130,'R₁ = '+fmt(p.R1,0)+' Ω','I₁ = '+fmt(p.I1)+' A',p.P1/60);
+  resistor(430,440,130,'R₂ = '+fmt(p.R2,0)+' Ω','I₂ = '+fmt(p.I2)+' A',p.P2/60);
+  meter(215,120,'A','ampe kế chính: I = '+fmt(p.I)+' A');
+  // nút nối
+  [[300,120],[300,250]].forEach(([x,y])=>{ctx.fillStyle='#0f2a3d';
+   ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();});
+  dots([[120,300],[120,120],[300,120],[560,120],[560,250],[300,250],[300,120]],Math.min(40+p.I1*45,420),phase);
+  dots([[300,250],[560,250],[560,440],[120,440],[120,300],[120,120],[300,120],[300,250]],Math.min(40+p.I2*45,420),phase);
+ }
+ ctx.fillStyle='#0f2a3d';ctx.font='bold 16px sans-serif';
+ ctx.fillText(mode==='series'?'Mắc nối tiếp: I như nhau, U = U₁ + U₂':'Mắc song song: U như nhau, I = I₁ + I₂',150,42);
+ ctx.font='13px sans-serif';ctx.fillStyle='#4b6b7f';
+ ctx.fillText('Chấm vàng = điện tích chạy, nhanh theo I. Điện trở đỏ dần khi công suất tỏa nhiệt lớn.',92,66);
+ $('out').innerHTML=
+ `<p>Điện trở tương đương <b>R<sub>tđ</sub> = ${fmt(p.Rtd)} Ω</b> · dòng mạch chính <b>I = U/R<sub>tđ</sub> = ${fmt(p.I)} A</b> · công suất toàn mạch <b>P = ${fmt(p.P,1)} W</b>.</p>
+  <p>R₁: U₁ = <b>${fmt(p.U1)} V</b>, I₁ = <b>${fmt(p.I1)} A</b>, P₁ = ${fmt(p.P1,1)} W. &nbsp;R₂: U₂ = <b>${fmt(p.U2)} V</b>, I₂ = <b>${fmt(p.I2)} A</b>, P₂ = ${fmt(p.P2,1)} W.</p>
+  <p>${mode==='series'
+   ?'Nối tiếp: điện trở lớn hơn chịu hiệu điện thế lớn hơn (U tỉ lệ với R), dòng qua hai điện trở bằng nhau.'
+   :'Song song: điện trở nhỏ hơn cho dòng lớn hơn đi qua (I tỉ lệ nghịch với R), hiệu điện thế hai nhánh bằng nhau và bằng U nguồn.'}</p>`;
+}
+function loop(ts){
+ if(lastTs===null)lastTs=ts;
+ if(playing)phase+=(ts-lastTs)/1000;
+ lastTs=ts;draw();requestAnimationFrame(loop);}
+['u','r1','r2'].forEach(id=>$(id).addEventListener('input',draw));
+function setMode(m){mode=m;
+ $('mSeries').className=m==='series'?'on':'ghost';
+ $('mParallel').className=m==='parallel'?'on':'ghost';draw();}
+$('mSeries').onclick=()=>setMode('series');
+$('mParallel').onclick=()=>setMode('parallel');
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'⏸ Tạm dừng dòng điện':'▶ Cho dòng điện chạy';};
+$('q1b').onclick=()=>{
+ const v=parseFloat($('q1').value.replace(',','.'));
+ $('q1r').textContent=Math.abs(v-2)<0.05
+  ?'✓ Đúng! 1/Rtđ = 1/6 + 1/3 = 1/2 nên Rtđ = 2 Ω — nhỏ hơn cả điện trở nhỏ nhất.'
+  :'✗ Chưa đúng. Gợi ý: 1/Rtđ = 1/R₁ + 1/R₂ = 1/6 + 1/3.';};
+$('q2a').onclick=()=>$('q2r').textContent='✗ Chưa đúng: nối tiếp chỉ có một đường đi nên dòng qua mọi điện trở bằng nhau.';
+$('q2b').onclick=()=>$('q2r').textContent='✓ Đúng! Rtđ = 9 Ω, I = 12/9 = 4/3 ≈ 1,33 A qua cả hai điện trở.';
+$('q2c').onclick=()=>$('q2r').textContent='✗ Chưa đúng: nối tiếp chỉ có một đường đi nên dòng qua mọi điện trở bằng nhau.';
+draw();requestAnimationFrame(loop);window.__ready=true;
+</script></body></html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quang học: thấu kính tương tác — Bài Giảng Tương Tác</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<style>
+label{font-weight:700;color:var(--blue);display:block;margin-top:10px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.btns button{padding:7px 12px}
+.btns button.on{background:var(--teal)}
+#out p{margin:6px 0}.quiz input{width:100px;padding:7px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+</style></head><body>
+<header><a class="back" href="index.html">← Trang chủ</a><h1>Quang học: thấu kính</h1>
+<p>Kéo vật lại gần/xa thấu kính, đổi tiêu cự, chuyển thấu kính hội tụ ⇄ phân kì — ba tia sáng đặc biệt dựng lại ảnh tức thì, kèm tính chất ảnh (Vật lí 11, SGK Kết nối tri thức).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="720" height="560" style="width:100%;height:auto"></canvas></div>
+<div class="panel"><h2>Thông số</h2>
+<div class="btns">
+<button id="mConv" class="on">Thấu kính hội tụ (f &gt; 0)</button>
+<button id="mDiv" class="ghost">Thấu kính phân kì (f &lt; 0)</button>
+</div>
+<label>Tiêu cự |f| = <b id="fv"></b></label>
+<input type="range" id="f" min="5" max="20" step="1" value="10">
+<label>Khoảng cách vật–thấu kính d = <b id="dv"></b></label>
+<input type="range" id="d" min="5" max="40" step="1" value="30">
+<label>Chiều cao vật h = <b id="hv"></b></label>
+<input type="range" id="h" min="2" max="8" step="0.5" value="4">
+<div id="out"></div>
+<div class="answer">Kiểm chứng SymPy: hội tụ f = 10 cm, d = 30 cm → d′ = 15 cm, k = −1/2 (ảnh thật, ngược chiều, nhỏ bằng nửa vật); d = 20 cm → d′ = 20 cm, k = −1; d = 5 cm → d′ = −10 cm, k = 2 (ảnh ảo, cùng chiều, lớn gấp đôi). Phân kì f = −10 cm, d = 20 cm → d′ = −20/3 ≈ −6,67 cm, k = 1/3.</div>
+<p><b>Công thức thấu kính:</b> 1/f = 1/d + 1/d′, độ phóng đại k = −d′/d, h′ = |k|·h. Quy ước: d′ &gt; 0 ảnh thật (sau thấu kính), d′ &lt; 0 ảnh ảo (trước thấu kính); k &lt; 0 ảnh ngược chiều, k &gt; 0 ảnh cùng chiều.</p>
+<p><b>Ba tia đặc biệt:</b> tia song song trục chính → qua tiêu điểm ảnh F′; tia qua quang tâm O → đi thẳng; tia qua tiêu điểm vật F → ló ra song song trục chính.</p>
+<h2>Kiểm tra nhanh</h2>
+<div class="quiz">
+<p>Thấu kính hội tụ f = 10 cm, vật cách thấu kính 30 cm. Ảnh cách thấu kính bao nhiêu cm? <input id="q1" inputmode="decimal" placeholder="vd: 15"> <button id="q1b">Chấm</button></p>
+<p id="q1r"></p>
+<p>Ảnh qua thấu kính phân kì của một vật thật luôn có tính chất nào?</p>
+<p><button class="ghost" id="q2a">Thật, ngược chiều</button> <button class="ghost" id="q2b">Ảo, cùng chiều, nhỏ hơn vật</button> <button class="ghost" id="q2c">Ảo, cùng chiều, lớn hơn vật</button></p>
+<p id="q2r"></p></div>
+</div></div></div>
+<footer>Bài Giảng Tương Tác · Canvas 2D · d′, k kiểm chứng bằng SymPy</footer>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const fmt=(n,d=2)=>n.toFixed(d).replace('.',',').replace('-','−');
+const $=id=>document.getElementById(id);
+let conv=true;
+const AXIS=300,LX=430,SX=9,SY=20; // trục chính, vị trí thấu kính, px/cm ngang, dọc
+function params(){
+ const fmag=parseFloat($('f').value),d=parseFloat($('d').value),h=parseFloat($('h').value);
+ const f=conv?fmag:-fmag;
+ const atF=Math.abs(d-f)<1e-9;
+ const dp=atF?Infinity:d*f/(d-f),k=atF?Infinity:-dp/d;
+ return{fmag,f,d,h,dp,k,atF};}
+function line(x1,y1,x2,y2,col,width,dash){
+ ctx.strokeStyle=col;ctx.lineWidth=width||2;ctx.setLineDash(dash||[]);
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
+function arrow(x,yBase,yTip,col,label){
+ line(x,yBase,x,yTip,col,3.5);
+ const s=yTip<yBase?1:-1;
+ ctx.fillStyle=col;ctx.beginPath();
+ ctx.moveTo(x,yTip);ctx.lineTo(x-7,yTip+11*s);ctx.lineTo(x+7,yTip+11*s);
+ ctx.closePath();ctx.fill();
+ ctx.font='bold 15px sans-serif';ctx.fillText(label,x+9,yTip+(s>0?4:14));}
+function point(x,label,above){
+ ctx.fillStyle='#0f2a3d';ctx.beginPath();ctx.arc(x,AXIS,4,0,7);ctx.fill();
+ ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+ ctx.fillText(label,x,AXIS+(above?-12:24));ctx.textAlign='left';}
+function draw(){
+ const p=params();
+ $('fv').textContent=fmt(p.fmag,0)+' cm';$('dv').textContent=fmt(p.d,0)+' cm';$('hv').textContent=fmt(p.h,1)+' cm';
+ const W=cv.width,H=cv.height;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#f0f9ff';ctx.fillRect(0,0,W,H);
+ // trục chính
+ line(24,AXIS,W-24,AXIS,'#94a3b8',2);
+ ctx.fillStyle='#4b6b7f';ctx.font='13px sans-serif';
+ ctx.fillText('trục chính',W-96,AXIS-10);
+ // vật AB
+ const xA=LX-p.d*SX,yA=AXIS-p.h*SY;
+ // ảnh A'B' (kẹp trong khung để vẽ, số liệu thật ở panel)
+ const real=!p.atF&&p.dp>0;
+ let xAp=null,yAp=null,clamped=false;
+ if(!p.atF){
+  xAp=LX+p.dp*SX;yAp=AXIS-p.k*p.h*SY;
+  if(xAp<36||xAp>W-36||yAp<36||yAp>H-36)clamped=true;
+  xAp=Math.max(36,Math.min(W-36,xAp));yAp=Math.max(36,Math.min(H-36,yAp));}
+ // --- ba tia đặc biệt ---
+ const F=LX-p.f*SX,Fp=LX+p.f*SX;
+ const rays=[
+  {lens:[LX,yA],col:'#dc2626'},                                   // song song trục chính
+  {lens:[LX,AXIS],col:'#f59e0b'},                                 // qua quang tâm
+ ];
+ // tia qua F: giao của đường A–F với mặt thấu kính
+ if(Math.abs(F-xA)>1){
+  const t=(LX-xA)/(F-xA),yL=yA+(AXIS-yA)*t;
+  if(yL>60&&yL<H-60)rays.push({lens:[LX,yL],col:'#0d9488'});}
+ rays.forEach(({lens,col})=>{
+  line(xA,yA,lens[0],lens[1],col,2.2);                            // tia tới
+  if(p.atF){ // ló song song nhau
+   line(lens[0],lens[1],W-30,lens[1]+(lens[1]-yA)*0.0+ (col==='#f59e0b'? (AXIS-yA)/(LX-xA)*(W-30-LX):0),col,2.2);
+  }else if(real){
+   // tia ló qua A' rồi đi tiếp một đoạn
+   const dx=xAp-lens[0],dy=yAp-lens[1],L=Math.hypot(dx,dy)||1;
+   line(lens[0],lens[1],xAp+dx/L*46,yAp+dy/L*46,col,2.2);
+  }else{
+   // ảnh ảo: tia ló phân kì, đường kéo dài nét đứt về A'
+   const dx=lens[0]-xAp,dy=lens[1]-yAp,L=Math.hypot(dx,dy)||1;
+   line(lens[0],lens[1],lens[0]+dx/L*190,lens[1]+dy/L*190,col,2.2);
+   line(lens[0],lens[1],xAp,yAp,col,1.8,[6,5]);}});
+ // --- thấu kính ---
+ const top=110,bot=490;
+ line(LX,top,LX,bot,'#0369a1',3.5);
+ [[top,1],[bot,-1]].forEach(([y,s])=>{
+  ctx.fillStyle='#0369a1';ctx.beginPath();
+  if(conv){ctx.moveTo(LX,y);ctx.lineTo(LX-10,y+16*s);ctx.lineTo(LX+10,y+16*s);}
+  else{ctx.moveTo(LX-10,y);ctx.lineTo(LX+10,y);ctx.lineTo(LX,y+16*s);}
+  ctx.closePath();ctx.fill();});
+ ctx.fillStyle='#0369a1';ctx.font='bold 14px sans-serif';
+ ctx.fillText(conv?'hội tụ':'phân kì',LX-26,top-14);
+ point(LX,'O',false);
+ point(F,'F',true);point(Fp,"F′",true);
+ // vật + ảnh
+ arrow(xA,AXIS,yA,'#0369a1','A');
+ ctx.fillStyle='#0369a1';ctx.font='bold 14px sans-serif';ctx.fillText('B',xA-4,AXIS+24);
+ if(!p.atF){
+  arrow(xAp,AXIS,yAp,real?'#dc2626':'#9333ea',"A′");
+  ctx.fillStyle=real?'#dc2626':'#9333ea';ctx.fillText("B′",xAp+8,AXIS+24);
+  if(clamped){ctx.font='13px sans-serif';
+   ctx.fillText('(ảnh vẽ kẹp trong khung — số thật ở cột phải)',120,H-18);}}
+ ctx.fillStyle='#0f2a3d';ctx.font='bold 16px sans-serif';
+ ctx.fillText(p.atF?'Vật tại tiêu điểm F: chùm tia ló song song — ảnh ở vô cực'
+  :real?'Ảnh thật A′B′: hứng được trên màn':'Ảnh ảo A′B′: không hứng được trên màn (nét đứt)',90,42);
+ // --- panel ---
+ if(p.atF){
+  $('out').innerHTML=`<p>f = <b>${fmt(p.f,0)} cm</b>, d = <b>${fmt(p.d,0)} cm</b> = f nên 1/d′ = 1/f − 1/d = 0: <b>ảnh ở vô cực</b>, chùm tia ló song song. Kéo vật ra xa hoặc lại gần để thấy ảnh.</p>`;
+ }else{
+  const nature=(real?'thật':'ảo')+', '+(p.k<0?'ngược chiều':'cùng chiều')+', '+
+   (Math.abs(Math.abs(p.k)-1)<0.01?'bằng vật':Math.abs(p.k)>1?'lớn hơn vật':'nhỏ hơn vật');
+  $('out').innerHTML=
+  `<p>f = <b>${fmt(p.f,0)} cm</b> · d = <b>${fmt(p.d,0)} cm</b> · h = <b>${fmt(p.h,1)} cm</b>.</p>
+   <p>1/d′ = 1/f − 1/d → <b>d′ = ${fmt(p.dp)} cm</b> (${real?'sau thấu kính':'trước thấu kính, cùng phía vật'}).</p>
+   <p>Độ phóng đại <b>k = −d′/d = ${fmt(p.k)}</b> → h′ = |k|·h = <b>${fmt(Math.abs(p.k)*p.h)} cm</b>.</p>
+   <p>Ảnh <b>${nature}</b>.${conv&&p.d<p.f?' Vật nằm trong khoảng tiêu cự: thấu kính hội tụ cho ảnh ảo lớn hơn vật — nguyên lí kính lúp.':''}${!conv?' Thấu kính phân kì luôn cho ảnh ảo, cùng chiều, nhỏ hơn vật.':''}</p>`;}
+}
+['f','d','h'].forEach(id=>$(id).addEventListener('input',draw));
+function setMode(c){conv=c;
+ $('mConv').className=c?'on':'ghost';$('mDiv').className=c?'ghost':'on';draw();}
+$('mConv').onclick=()=>setMode(true);
+$('mDiv').onclick=()=>setMode(false);
+$('q1b').onclick=()=>{
+ const v=parseFloat($('q1').value.replace(',','.'));
+ $('q1r').textContent=Math.abs(v-15)<0.1
+  ?'✓ Đúng! 1/d′ = 1/10 − 1/30 = 1/15 nên d′ = 15 cm, k = −0,5.'
+  :'✗ Chưa đúng. Gợi ý: 1/d′ = 1/f − 1/d = 1/10 − 1/30.';};
+$('q2a').onclick=()=>$('q2r').textContent='✗ Chưa đúng: chùm tia ló qua thấu kính phân kì luôn phân kì, chỉ gặp nhau ở đường kéo dài.';
+$('q2b').onclick=()=>$('q2r').textContent='✓ Đúng! Thấu kính phân kì luôn cho ảnh ảo, cùng chiều, nhỏ hơn vật (0 < k < 1).';
+$('q2c').onclick=()=>$('q2r').textContent='✗ Chưa đúng: ảnh ảo của thấu kính phân kì luôn nhỏ hơn vật, không lớn hơn.';
+draw();window.__ready=true;
+</script></body></html>
