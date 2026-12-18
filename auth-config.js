@@ -1,17 +1,16 @@
 // ===== CẤU HÌNH ĐĂNG NHẬP edulabvn =====
-// Thầy tạo project Firebase (xem HUONG-DAN-DANG-NHAP-DUYET.md), dán firebaseConfig
-// vào dưới đây rồi đổi enabled: true là cổng đăng nhập + duyệt bắt đầu hoạt động.
-// Trước khi bật, trang vẫn mở như cũ để thầy kiểm tra.
+// Cổng đăng nhập Google + thầy duyệt đã BẬT (Firebase project edulabvn-4ac8d).
+// Học sinh mới vào danh sách chờ duyệt; thầy duyệt ở quan-tri.html.
 window.AUTH_CONFIG = {
-  enabled: false,
+  enabled: true,
   trialDays: 7, // dùng thử full chức năng 7 ngày từ lúc thầy duyệt
   adminEmails: ['cod4chil@gmail.com'],
   firebaseConfig: {
-    apiKey: 'DAN_API_KEY_VAO_DAY',
-    authDomain: 'TEN-PROJECT.firebaseapp.com',
-    projectId: 'TEN-PROJECT',
-    storageBucket: 'TEN-PROJECT.appspot.com',
-    messagingSenderId: '000000000000',
-    appId: '1:000000000000:web:0000000000000000000000'
+    apiKey: 'AIzaSyCLtl6h9L7M77kdg8MEdMaLCKs_caQPkNo',
+    authDomain: 'edulabvn-4ac8d.firebaseapp.com',
+    projectId: 'edulabvn-4ac8d',
+    storageBucket: 'edulabvn-4ac8d.firebasestorage.app',
+    messagingSenderId: '887965975857',
+    appId: '1:887965975857:web:97377db9e0212d3cd75c10'
   }
 };
