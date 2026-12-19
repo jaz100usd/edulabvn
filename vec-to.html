@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vectơ &amp; tích vô hướng — Toán 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#toan-10">← Trang chủ</a>
+<h1>Vectơ &amp; tích vô hướng</h1><p>Toán 10 · Kéo các thành phần của hai vectơ a và b: hình bình hành cho vectơ tổng a + b, vectơ hiệu a − b, độ dài, tích vô hướng và góc giữa hai vectơ cập nhật tức thì.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="560"></canvas></div>
+<div class="panel ctl"><h2>Điều chỉnh hai vectơ</h2>
+<label>a = ( <span id="vax"></span> ; <span id="vay"></span> ) — thành phần x</label><input type="range" id="ax" min="-5" max="5" step="1" value="3">
+<label>thành phần y của a</label><input type="range" id="ay" min="-5" max="5" step="1" value="1">
+<label>b = ( <span id="vbx"></span> ; <span id="vby"></span> ) — thành phần x</label><input type="range" id="bx" min="-5" max="5" step="1" value="1">
+<label>thành phần y của b</label><input type="range" id="by" min="-5" max="5" step="1" value="3">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) a = (2; −1), b = (−1; 3). Tích vô hướng a·b bằng:</p>
+<button data-q="1" data-ok="0">5</button><button data-q="1" data-ok="1">−5</button><button data-q="1" data-ok="0">−1</button>
+<p>2) Độ dài của vectơ (3; 4) bằng:</p>
+<button data-q="2" data-ok="0">7</button><button data-q="2" data-ok="1">5</button><button data-q="2" data-ok="0">25</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> a = (x₁; y₁), b = (x₂; y₂) thì a + b = (x₁ + x₂; y₁ + y₂), a − b = (x₁ − x₂; y₁ − y₂), |a| = √(x₁² + y₁²), tích vô hướng a·b = x₁x₂ + y₁y₂ = |a||b|cos(a, b). a ⊥ b khi a·b = 0; a, b cùng phương khi x₁y₂ − x₂y₁ = 0.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(x){var r=Math.round(x*100)/100;return r.toLocaleString('vi-VN',{maximumFractionDigits:2}).replace('-','−');}
+function calc(){var ax=+$('ax').value,ay=+$('ay').value,bx=+$('bx').value,by=+$('by').value;
+var la=Math.hypot(ax,ay),lb=Math.hypot(bx,by),dot=ax*bx+ay*by;
+var cos=(la>0&&lb>0)?Math.max(-1,Math.min(1,dot/(la*lb))):null;
+return{ax:ax,ay:ay,bx:bx,by:by,sx:ax+bx,sy:ay+by,dx:ax-bx,dy:ay-by,la:la,lb:lb,dot:dot,cos:cos,
+goc:cos===null?null:Math.acos(cos)*180/Math.PI,cheo:ax*by-bx*ay};}
+function draw(){var s=calc();
+$('vax').textContent=fmt(s.ax);$('vay').textContent=fmt(s.ay);$('vbx').textContent=fmt(s.bx);$('vby').textContent=fmt(s.by);
+$('fx').textContent='a + b = ('+fmt(s.sx)+'; '+fmt(s.sy)+') · a − b = ('+fmt(s.dx)+'; '+fmt(s.dy)+')';
+var nhan='';
+if(s.la===0||s.lb===0)nhan='Có vectơ-không: góc giữa hai vectơ không xác định.';
+else if(s.dot===0)nhan='a·b = 0 nên <b>a ⊥ b</b> (vuông góc).';
+else if(s.cheo===0)nhan=s.dot>0?'<b>a, b cùng hướng</b> (góc 0°).':'<b>a, b ngược hướng</b> (góc 180°).';
+else nhan=s.dot>0?'Tích vô hướng dương: góc giữa hai vectơ là <b>góc nhọn</b>.':'Tích vô hướng âm: góc giữa hai vectơ là <b>góc tù</b>.';
+$('info').innerHTML='<p>|a| = √('+fmt(s.ax)+'² + '+fmt(s.ay)+'²) = <b>'+fmt(s.la)+'</b> · |b| = <b>'+fmt(s.lb)+'</b></p>'
++'<p>a·b = '+fmt(s.ax)+'·'+fmt(s.bx)+' + '+fmt(s.ay)+'·'+fmt(s.by)+' = <b>'+fmt(s.dot)+'</b></p>'
++(s.cos===null?'':'<p>cos(a, b) = a·b/(|a||b|) = <b>'+fmt(s.cos)+'</b> ⇒ góc ≈ <b>'+fmt(s.goc)+'°</b></p>')
++'<p>'+nhan+'</p>';
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var ox=W/2,oy=H/2,sc=34;
+var X=function(x){return ox+x*sc},Y=function(y){return oy-y*sc};
+g.strokeStyle='#e0f2fe';g.lineWidth=1;
+for(var i=-9;i<=9;i++){g.beginPath();g.moveTo(X(i),0);g.lineTo(X(i),H);g.stroke();
+g.beginPath();g.moveTo(0,Y(i));g.lineTo(W,Y(i));g.stroke();}
+g.strokeStyle='#7dd3fc';g.lineWidth=2;g.beginPath();g.moveTo(0,oy);g.lineTo(W,oy);g.moveTo(ox,0);g.lineTo(ox,H);g.stroke();
+g.fillStyle='#47687d';g.font='13px system-ui';g.textAlign='center';
+for(i=-8;i<=8;i++){if(i!==0){g.fillText(i,X(i),oy+16);g.fillText(i,ox-14,Y(i)+4);}}
+g.fillText('x',W-14,oy-8);g.fillText('y',ox+14,16);g.fillText('O',ox-12,oy+16);
+function muiTen(x,y,mau,nhan2,net){if(x===0&&y===0)return;
+g.strokeStyle=mau;g.fillStyle=mau;g.lineWidth=net||3.5;g.setLineDash(net?[6,4]:[]);
+g.beginPath();g.moveTo(ox,oy);g.lineTo(X(x),Y(y));g.stroke();g.setLineDash([]);
+var a=Math.atan2(Y(y)-oy,X(x)-ox);
+g.beginPath();g.moveTo(X(x),Y(y));
+g.lineTo(X(x)-14*Math.cos(a-0.42),Y(y)-14*Math.sin(a-0.42));
+g.lineTo(X(x)-14*Math.cos(a+0.42),Y(y)-14*Math.sin(a+0.42));
+g.closePath();g.fill();
+g.font='bold 16px system-ui';g.textAlign='center';
+g.fillText(nhan2,X(x)+16*Math.cos(a),Y(y)+16*Math.sin(a)-4);}
+g.strokeStyle='#94a3b8';g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();
+g.moveTo(X(s.ax),Y(s.ay));g.lineTo(X(s.sx),Y(s.sy));g.lineTo(X(s.bx),Y(s.by));g.stroke();g.setLineDash([]);
+muiTen(s.dx,s.dy,'#f59e0b','a−b',2.5);
+muiTen(s.ax,s.ay,'#0284c7','a');
+muiTen(s.bx,s.by,'#0d9488','b');
+muiTen(s.sx,s.sy,'#dc2626','a+b');
+window.__state=s;}
+['ax','ay','bx','by'].forEach(function(id){$(id).addEventListener('input',draw)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var n=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+n+'/2 câu.';})});
+draw();
+if(location.hash==='#test'){var s=window.__state;
+document.title='TEST '+(s.sx===4&&s.sy===4&&s.dx===2&&s.dy===-2&&s.dot===6&&Math.abs(s.cos-0.6)<1e-9?'OK':'FAIL')+' dot='+s.dot+' cos='+s.cos;}
+</script></body></html>

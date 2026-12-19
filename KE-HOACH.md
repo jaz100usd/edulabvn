@@ -84,3 +84,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Vật lí 11: Sóng cơ — song-co.html
 - [x] Hóa 10: Phản ứng oxi hóa–khử & cân bằng — oxi-hoa-khu.html
 - [x] Tin 12: Mạng & thiết bị mạng — mang-thiet-bi.html
+
+Đợt 19/12/2026 tối (lịch tự động):
+- [x] Toán 10: Vectơ & tích vô hướng — vec-to.html (kéo a/b, hình bình hành tổng/hiệu, độ dài/tích vô hướng/góc, kiểm chứng SymPy: a=(3;1), b=(1;3) → tổng (4;4), hiệu (2;−2), a·b=6, cos=0,6; kiểm tra nhanh 2 câu)
+- [x] Vật lí 10: Chuyển động thẳng biến đổi đều — chuyen-dong-thang.html (kéo v₀/a/t + nút Chạy, xe chạy, đồ thị v–t diện tích = s, kiểm chứng SymPy: v₀=2, a=1,5, t=4 → v=8 m/s, s=20 m; hãm phanh 20 m/s, a=−4 → dừng sau 5 s, 50 m; kiểm tra nhanh 2 câu)
+- Trang chủ: 35 thẻ bài giảng.
