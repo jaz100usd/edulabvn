@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thuật toán đệ quy — Tin học 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;padding:1px 6px;border-radius:6px}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#tin-11">← Trang chủ</a>
+<h1>Thuật toán đệ quy</h1><p>Tin học 11 · Bài toán Tháp Hà Nội: hàm tự gọi chính nó để chuyển chồng đĩa. Kéo số đĩa, bấm từng bước hoặc cho chạy tự động, và xem vì sao số bước tối thiểu là 2<sup>n</sup> − 1.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="440"></canvas></div>
+<div class="panel ctl"><h2>Tháp Hà Nội</h2>
+<label>Số đĩa n = <span id="vn"></span></label><input type="range" id="n" min="1" max="7" step="1" value="4">
+<div><button id="buoc">Bước tiếp ▸</button><button id="chay">▶ Tự chạy</button><button id="lai">↺ Đặt lại</button></div>
+<p class="big" id="fx"></p><div id="info"></div>
+<h2>Đệ quy Fibonacci — cái giá phải trả</h2>
+<label>n = <span id="vfn"></span></label><input type="range" id="fn" min="0" max="15" step="1" value="10">
+<div id="finfo"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Tháp Hà Nội với 5 đĩa cần tối thiểu bao nhiêu bước?</p>
+<button data-q="1" data-ok="0">25</button><button data-q="1" data-ok="1">31</button><button data-q="1" data-ok="0">32</button>
+<p>2) Với fib(0)=0, fib(1)=1, fib(n)=fib(n−1)+fib(n−2) thì fib(6) bằng:</p>
+<button data-q="2" data-ok="0">5</button><button data-q="2" data-ok="1">8</button><button data-q="2" data-ok="0">13</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> đệ quy cần <b>điều kiện dừng</b> (trường hợp cơ sở) và mỗi lần gọi phải tiến gần điều kiện dừng. Tháp Hà Nội: <code>chuyen(n, A, C, B)</code> = chuyển n−1 đĩa A→B, chuyển đĩa lớn nhất A→C, chuyển n−1 đĩa B→C; số bước T(n) = 2·T(n−1) + 1 = 2<sup>n</sup> − 1. Fibonacci đệ quy ngây thơ tính lại cùng một giá trị rất nhiều lần (fib(15) gọi hàm 1 973 lần) — vòng lặp chỉ cần n phép cộng, nên đệ quy không phải lúc nào cũng nhanh.</div>
+</div><footer>Bài Giảng Tương Tác · Tin học 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var MAU=['#0284c7','#0d9488','#f59e0b','#dc2626','#7c3aed','#db2777','#65a30d'];
+var n=4,buocDi=[],viTri=0,coc=[[],[],[]],timer=null;
+function sinhBuoc(k,tu,den,dem,ds){if(k===0)return;sinhBuoc(k-1,tu,dem,den,ds);ds.push({dia:k,tu:tu,den:den});sinhBuoc(k-1,dem,den,tu,ds);}
+function datLai(){n=+$('n').value;$('vn').textContent=n;buocDi=[];sinhBuoc(n,0,2,1,buocDi);viTri=0;
+coc=[[],[],[]];for(var i=n;i>=1;i--)coc[0].push(i);dung();ve();}
+function dung(){if(timer){clearInterval(timer);timer=null;$('chay').textContent='▶ Tự chạy';}}
+function buocTiep(){if(viTri>=buocDi.length)return false;var b=buocDi[viTri++];
+coc[b.tu].pop();coc[b.den].push(b.dia);ve();return viTri<buocDi.length;}
+function ve(){var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var day=H-60,xc=[W*0.2,W*0.5,W*0.8],ten=['A (nguồn)','B (trung gian)','C (đích)'];
+g.fillStyle='#bae6fd';g.fillRect(30,day,W-60,10);
+for(var c=0;c<3;c++){g.fillStyle='#7dd3fc';g.fillRect(xc[c]-4,day-250,8,250);
+g.fillStyle='#47687d';g.font='bold 15px system-ui';g.textAlign='center';g.fillText(ten[c],xc[c],day+32);
+for(var i=0;i<coc[c].length;i++){var d=coc[c][i],w=44+d*22,h=26,x=xc[c]-w/2,y=day-(i+1)*h;
+g.fillStyle=MAU[(d-1)%MAU.length];g.beginPath();g.roundRect(x,y,w,h-3,7);g.fill();
+g.fillStyle='#fff';g.font='bold 14px system-ui';g.fillText(d,xc[c],y+17);}}
+var tong=Math.pow(2,n)-1;
+$('fx').textContent='Bước '+viTri+' / '+tong+'  (2^'+n+' − 1 = '+tong+')';
+var moTa;
+if(viTri===0)moTa='Chưa chuyển đĩa nào. Bấm “Bước tiếp” để xem đệ quy làm việc.';
+else{var b=buocDi[viTri-1];moTa='Vừa chuyển <b>đĩa '+b.dia+'</b> từ cọc <b>'+'ABC'[b.tu]+'</b> sang cọc <b>'+'ABC'[b.den]+'</b>.';}
+if(viTri>=tong)moTa+=' <b>Hoàn thành!</b> Cả chồng đĩa đã sang cọc C trong đúng '+tong+' bước — không thể ít hơn.';
+$('info').innerHTML='<p>'+moTa+'</p><p>Đĩa càng lớn càng ít di chuyển: đĩa '+n+' (lớn nhất) chỉ đi <b>1 lần</b>, đĩa 1 đi <b>'+Math.pow(2,n-1)+' lần</b>.</p>';
+window.__state={n:n,viTri:viTri,tong:tong,cocC:coc[2].slice()};}
+function fibDem(k){var dem=0;function f(x){dem++;return x<2?x:f(x-1)+f(x-2);}var v=f(k);return{v:v,dem:dem};}
+function veFib(){var k=+$('fn').value;$('vfn').textContent=k;var r=fibDem(k);
+$('finfo').innerHTML='<p>fib('+k+') = <b>'+r.v+'</b> · đệ quy ngây thơ gọi hàm <b>'+r.dem.toLocaleString('vi-VN')+' lần</b>, '
++'trong khi vòng lặp chỉ cần <b>'+Math.max(k-1,0)+' phép cộng</b>.</p>';
+window.__fib={n:k,v:r.v,dem:r.dem};}
+$('n').addEventListener('input',datLai);
+$('buoc').addEventListener('click',function(){dung();buocTiep();});
+$('lai').addEventListener('click',datLai);
+$('chay').addEventListener('click',function(){if(timer){dung();return;}
+if(viTri>=buocDi.length)datLai();
+$('chay').textContent='⏸ Tạm dừng';
+timer=setInterval(function(){if(!buocTiep())dung();},n>=6?160:420);});
+$('fn').addEventListener('input',veFib);
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+datLai();veFib();
+if(location.hash==='#test'){while(buocTiep()){}var s=window.__state,f=window.__fib;
+document.title='TEST '+(s.tong===15&&s.viTri===15&&s.cocC.join(',')==='4,3,2,1'&&f.v===55&&f.dem===177?'OK':'FAIL')
++' tong='+s.tong+' fib='+f.v+' dem='+f.dem;}
+</script></body></html>

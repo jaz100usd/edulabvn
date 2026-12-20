@@ -89,3 +89,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Toán 10: Vectơ & tích vô hướng — vec-to.html (kéo a/b, hình bình hành tổng/hiệu, độ dài/tích vô hướng/góc, kiểm chứng SymPy: a=(3;1), b=(1;3) → tổng (4;4), hiệu (2;−2), a·b=6, cos=0,6; kiểm tra nhanh 2 câu)
 - [x] Vật lí 10: Chuyển động thẳng biến đổi đều — chuyen-dong-thang.html (kéo v₀/a/t + nút Chạy, xe chạy, đồ thị v–t diện tích = s, kiểm chứng SymPy: v₀=2, a=1,5, t=4 → v=8 m/s, s=20 m; hãm phanh 20 m/s, a=−4 → dừng sau 5 s, 50 m; kiểm tra nhanh 2 câu)
 - Trang chủ: 35 thẻ bài giảng.
+
+Đợt 20/12/2026 tối (lịch tự động):
+- [x] Tin 11: Thuật toán đệ quy — de-quy.html (Tháp Hà Nội 1–7 đĩa chạy từng bước/tự chạy, số bước 2^n−1; Fibonacci đệ quy đếm số lần gọi hàm vs vòng lặp; kiểm chứng Python: n=4→15 bước, fib(10)=55 gọi 177 lần, fib(15)=610 gọi 1 973 lần; kiểm tra nhanh 2 câu)
+- [x] Hóa 10: Liên kết hóa học — lien-ket-hoa-hoc.html (12 nguyên tố, hiệu độ âm điện Pauling phân loại ion ≥1,7 / cộng hóa trị phân cực 0,4–1,7 / không phân cực <0,4, vẽ electron lớp ngoài + δ+/δ−; kiểm chứng Python: Na–Cl Δχ=2,23 ion, H–Cl 0,96 phân cực, Al–Cl 1,55 phân cực mạnh; kiểm tra nhanh 2 câu)
+- Trang chủ: 37 thẻ bài giảng.

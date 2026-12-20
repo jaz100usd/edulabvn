@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liên kết hóa học — Hóa học 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px}.quiz button{margin:4px 4px 4px 0;background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+select{font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);background:#fff;width:100%}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#hoa-10">← Trang chủ</a>
+<h1>Liên kết hóa học</h1><p>Hóa học 10 · Chọn hai nguyên tố: hiệu độ âm điện Δχ cho biết liên kết là <b>ion</b>, <b>cộng hóa trị phân cực</b> hay <b>cộng hóa trị không phân cực</b> — electron lớp ngoài cùng được vẽ ngay trên hình.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Chọn hai nguyên tố</h2>
+<label>Nguyên tố thứ nhất</label><select id="a"></select>
+<label>Nguyên tố thứ hai</label><select id="b"></select>
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Liên kết trong NaCl (Δχ = 2,23) là liên kết:</p>
+<button data-q="1" data-ok="1">ion</button><button data-q="1" data-ok="0">cộng hóa trị phân cực</button><button data-q="1" data-ok="0">cộng hóa trị không phân cực</button>
+<p>2) Trong HCl, cặp electron dùng chung lệch về phía:</p>
+<button data-q="2" data-ok="0">H (χ = 2,20)</button><button data-q="2" data-ok="1">Cl (χ = 3,16)</button><button data-q="2" data-ok="0">ở chính giữa</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> độ âm điện χ (thang Pauling) đo khả năng hút electron của nguyên tử. Hiệu Δχ ≥ 1,7 → liên kết <b>ion</b> (electron chuyển hẳn, tạo cation/anion); 0,4 ≤ Δχ &lt; 1,7 → <b>cộng hóa trị phân cực</b> (cặp electron dùng chung lệch về nguyên tử có χ lớn hơn); Δχ &lt; 0,4 → <b>cộng hóa trị không phân cực</b>. Đây là quy ước gần đúng: AlCl₃ có Δχ = 1,55 nên là cộng hóa trị phân cực mạnh, dù Al là kim loại.</div>
+</div><footer>Bài Giảng Tương Tác · Hóa học 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+// ki hieu, ten, do am dien Pauling, so electron lop ngoai cung, kim loai?
+var NT=[['Na','Natri',0.93,1,1],['K','Kali',0.82,1,1],['Mg','Magie',1.31,2,1],['Ca','Canxi',1.00,2,1],
+['Al','Nhôm',1.61,3,1],['H','Hiđro',2.20,1,0],['C','Cacbon',2.55,4,0],['N','Nitơ',3.04,5,0],
+['O','Oxi',3.44,6,0],['S','Lưu huỳnh',2.58,6,0],['Cl','Clo',3.16,7,0],['F','Flo',3.98,7,0]];
+function fmt(x){return x.toFixed(2).replace('.',',');}
+['a','b'].forEach(function(id){var sel=$(id);NT.forEach(function(e,i){
+var o=document.createElement('option');o.value=i;o.textContent=e[0]+' — '+e[1]+' (χ = '+fmt(e[2])+')';sel.appendChild(o);});});
+$('a').value=0;$('b').value=10; // Na - Cl
+function phanLoai(d){return d>=1.7?'ion':(d>=0.4?'cộng hóa trị phân cực':'cộng hóa trị không phân cực');}
+function ve(){var A=NT[+$('a').value],B=NT[+$('b').value];
+var d=Math.abs(A[2]-B[2]),loai=phanLoai(d);
+var lon=A[2]>=B[2]?A:B,nho=A[2]>=B[2]?B:A;
+$('fx').textContent='Δχ = |'+fmt(A[2])+' − '+fmt(B[2])+'| = '+fmt(d)+' → liên kết '+loai;
+var giai;
+if(loai==='ion')giai='<b>'+nho[0]+'</b> nhường electron lớp ngoài cùng cho <b>'+lon[0]+'</b>: tạo cation '+nho[0]+'<sup>+</sup>… và anion …'+lon[0]+'<sup>−</sup>, hai ion trái dấu hút nhau. Hợp chất ion thường là chất rắn, tan trong nước, dẫn điện khi nóng chảy hoặc hòa tan.';
+else if(loai==='cộng hóa trị phân cực')giai='Hai nguyên tử <b>dùng chung</b> cặp electron, nhưng cặp này lệch về phía <b>'+lon[0]+'</b> (χ lớn hơn): đầu '+lon[0]+' mang điện tích riêng phần δ−, đầu '+nho[0]+' mang δ+.';
+else giai='Hai nguyên tử <b>dùng chung</b> cặp electron và cặp này ở gần như chính giữa: không đầu nào mang điện tích riêng phần đáng kể.';
+$('info').innerHTML='<p>'+giai+'</p><p>'+A[0]+': '+A[3]+' electron lớp ngoài cùng · '+B[0]+': '+B[3]+' electron lớp ngoài cùng. '
++'Nguyên tử nào cũng “muốn” đạt cấu hình bền 8 electron (riêng H là 2).</p>';
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var cy=H/2-10,xA=W*0.30,xB=W*0.70,R=86;
+function nguyenTu(x,e,mau,dienTich){g.strokeStyle='#7dd3fc';g.lineWidth=2;g.setLineDash([6,5]);
+g.beginPath();g.arc(x,cy,R,0,7);g.stroke();g.setLineDash([]);
+g.fillStyle=mau;g.beginPath();g.arc(x,cy,42,0,7);g.fill();
+g.fillStyle='#fff';g.font='bold 26px system-ui';g.textAlign='center';g.fillText(e[0],x,cy+9);
+for(var i=0;i<e[3];i++){var goc=-Math.PI/2+i*2*Math.PI/Math.max(e[3],1);
+var ex=x+R*Math.cos(goc),ey=cy+R*Math.sin(goc);
+g.fillStyle='#f59e0b';g.beginPath();g.arc(ex,ey,9,0,7);g.fill();
+g.fillStyle='#fff';g.font='bold 11px system-ui';g.fillText('−',ex,ey+4);}
+if(dienTich){g.fillStyle='#dc2626';g.font='bold 24px system-ui';g.fillText(dienTich,x+52,cy-52);}}
+if(loai==='ion'){nguyenTu(xA,A,'#0284c7',A===nho?'+':'−');nguyenTu(xB,B,'#0d9488',B===nho?'+':'−');
+var tuX=nho===A?xA+60:xB-60,denX=lon===A?xA+60:xB-60,dir=denX>tuX?1:-1;
+g.strokeStyle='#dc2626';g.fillStyle='#dc2626';g.lineWidth=3.5;
+g.beginPath();g.moveTo(tuX,cy-120);g.lineTo(denX,cy-120);g.stroke();
+g.beginPath();g.moveTo(denX,cy-120);g.lineTo(denX-dir*16,cy-128);g.lineTo(denX-dir*16,cy-112);g.closePath();g.fill();
+g.font='bold 15px system-ui';g.textAlign='center';g.fillText('electron chuyển hẳn',(tuX+denX)/2,cy-134);}
+else{nguyenTu(xA,A,'#0284c7','');nguyenTu(xB,B,'#0d9488','');
+var lech=loai==='cộng hóa trị phân cực'?(lon===A?-46:46):0;
+var mx=(xA+xB)/2+lech;
+g.fillStyle='#dc2626';g.beginPath();g.arc(mx-11,cy,10,0,7);g.fill();
+g.beginPath();g.arc(mx+11,cy,10,0,7);g.fill();
+g.fillStyle='#fff';g.font='bold 12px system-ui';g.textAlign='center';
+g.fillText('−',mx-11,cy+4);g.fillText('−',mx+11,cy+4);
+g.fillStyle='#dc2626';g.font='bold 15px system-ui';
+g.fillText('cặp electron dùng chung',W/2,cy-134);
+if(lech){g.fillText('δ−',lon===A?xA:xB,cy+R+34);g.fillText('δ+',nho===A?xA:xB,cy+R+34);}}
+g.fillStyle='#47687d';g.font='15px system-ui';g.textAlign='center';
+g.fillText(A[1]+' · χ = '+fmt(A[2]),xA,cy+R+62);
+g.fillText(B[1]+' · χ = '+fmt(B[2]),xB,cy+R+62);
+window.__state={a:A[0],b:B[0],d:Math.round(d*100)/100,loai:loai};}
+['a','b'].forEach(function(id){$(id).addEventListener('change',ve)});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var s=window.__state;
+document.title='TEST '+(s.a==='Na'&&s.b==='Cl'&&s.d===2.23&&s.loai==='ion'?'OK':'FAIL')+' d='+s.d+' loai='+s.loai;}
+</script></body></html>
