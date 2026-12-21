@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đạo hàm &amp; tiếp tuyến — Toán 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;padding:1px 6px;border-radius:6px}select{min-height:44px;font-size:16px;border:1px solid #7dd3fc;border-radius:8px;padding:4px 8px;width:100%}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#toan-11">← Trang chủ</a>
+<h1>Đạo hàm &amp; tiếp tuyến</h1><p>Toán 11 · Đạo hàm tại một điểm là <b>giới hạn của tỉ số</b> [f(x₀+h) − f(x₀)]/h khi h → 0, đồng thời là <b>hệ số góc của tiếp tuyến</b>. Kéo h nhỏ dần để thấy cát tuyến (đỏ) tiến về tiếp tuyến (xanh lá).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Khảo sát</h2>
+<label>Hàm số</label><select id="ham">
+<option value="0">f(x) = x²</option>
+<option value="1">f(x) = x³ − 3x</option>
+<option value="2">f(x) = √x (x ≥ 0)</option></select>
+<label>Điểm x₀ = <span id="vx0"></span></label><input type="range" id="x0" min="-2" max="2" step="0.1" value="1">
+<label>Bước h = <span id="vh"></span> (kéo về phải để h nhỏ dần)</label><input type="range" id="h" min="0" max="30" step="1" value="10">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Đạo hàm của f(x) = x² tại x₀ = 1 là:</p>
+<button data-q="1" data-ok="0">1</button><button data-q="1" data-ok="1">2</button><button data-q="1" data-ok="0">4</button>
+<p>2) Tiếp tuyến của đồ thị y = x³ − 3x tại x₀ = 2 có hệ số góc:</p>
+<button data-q="2" data-ok="0">2</button><button data-q="2" data-ok="0">3</button><button data-q="2" data-ok="1">9</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> f′(x₀) = lim<sub>h→0</sub> [f(x₀+h) − f(x₀)]/h. Tỉ số với h ≠ 0 là hệ số góc của <b>cát tuyến</b> qua hai điểm; khi h → 0 cát tuyến trở thành <b>tiếp tuyến</b> tại x₀, phương trình y = f(x₀) + f′(x₀)(x − x₀). Ví dụ f(x) = x² tại x₀ = 1: h = 0,1 cho tỉ số 2,1; h = 0,01 cho 2,01; giới hạn là f′(1) = 2. Đạo hàm dương → hàm tăng tại điểm đó, đạo hàm âm → hàm giảm, đạo hàm bằng 0 → tiếp tuyến nằm ngang.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var HAM=[
+ {ten:'f(x) = x²',f:function(x){return x*x},df:function(x){return 2*x},dten:function(x){return '2·'+fmt(x)}},
+ {ten:'f(x) = x³ − 3x',f:function(x){return x*x*x-3*x},df:function(x){return 3*x*x-3},dten:function(x){return '3·('+fmt(x)+')² − 3'}},
+ {ten:'f(x) = √x',f:function(x){return Math.sqrt(x)},df:function(x){return 1/(2*Math.sqrt(x))},dten:function(x){return '1/(2√'+fmt(x)+')'}}
+];
+function fmt(v){return (Math.round(v*1000)/1000).toString().replace('.',',').replace('-','−');}
+function ve(){var H=HAM[+$('ham').value];
+var x0=+$('x0').value;if(+$('ham').value===2&&x0<0.1){x0=0.1;$('x0').value=0.1;}
+var h=Math.pow(10,-(+$('h').value)/10); // 1 -> 0,001
+$('vx0').textContent=fmt(x0);$('vh').textContent=fmt(h);
+var y0=H.f(x0),y1=H.f(x0+h),tiSo=(y1-y0)/h,dao=H.df(x0);
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,Hh=cv.height;g.clearRect(0,0,W,Hh);
+var xmin=-2.6,xmax=3.4,ymin=-4.2,ymax=4.2;
+function X(x){return (x-xmin)/(xmax-xmin)*W}function Y(y){return Hh-(y-ymin)/(ymax-ymin)*Hh}
+g.strokeStyle='#e0f2fe';g.lineWidth=1;
+for(var i=Math.ceil(xmin);i<=xmax;i++){g.beginPath();g.moveTo(X(i),0);g.lineTo(X(i),Hh);g.stroke();}
+for(var j=Math.ceil(ymin);j<=ymax;j++){g.beginPath();g.moveTo(0,Y(j));g.lineTo(W,Y(j));g.stroke();}
+g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+g.beginPath();g.moveTo(X(xmin),Y(0));g.lineTo(X(xmax),Y(0));g.moveTo(X(0),Y(ymin));g.lineTo(X(0),Y(ymax));g.stroke();
+g.fillStyle='#47687d';g.font='13px system-ui';g.textAlign='center';
+g.fillText('x',X(xmax)-12,Y(0)-8);g.fillText('y',X(0)+12,Y(ymax)+16);g.fillText('O',X(0)-12,Y(0)+16);
+// tiếp tuyến (xanh lá) và cát tuyến (đỏ)
+function duong(mau,heSo){g.strokeStyle=mau;g.lineWidth=2.5;g.beginPath();
+g.moveTo(X(xmin),Y(y0+heSo*(xmin-x0)));g.lineTo(X(xmax),Y(y0+heSo*(xmax-x0)));g.stroke();}
+duong('#16a34a',dao);duong('#dc2626',tiSo);
+// đồ thị hàm
+g.strokeStyle='#0284c7';g.lineWidth=3;g.beginPath();var bat=false;
+for(var px=0;px<=W;px+=2){var x=xmin+px/W*(xmax-xmin);
+if(+$('ham').value===2&&x<0){bat=false;continue;}
+var y=H.f(x);if(y<ymin-1||y>ymax+1){bat=false;continue;}
+if(!bat){g.moveTo(X(x),Y(y));bat=true;}else g.lineTo(X(x),Y(y));}
+g.stroke();
+// hai điểm
+[[x0,y0,'#075985'],[x0+h,y1,'#dc2626']].forEach(function(p){
+g.fillStyle=p[2];g.beginPath();g.arc(X(p[0]),Y(p[1]),6,0,7);g.fill();
+g.strokeStyle='#fff';g.lineWidth=2;g.stroke();});
+g.font='bold 14px system-ui';g.textAlign='left';
+g.fillStyle='#075985';g.fillText('M(x₀; f(x₀))',X(x0)+10,Y(y0)-10);
+g.fillStyle='#dc2626';g.fillText('N(x₀+h; f(x₀+h))',X(x0+h)+10,Y(y1)+18);
+g.fillStyle='#16a34a';g.fillText('tiếp tuyến: hệ số góc f′(x₀)',16,26);
+g.fillStyle='#dc2626';g.fillText('cát tuyến MN: hệ số góc = tỉ số',16,48);
+$('fx').textContent=H.ten+' · f′('+fmt(x0)+') = '+fmt(dao);
+$('info').innerHTML='<p>Tỉ số [f(x₀+h) − f(x₀)]/h với h = '+fmt(h)+' bằng <b>'+fmt(tiSo)+'</b>. '
++'Kéo h nhỏ dần, tỉ số tiến về <b>f′('+fmt(x0)+') = '+H.dten(x0)+' = '+fmt(dao)+'</b> và cát tuyến đỏ trùng dần với tiếp tuyến xanh lá.</p>'
++'<p>Phương trình tiếp tuyến: <b>y = '+fmt(y0)+' + '+fmt(dao)+'·(x − '+fmt(x0)+')</b>. '
++(dao>0.001?'Đạo hàm dương: hàm đang <b>tăng</b> tại x₀.':dao<-0.001?'Đạo hàm âm: hàm đang <b>giảm</b> tại x₀.':'Đạo hàm bằng 0: tiếp tuyến <b>nằm ngang</b> tại x₀.')+'</p>';
+window.__state={ham:+$('ham').value,x0:x0,h:h,tiSo:tiSo,dao:dao};}
+['ham','x0','h'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var s=window.__state; // x², x0=1, h=0,1 -> tỉ số 2,1; f'=2
+var ok1=Math.abs(s.tiSo-2.1)<1e-9&&Math.abs(s.dao-2)<1e-9;
+$('ham').value='1';$('x0').value='2';ve();var s2=window.__state; // x³−3x tại 2: f'=9
+var ok2=Math.abs(s2.dao-9)<1e-9;
+$('ham').value='0';$('x0').value='1';ve();
+document.title='TEST '+(ok1&&ok2?'OK':'FAIL')+' tiSo='+s.tiSo+' dao='+s.dao+' dao2='+s2.dao;}
+</script></body></html>

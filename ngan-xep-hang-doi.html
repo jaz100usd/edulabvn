@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ngăn xếp &amp; hàng đợi — Tin học 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;padding:1px 6px;border-radius:6px}input[type=text]{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #7dd3fc;border-radius:8px;box-sizing:border-box}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#tin-11">← Trang chủ</a>
+<h1>Ngăn xếp &amp; hàng đợi</h1><p>Tin học 11 · Hai cấu trúc dữ liệu tuyến tính: ngăn xếp lấy phần tử <b>vào sau ra trước</b> (LIFO) như chồng đĩa, hàng đợi lấy phần tử <b>vào trước ra trước</b> (FIFO) như xếp hàng mua vé. Thêm, lấy phần tử và xem thứ tự ra khác nhau thế nào.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="440"></canvas></div>
+<div class="panel ctl"><h2>Thao tác</h2>
+<label>Giá trị thêm vào</label><input type="text" id="gt" value="7" maxlength="6">
+<div><button id="push">Push / Enqueue ▸</button><button id="pop">◂ Pop / Dequeue</button><button id="lai">↺ Đặt lại</button></div>
+<p class="big" id="fx"></p><div id="info"></div>
+<h2>Ứng dụng: kiểm tra dấu ngoặc</h2>
+<label>Biểu thức</label><input type="text" id="bt" value="((2+3)*[4-1])">
+<div><button id="kt">Kiểm tra bằng ngăn xếp</button></div>
+<div id="kinfo"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Ngăn xếp rỗng, lần lượt push 5, 8, 3 rồi pop một lần. Giá trị lấy ra là:</p>
+<button data-q="1" data-ok="0">5</button><button data-q="1" data-ok="0">8</button><button data-q="1" data-ok="1">3</button>
+<p>2) Hàng đợi rỗng, lần lượt enqueue 5, 8, 3 rồi dequeue một lần. Giá trị lấy ra là:</p>
+<button data-q="2" data-ok="1">5</button><button data-q="2" data-ok="0">8</button><button data-q="2" data-ok="0">3</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> ngăn xếp (stack) chỉ thêm/lấy ở <b>đỉnh</b>: <code>push</code> đưa vào đỉnh, <code>pop</code> lấy ở đỉnh — vào sau ra trước (LIFO), dùng cho nút Hoàn tác (Undo), gọi hàm đệ quy, kiểm tra dấu ngoặc. Hàng đợi (queue) thêm ở <b>cuối</b> (<code>enqueue</code>), lấy ở <b>đầu</b> (<code>dequeue</code>) — vào trước ra trước (FIFO), dùng cho hàng đợi in ấn, xử lí yêu cầu theo thứ tự đến. Cả hai thao tác thêm/lấy đều tốn thời gian hằng số O(1).</div>
+</div><footer>Bài Giảng Tương Tác · Tin học 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var MAU=['#0284c7','#0d9488','#f59e0b','#dc2626','#7c3aed','#db2777','#65a30d','#0891b2'];
+var ds=[],raStack=[],raQueue=[],thongBao='Bấm “Push / Enqueue” để thêm phần tử vào cả hai cấu trúc.';
+function ve(){var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+g.textAlign='center';
+// Ngăn xếp bên trái: chồng dọc, đỉnh ở trên
+g.fillStyle='#075985';g.font='bold 17px system-ui';g.fillText('NGĂN XẾP (LIFO)',150,34);
+g.font='13px system-ui';g.fillStyle='#47687d';g.fillText('đỉnh ↑ push/pop tại đây',150,54);
+var dayY=380,bh=40;
+g.strokeStyle='#7dd3fc';g.lineWidth=3;g.beginPath();g.moveTo(70,90);g.lineTo(70,dayY);g.lineTo(230,dayY);g.lineTo(230,90);g.stroke();
+for(var i=0;i<ds.length;i++){var y=dayY-(i+1)*bh;
+g.fillStyle=MAU[i%MAU.length];g.beginPath();g.roundRect(78,y+3,144,bh-6,8);g.fill();
+g.fillStyle='#fff';g.font='bold 17px system-ui';g.fillText(ds[i],150,y+27);
+if(i===ds.length-1){g.fillStyle='#dc2626';g.font='bold 13px system-ui';g.fillText('◂ đỉnh',262,y+25);}}
+if(!ds.length){g.fillStyle='#94a3b8';g.font='15px system-ui';g.fillText('(rỗng)',150,dayY-16);}
+// Hàng đợi bên phải: hàng ngang, đầu trái cuối phải
+g.fillStyle='#075985';g.font='bold 17px system-ui';g.fillText('HÀNG ĐỢI (FIFO)',470,34);
+g.font='13px system-ui';g.fillStyle='#47687d';g.fillText('đầu (dequeue) →        → cuối (enqueue)',470,54);
+var qx=330,qw=56;
+for(var j=0;j<ds.length;j++){var x=qx+j*(qw+6);
+g.fillStyle=MAU[j%MAU.length];g.beginPath();g.roundRect(x,110,qw,52,8);g.fill();
+g.fillStyle='#fff';g.font='bold 17px system-ui';g.fillText(ds[j],x+qw/2,143);}
+if(ds.length){g.fillStyle='#dc2626';g.font='bold 13px system-ui';
+g.fillText('đầu',qx+qw/2,186);g.fillText('cuối',qx+(ds.length-1)*(qw+6)+qw/2,186);}
+else{g.fillStyle='#94a3b8';g.font='15px system-ui';g.fillText('(rỗng)',470,143);}
+g.fillStyle='#47687d';g.font='14px system-ui';g.textAlign='left';
+g.fillText('Đã lấy ra khỏi ngăn xếp: '+(raStack.join(' → ')||'—'),320,250);
+g.fillText('Đã lấy ra khỏi hàng đợi: '+(raQueue.join(' → ')||'—'),320,282);
+g.fillText('Cùng một dãy thêm vào, thứ tự ra ngược nhau:',320,330);
+g.fillText('ngăn xếp ra phần tử mới nhất,',320,354);
+g.fillText('hàng đợi ra phần tử cũ nhất.',320,378);
+$('fx').textContent='Hiện có '+ds.length+' phần tử: ['+ds.join(', ')+']';
+$('info').innerHTML='<p>'+thongBao+'</p>';
+window.__state={ds:ds.slice(),raStack:raStack.slice(),raQueue:raQueue.slice()};}
+$('push').addEventListener('click',function(){var v=$('gt').value.trim();
+if(!v){thongBao='Hãy nhập một giá trị trước khi thêm.';ve();return;}
+if(ds.length>=5){thongBao='Đủ 5 phần tử cho vừa hình — lấy bớt ra hoặc đặt lại nhé.';ve();return;}
+ds.push(v);thongBao='Đã thêm <b>'+v+'</b>: ngăn xếp đặt nó lên <b>đỉnh</b>, hàng đợi xếp nó vào <b>cuối hàng</b>.';
+var so=parseInt(v,10);if(!isNaN(so))$('gt').value=so+1;ve();});
+$('pop').addEventListener('click',function(){if(!ds.length){thongBao='Cả hai đều rỗng, không lấy được nữa.';ve();return;}
+var a=ds[ds.length-1],b=ds[0];raStack.push(a);raQueue.push(b);
+thongBao='Lấy ra: ngăn xếp cho <b>'+a+'</b> (vào sau nhất), hàng đợi cho <b>'+b+'</b> (vào trước nhất). '
++'Hình vẽ giữ dãy gốc để so sánh — bấm tiếp để xem cặp tiếp theo.';
+ds=ds.slice(1,-1);if(ds.length<0)ds=[];ve();});
+$('lai').addEventListener('click',function(){ds=[];raStack=[];raQueue=[];$('gt').value='7';
+thongBao='Đã đặt lại. Thêm vài phần tử rồi lấy ra để so sánh hai thứ tự.';ve();});
+function kiemTraNgoac(t){var st=[],cap={')':'(',']':'[','}':'{'},buoc=[];
+for(var i=0;i<t.length;i++){var c=t[i];
+if(c==='('||c==='['||c==='{'){st.push(c);buoc.push(c+' → push, ngăn xếp: ['+st.join(' ')+']');}
+else if(cap[c]){if(!st.length||st[st.length-1]!==cap[c])return{ok:false,buoc:buoc,loi:'gặp “'+c+'” nhưng đỉnh ngăn xếp là “'+(st[st.length-1]||'rỗng')+'”'};
+st.pop();buoc.push(c+' khớp '+cap[c]+' → pop, ngăn xếp: ['+st.join(' ')+']');}}
+return{ok:st.length===0,buoc:buoc,loi:st.length?'còn dấu mở chưa đóng: '+st.join(' '):''};}
+$('kt').addEventListener('click',function(){var t=$('bt').value,r=kiemTraNgoac(t);
+$('kinfo').innerHTML='<p>'+r.buoc.join('<br>')+'</p><p><b>'+(r.ok?'✓ Dấu ngoặc khớp nhau.':'✗ Không khớp: '+r.loi+'.')+'</b></p>';
+window.__ngoac={bt:t,ok:r.ok};});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();$('kt').click();
+if(location.hash==='#test'){['5','8','3'].forEach(function(v){$('gt').value=v;$('push').click();});
+$('pop').click();var s=window.__state;
+var ok1=s.raStack.join(',')==='3'&&s.raQueue.join(',')==='5'&&s.ds.join(',')==='8';
+var ok2=kiemTraNgoac('((2+3)*[4-1])').ok===true&&kiemTraNgoac('([)]').ok===false&&kiemTraNgoac('((a+b)').ok===false;
+document.title='TEST '+(ok1&&ok2?'OK':'FAIL')+' stack='+s.raStack+' queue='+s.raQueue+' con='+s.ds;}
+</script></body></html>

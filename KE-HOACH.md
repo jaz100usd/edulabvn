@@ -94,3 +94,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Tin 11: Thuật toán đệ quy — de-quy.html (Tháp Hà Nội 1–7 đĩa chạy từng bước/tự chạy, số bước 2^n−1; Fibonacci đệ quy đếm số lần gọi hàm vs vòng lặp; kiểm chứng Python: n=4→15 bước, fib(10)=55 gọi 177 lần, fib(15)=610 gọi 1 973 lần; kiểm tra nhanh 2 câu)
 - [x] Hóa 10: Liên kết hóa học — lien-ket-hoa-hoc.html (12 nguyên tố, hiệu độ âm điện Pauling phân loại ion ≥1,7 / cộng hóa trị phân cực 0,4–1,7 / không phân cực <0,4, vẽ electron lớp ngoài + δ+/δ−; kiểm chứng Python: Na–Cl Δχ=2,23 ion, H–Cl 0,96 phân cực, Al–Cl 1,55 phân cực mạnh; kiểm tra nhanh 2 câu)
 - Trang chủ: 37 thẻ bài giảng.
+
+Đợt 21/12/2026 tối (lịch tự động):
+- [x] Tin 11: Ngăn xếp & hàng đợi — ngan-xep-hang-doi.html (push/pop LIFO vs enqueue/dequeue FIFO trên cùng dãy, kiểm tra dấu ngoặc bằng ngăn xếp từng bước; kiểm chứng Python: push 5,8,3 pop ra 3, enqueue 5,8,3 dequeue ra 5, ((2+3)*[4-1]) khớp, ([)] không khớp; kiểm tra nhanh 2 câu)
+- [x] Toán 11: Đạo hàm & tiếp tuyến — dao-ham.html (3 hàm x², x³−3x, √x; kéo x₀ và h từ 1 xuống 0,001, cát tuyến tiến về tiếp tuyến, phương trình tiếp tuyến; kiểm chứng SymPy: f=x² tại 1 tỉ số h=0,1 bằng 2,1, f′(1)=2; g=x³−3x g′(2)=9; kiểm tra nhanh 2 câu)
+- Trang chủ: 39 thẻ bài giảng.
