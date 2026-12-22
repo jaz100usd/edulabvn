@@ -99,3 +99,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Tin 11: Ngăn xếp & hàng đợi — ngan-xep-hang-doi.html (push/pop LIFO vs enqueue/dequeue FIFO trên cùng dãy, kiểm tra dấu ngoặc bằng ngăn xếp từng bước; kiểm chứng Python: push 5,8,3 pop ra 3, enqueue 5,8,3 dequeue ra 5, ((2+3)*[4-1]) khớp, ([)] không khớp; kiểm tra nhanh 2 câu)
 - [x] Toán 11: Đạo hàm & tiếp tuyến — dao-ham.html (3 hàm x², x³−3x, √x; kéo x₀ và h từ 1 xuống 0,001, cát tuyến tiến về tiếp tuyến, phương trình tiếp tuyến; kiểm chứng SymPy: f=x² tại 1 tỉ số h=0,1 bằng 2,1, f′(1)=2; g=x³−3x g′(2)=9; kiểm tra nhanh 2 câu)
 - Trang chủ: 39 thẻ bài giảng.
+
+Đợt 22/12/2026 tối (lịch tự động):
+- [x] Vật lí 11: Điện trường & cường độ điện trường — dien-truong.html (kéo Q/r/q, đường sức ra/vào, vectơ E/F, E=k|Q|/r²; kiểm chứng Python: Q=4 µC, r=0,3 m → E=4,0×10⁵ V/m, F(q=1 µC)=0,40 N, r gấp đôi E giảm 4 lần còn 1,0×10⁵; kiểm tra nhanh 2 câu)
+- [x] Hóa 11: Hiđrocacbon ankan–anken–ankin — hidrocacbon.html (chọn dãy + n=1–6, cấu tạo mạch thẳng liên kết đơn/đôi/ba, thế/cộng, nước brom, đốt cháy; kiểm chứng Python: propan C₃H₈ M=44 cần 5 mol O₂, etin C₂H₂ M=26 %C=92,31% cần 2,5 mol O₂; kiểm tra nhanh 2 câu)
+- Trang chủ: 41 thẻ bài giảng.

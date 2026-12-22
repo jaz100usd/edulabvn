@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Điện trường &amp; cường độ điện trường — Vật lí 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;padding:1px 6px;border-radius:6px}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#ly-11">← Trang chủ</a>
+<h1>Điện trường &amp; cường độ điện trường</h1><p>Vật lí 11 · Điện tích Q tạo ra <b>điện trường</b> xung quanh nó. Tại điểm M cách Q một khoảng r, cường độ điện trường là <b>E = k|Q|/r²</b> — hướng ra xa Q nếu Q &gt; 0, hướng vào Q nếu Q &lt; 0. Kéo các thanh trượt để thấy E giảm rất nhanh khi r tăng.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Khảo sát</h2>
+<label>Điện tích nguồn Q = <span id="vQ"></span> µC</label><input type="range" id="Q" min="-8" max="8" step="1" value="4">
+<label>Khoảng cách r = OM = <span id="vr"></span> m</label><input type="range" id="r" min="0.1" max="1" step="0.05" value="0.3">
+<label>Điện tích thử q đặt tại M = <span id="vq"></span> µC</label><input type="range" id="q" min="-4" max="4" step="1" value="1">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Q = 4 µC, điểm M cách Q 0,3 m. Cường độ điện trường tại M là (k = 9×10⁹):</p>
+<button data-q="1" data-ok="0">1,2×10⁵ V/m</button><button data-q="1" data-ok="1">4,0×10⁵ V/m</button><button data-q="1" data-ok="0">4,0×10⁶ V/m</button>
+<p>2) Nếu tăng khoảng cách r lên gấp đôi (Q không đổi) thì E:</p>
+<button data-q="2" data-ok="0">giảm 2 lần</button><button data-q="2" data-ok="1">giảm 4 lần</button><button data-q="2" data-ok="0">không đổi</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> E = k|Q|/r² với k = 9×10⁹ N·m²/C², đơn vị V/m (cũng là N/C). Vectơ <b>E</b> tại M hướng ra xa điện tích dương, hướng vào điện tích âm. Lực điện tác dụng lên điện tích thử q tại M là <b>F = qE</b>: q &gt; 0 thì F cùng chiều E, q &lt; 0 thì F ngược chiều E. Ví dụ Q = 4 µC, r = 0,3 m: E = 9×10⁹ × 4×10⁻⁶ / 0,3² = 4,0×10⁵ V/m; đặt q = 1 µC tại M thì F = 0,4 N. Vì E tỉ lệ nghịch với r² nên r tăng gấp đôi thì E giảm 4 lần.</div>
+</div><footer>Bài Giảng Tương Tác · Vật lí 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',').replace('-','−');}
+function fmtE(v){if(v===0)return '0';var e=Math.floor(Math.log10(Math.abs(v)));var m=v/Math.pow(10,e);
+var sup=(''+e).replace('-','⁻').replace(/0/g,'⁰').replace(/1/g,'¹').replace(/2/g,'²').replace(/3/g,'³').replace(/4/g,'⁴').replace(/5/g,'⁵').replace(/6/g,'⁶');
+return fmt(m,1)+'×10'+sup;}
+function muiTen(g,x1,y1,x2,y2,mau,w){var a=Math.atan2(y2-y1,x2-x1);
+g.strokeStyle=mau;g.fillStyle=mau;g.lineWidth=w||2.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-11*Math.cos(a-0.42),y2-11*Math.sin(a-0.42));
+g.lineTo(x2-11*Math.cos(a+0.42),y2-11*Math.sin(a+0.42));g.closePath();g.fill();}
+function ve(){var Q=+$('Q').value;if(Q===0){Q=1;$('Q').value=1;}
+var r=+$('r').value,q=+$('q').value;if(q===0){q=1;$('q').value=1;}
+$('vQ').textContent=fmt(Q,0);$('vr').textContent=fmt(r);$('vq').textContent=fmt(q,0);
+var k=9e9,E=k*Math.abs(Q)*1e-6/(r*r),F=Math.abs(q)*1e-6*E;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var ox=200,oy=230,scale=340; // 1 m = 340 px
+var mx=ox+r*scale,my=oy;
+// vòng tròn đẳng thế (nét đứt) qua M
+g.strokeStyle='#bae6fd';g.lineWidth=2;g.setLineDash([6,6]);
+[0.2,0.4,0.6,0.8,1.0].forEach(function(rr){g.beginPath();g.arc(ox,oy,rr*scale,0,7);g.stroke();});
+g.setLineDash([]);
+g.strokeStyle='#0d9488';g.lineWidth=2;g.beginPath();g.arc(ox,oy,r*scale,0,7);g.stroke();
+// đường sức: 12 tia, mũi tên ra xa nếu Q>0, vào nếu Q<0
+for(var i=0;i<12;i++){var a=i*Math.PI/6,c=Math.cos(a),s=Math.sin(a);
+var r1=34,r2=150;
+if(Q>0)muiTen(g,ox+r1*c,oy+r1*s,ox+r2*c,oy+r2*s,'#7dd3fc',2);
+else muiTen(g,ox+r2*c,oy+r2*s,ox+r1*c,oy+r1*s,'#fda4af',2);}
+// đoạn OM + nhãn r
+g.strokeStyle='#47687d';g.lineWidth=1.5;g.setLineDash([4,4]);
+g.beginPath();g.moveTo(ox,oy);g.lineTo(mx,my);g.stroke();g.setLineDash([]);
+g.fillStyle='#47687d';g.font='bold 14px system-ui';g.textAlign='center';
+g.fillStyle='#f8fdff';g.fillRect((ox+mx)/2-42,oy-30,84,20);g.fillStyle='#47687d';g.fillText('r = '+fmt(r)+' m',(ox+mx)/2,oy-15);
+// điện tích nguồn Q
+g.fillStyle=Q>0?'#dc2626':'#2563eb';g.beginPath();g.arc(ox,oy,26,0,7);g.fill();
+g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+g.fillStyle='#fff';g.font='bold 20px system-ui';g.fillText(Q>0?'+':'−',ox,oy+7);
+g.fillStyle='#0c2d42';g.font='bold 15px system-ui';
+g.fillText('Q = '+fmt(Q,0)+' µC',ox,oy+48);
+// điểm M + điện tích thử q
+g.fillStyle=q>0?'#f59e0b':'#7c3aed';g.beginPath();g.arc(mx,my,15,0,7);g.fill();
+g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+g.fillStyle='#fff';g.font='bold 15px system-ui';g.fillText(q>0?'+':'−',mx,my+5);
+g.fillStyle='#0c2d42';g.font='bold 15px system-ui';
+g.fillText('M (q = '+fmt(q,0)+' µC)',mx,my+38);
+// vectơ E tại M (dài theo log E để luôn nhìn thấy) và F
+var lenE=46+22*Math.log10(E/1e4);lenE=Math.max(36,Math.min(150,lenE));
+var dirE=Q>0?1:-1;lenE=Math.min(lenE,dirE>0?W-mx-34:mx-34);
+muiTen(g,mx,my-34,mx+dirE*lenE,my-34,'#16a34a',4);
+g.fillStyle='#16a34a';g.font='bold 15px system-ui';g.textAlign=dirE>0?'left':'right';
+g.fillText('E',mx+dirE*(lenE+8),my-28);
+var dirF=dirE*(q>0?1:-1),lenF=Math.max(30,Math.min(130,lenE*Math.abs(q)/2));lenF=Math.min(lenF,dirF>0?W-mx-34:mx-34);
+muiTen(g,mx,my+58,mx+dirF*lenF,my+58,'#dc2626',4);
+g.fillStyle='#dc2626';g.textAlign=dirF>0?'left':'right';
+g.fillText('F',mx+dirF*(lenF+8),my+64);
+g.textAlign='left';g.fillStyle='#075985';g.font='bold 14px system-ui';
+g.fillText(Q>0?'Đường sức hướng ra xa điện tích dương':'Đường sức hướng vào điện tích âm',16,26);
+$('fx').textContent='E tại M = '+fmtE(E)+' V/m · F = '+fmt(F)+' N';
+$('info').innerHTML='<p>E = k|Q|/r² = 9×10⁹ × '+fmt(Math.abs(Q),0)+'×10⁻⁶ / '+fmt(r)+'² = <b>'+fmtE(E)+' V/m</b>, '
++'hướng <b>'+(Q>0?'ra xa Q':'vào Q')+'</b> dọc theo đường OM.</p>'
++'<p>Lực lên q = '+fmt(q,0)+' µC: F = |q|E = <b>'+fmt(F)+' N</b>, '
++(q>0?'cùng chiều với E (q dương).':'ngược chiều với E (q âm).')
++' Kéo r tăng gấp đôi để kiểm chứng E giảm đúng 4 lần.</p>';
+window.__state={Q:Q,r:r,q:q,E:E,F:F};}
+['Q','r','q'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var s=window.__state; // Q=4uC, r=0,3 -> E=4e5, q=1uC -> F=0,4
+var ok1=Math.abs(s.E-4e5)<1&&Math.abs(s.F-0.4)<1e-9;
+$('r').value='0.6';ve();var s2=window.__state; // r gap doi -> E giam 4 lan = 1e5
+var ok2=Math.abs(s2.E-1e5)<1;
+$('Q').value='-2';$('r').value='0.5';ve();var s3=window.__state; // Q=-2uC r=0,5 -> 7,2e4
+var ok3=Math.abs(s3.E-72000)<1;
+$('Q').value='4';$('r').value='0.3';ve();
+document.title='TEST '+(ok1&&ok2&&ok3?'OK':'FAIL')+' E='+s.E+' F='+s.F+' E2='+s2.E+' E3='+s3.E;}
+</script></body></html>

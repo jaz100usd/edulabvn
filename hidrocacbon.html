@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hiđrocacbon: ankan – anken – ankin — Hóa học 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;padding:1px 6px;border-radius:6px}select{min-height:44px;font-size:16px;border:1px solid #7dd3fc;border-radius:8px;padding:4px 8px;width:100%}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#hoa-11">← Trang chủ</a>
+<h1>Hiđrocacbon: ankan – anken – ankin</h1><p>Hóa học 11 · Ba dãy đồng đẳng chỉ khác nhau ở <b>loại liên kết C–C</b>: ankan toàn liên kết đơn, anken có một liên kết đôi C=C, ankin có một liên kết ba C≡C. Chọn dãy và số nguyên tử cacbon n để xem công thức, cấu tạo và tính chất đặc trưng.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Khảo sát</h2>
+<label>Dãy đồng đẳng</label><select id="day">
+<option value="0">Ankan — CₙH₂ₙ₊₂ (liên kết đơn)</option>
+<option value="1">Anken — CₙH₂ₙ (một liên kết đôi C=C)</option>
+<option value="2">Ankin — CₙH₂ₙ₋₂ (một liên kết ba C≡C)</option></select>
+<label>Số nguyên tử cacbon n = <span id="vn"></span></label><input type="range" id="n" min="1" max="6" step="1" value="2">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Chất nào làm mất màu dung dịch brom (nước brom)?</p>
+<button data-q="1" data-ok="0">Etan C₂H₆</button><button data-q="1" data-ok="1">Eten C₂H₄ và etin C₂H₂</button><button data-q="1" data-ok="0">Metan CH₄</button>
+<p>2) Đốt cháy hoàn toàn 1 mol propan C₃H₈ cần bao nhiêu mol O₂?</p>
+<button data-q="2" data-ok="0">3 mol</button><button data-q="2" data-ok="1">5 mol</button><button data-q="2" data-ok="0">7 mol</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> ankan CₙH₂ₙ₊₂ chỉ có liên kết đơn nên đặc trưng là <b>phản ứng thế</b> (với Cl₂, ánh sáng), không làm mất màu nước brom. Anken CₙH₂ₙ có một liên kết đôi, ankin CₙH₂ₙ₋₂ có một liên kết ba nên đặc trưng là <b>phản ứng cộng</b>: cộng H₂, cộng Br₂ làm mất màu nước brom (anken cộng tối đa 1 mol Br₂, ankin tối đa 2 mol Br₂ cho mỗi mol chất). Đốt cháy: CₙHₘ + (n + m/4)O₂ → nCO₂ + (m/2)H₂O. Ví dụ propan C₃H₈ + 5O₂ → 3CO₂ + 4H₂O; etin C₂H₂ có M = 26 g/mol, hàm lượng cacbon 92,31% nên cháy cho ngọn lửa rất sáng, nhiều muội nếu thiếu oxi.</div>
+</div><footer>Bài Giảng Tương Tác · Hóa học 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var DAY=[
+ {ten:'Ankan',h:function(n){return 2*n+2},ct:'CₙH₂ₙ₊₂',lienKet:1,
+  names:['metan','etan','propan','butan','pentan','hexan'],
+  tinhChat:'chỉ có liên kết đơn C–C và C–H, đặc trưng là <b>phản ứng thế</b> với halogen (Cl₂, ánh sáng); <b>không</b> làm mất màu nước brom.'},
+ {ten:'Anken',h:function(n){return 2*n},ct:'CₙH₂ₙ',lienKet:2,
+  names:[null,'eten (etilen)','propen (propilen)','but-1-en','pent-1-en','hex-1-en'],
+  tinhChat:'có một liên kết đôi C=C, đặc trưng là <b>phản ứng cộng</b> (H₂, Br₂, HX) và trùng hợp; <b>làm mất màu nước brom</b>, cộng tối đa <b>1 mol Br₂</b>/mol chất.'},
+ {ten:'Ankin',h:function(n){return 2*n-2},ct:'CₙH₂ₙ₋₂',lienKet:3,
+  names:[null,'etin (axetilen)','propin','but-1-in','pent-1-in','hex-1-in'],
+  tinhChat:'có một liên kết ba C≡C, đặc trưng là <b>phản ứng cộng</b>; <b>làm mất màu nước brom</b>, cộng tối đa <b>2 mol Br₂</b>/mol chất. Ank-1-in còn có phản ứng thế H linh động với AgNO₃/NH₃.'}
+];
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',').replace('-','−');}
+function fmtSo(v){return (Math.round(v*100)/100).toString().replace('.',',');}
+function sub(s){return (''+s).replace(/0/g,'₀').replace(/1/g,'₁').replace(/2/g,'₂').replace(/3/g,'₃')
+ .replace(/4/g,'₄').replace(/5/g,'₅').replace(/6/g,'₆').replace(/7/g,'₇').replace(/8/g,'₈')
+ .replace(/9/g,'₉');}
+function ve(){var d=+$('day').value,D=DAY[d],n=+$('n').value;
+if(d>0&&n<2){n=2;$('n').value=2;}
+var h=D.h(n),M=12*n+h,phanTramC=12*n/M*100,o2=n+h/4;
+var ct='C'+(n>1?sub(n):'')+'H'+sub(h),ten=D.names[n-1];
+$('vn').textContent=n;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+// H gắn trên từng C: C đầu/cuối và C trong mạch; C1-C2 là liên kết bội ở anken/ankin
+var hTren=[];
+for(var i=0;i<n;i++){var bac=0;
+ if(i>0)bac+=(i===1?D.lienKet:1);
+ if(i<n-1)bac+=(i===0?D.lienKet:1);
+ hTren.push(4-bac);}
+var gap=n>1?Math.min(104,460/(n-1)):0,x0=n>1?(W-gap*(n-1))/2:W/2,y0=215,R=27;
+var xs=[];for(i=0;i<n;i++)xs.push(x0+i*gap);
+// liên kết C-C (1/2/3 vạch)
+for(i=0;i<n-1;i++){var bacLK=(i===0?D.lienKet:1);
+ g.strokeStyle=bacLK>1?'#dc2626':'#47687d';g.lineWidth=4;
+ var offs=bacLK===1?[0]:bacLK===2?[-7,7]:[-11,0,11];
+ offs.forEach(function(o){g.beginPath();g.moveTo(xs[i]+R*0.75,y0+o);g.lineTo(xs[i+1]-R*0.75,y0+o);g.stroke();});}
+// nguyên tử C + H xung quanh
+for(i=0;i<n;i++){var x=xs[i];
+ // H: phía trên/dưới xen kẽ, thêm trái/phải cho C đầu
+ var viTri=[];
+ if(hTren[i]>=1)viTri.push([x,y0-72]);
+ if(hTren[i]>=2)viTri.push([x,y0+72]);
+ if(hTren[i]>=3)viTri.push([i===0?x-54:x+54,y0-50]);
+ if(hTren[i]>=4)viTri.push([x-48,y0-56]);
+ viTri.forEach(function(p){g.strokeStyle='#94a3b8';g.lineWidth=2.5;
+  g.beginPath();g.moveTo(x,y0);g.lineTo(p[0],p[1]);g.stroke();
+  g.fillStyle='#e0f2fe';g.beginPath();g.arc(p[0],p[1],17,0,7);g.fill();
+  g.strokeStyle='#7dd3fc';g.lineWidth=2;g.stroke();
+  g.fillStyle='#075985';g.font='bold 15px system-ui';g.textAlign='center';g.fillText('H',p[0],p[1]+5);});
+ g.fillStyle='#0d9488';g.beginPath();g.arc(x,y0,R,0,7);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=3;g.stroke();
+ g.fillStyle='#fff';g.font='bold 19px system-ui';g.textAlign='center';g.fillText('C',x,y0+7);}
+g.fillStyle='#075985';g.font='bold 17px system-ui';g.textAlign='center';
+g.fillText(ten.charAt(0).toUpperCase()+ten.slice(1)+' — '+ct+' ('+D.ten.toLowerCase()+', '+D.ct+')',W/2,44);
+g.fillStyle='#47687d';g.font='15px system-ui';
+g.fillText(D.lienKet===1?'Mọi liên kết C–C đều là liên kết đơn':
+ D.lienKet===2?'Liên kết đôi C=C (đỏ) là trung tâm phản ứng cộng':
+ 'Liên kết ba C≡C (đỏ) là trung tâm phản ứng cộng',W/2,72);
+g.fillText('Cấu tạo mạch thẳng (đồng phân mạch nhánh chưa xét ở đây)',W/2,H-24);
+$('fx').textContent=ct+' · M = '+M+' g/mol · %C = '+fmt(phanTramC)+'%';
+$('info').innerHTML='<p><b>'+ten+'</b> thuộc dãy '+D.ten.toLowerCase()+' '+D.ct+', '+D.tinhChat+'</p>'
++'<p>Đốt cháy hoàn toàn: <b>'+ct+' + '+fmtSo(o2)+'O₂ → '+n+'CO₂ + '+fmtSo(h/2)+'H₂O</b> '
++'(1 mol '+ten+' cần '+fmtSo(o2)+' mol O₂, tạo '+n+' mol CO₂ và '+fmtSo(h/2)+' mol H₂O).</p>';
+window.__state={day:d,n:n,h:h,M:M,phanTramC:phanTramC,o2:o2,ct:ct,ten:ten};}
+['day','n'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){$('day').value='0';$('n').value='3';ve();var s=window.__state; // propan C3H8 M44 O2=5
+var ok1=s.ct==='C₃H₈'&&s.M===44&&Math.abs(s.o2-5)<1e-9;
+$('day').value='2';$('n').value='2';ve();var s2=window.__state; // etin C2H2 M26 %C 92,31 O2 2,5
+var ok2=s2.ct==='C₂H₂'&&s2.M===26&&Math.abs(s2.phanTramC-92.3077)<0.01&&Math.abs(s2.o2-2.5)<1e-9;
+$('day').value='1';$('n').value='2';ve();var s3=window.__state; // eten C2H4 M28
+var ok3=s3.ct==='C₂H₄'&&s3.M===28;
+$('day').value='0';$('n').value='2';ve();
+document.title='TEST '+(ok1&&ok2&&ok3?'OK':'FAIL')+' '+s.ct+' M='+s.M+' O2='+s.o2+' | '+s2.ct+' %C='+s2.phanTramC;}
+</script></body></html>
