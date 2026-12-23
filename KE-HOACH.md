@@ -104,3 +104,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Vật lí 11: Điện trường & cường độ điện trường — dien-truong.html (kéo Q/r/q, đường sức ra/vào, vectơ E/F, E=k|Q|/r²; kiểm chứng Python: Q=4 µC, r=0,3 m → E=4,0×10⁵ V/m, F(q=1 µC)=0,40 N, r gấp đôi E giảm 4 lần còn 1,0×10⁵; kiểm tra nhanh 2 câu)
 - [x] Hóa 11: Hiđrocacbon ankan–anken–ankin — hidrocacbon.html (chọn dãy + n=1–6, cấu tạo mạch thẳng liên kết đơn/đôi/ba, thế/cộng, nước brom, đốt cháy; kiểm chứng Python: propan C₃H₈ M=44 cần 5 mol O₂, etin C₂H₂ M=26 %C=92,31% cần 2,5 mol O₂; kiểm tra nhanh 2 câu)
 - Trang chủ: 41 thẻ bài giảng.
+
+Đợt 23/12/2026 tối (lịch tự động):
+- [x] Toán 11: Giới hạn hàm số — gioi-han.html (3 hàm: (x²−1)/(x−1)→2 điểm khuyết, (√(x+3)−2)/(x−1)→1/4 nhân liên hợp, (2x+1)/(x−3)→2 tiệm cận ngang; kéo x tiến sát, bảng giá trị hai phía; kiểm chứng SymPy cả 3 giới hạn; kiểm tra nhanh 2 câu)
+- [x] Vật lí 10: Mômen lực & cân bằng vật rắn — momen-luc.html (bập bênh, kéo F₁/d₁/F₂/d₂/góc θ, M=F·d·sinθ, gợi ý F₂ cân bằng; kiểm chứng Python: 20 N×0,4 m=8 N·m, 30 N×0,5 m×sin30°=7,5 N·m, cân bằng 20×0,3=12×0,5=6 N·m; kiểm tra nhanh 2 câu)
+- Trang chủ: 43 thẻ bài giảng.

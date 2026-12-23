@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giới hạn hàm số — Toán 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{background:#e0f2fe}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#toan-11">← Trang chủ</a>
+<h1>Giới hạn hàm số</h1><p>Toán 11 · Giới hạn trả lời câu hỏi: khi <b>x tiến gần tới một điểm</b> (nhưng không nhất thiết bằng điểm đó) thì <b>f(x) tiến gần tới số nào</b>? Kéo thanh trượt cho x tiến sát điểm xét và nhìn giá trị f(x) “bám” về giới hạn — kể cả khi hàm không xác định tại chính điểm đó.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Khảo sát</h2>
+<label>Chọn hàm số</label>
+<select id="ham" style="width:100%;min-height:44px;font-size:16px">
+<option value="0">f(x) = (x² − 1)/(x − 1), x → 1</option>
+<option value="1">f(x) = (√(x + 3) − 2)/(x − 1), x → 1</option>
+<option value="2">f(x) = (2x + 1)/(x − 3), x → +∞</option>
+</select>
+<label id="labx">x tiến tới điểm xét, khoảng cách |x − 1| = <span id="vh"></span></label>
+<input type="range" id="h" min="0" max="100" step="1" value="30">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) lim<sub>x→1</sub> (x² − 1)/(x − 1) bằng:</p>
+<button data-q="1" data-ok="0">không tồn tại vì mẫu bằng 0</button><button data-q="1" data-ok="1">2</button><button data-q="1" data-ok="0">0</button>
+<p>2) lim<sub>x→+∞</sub> (2x + 1)/(x − 3) bằng:</p>
+<button data-q="2" data-ok="0">+∞</button><button data-q="2" data-ok="0">1</button><button data-q="2" data-ok="1">2</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> giới hạn chỉ quan tâm giá trị của f(x) khi x <i>gần</i> điểm xét, không cần f xác định tại điểm đó. (x² − 1)/(x − 1) = x + 1 với mọi x ≠ 1 nên khi x → 1, f(x) → 2 — đồ thị là đường thẳng y = x + 1 khuyết một điểm (1; 2). Với dạng 0/0, hãy rút gọn (phân tích nhân tử, nhân liên hợp) trước khi thay số. Khi x → +∞ với phân thức, chia cả tử và mẫu cho lũy thừa cao nhất của x: (2x + 1)/(x − 3) = (2 + 1/x)/(1 − 3/x) → 2/1 = 2, đồ thị nhận đường thẳng y = 2 làm <b>tiệm cận ngang</b>.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(v,d){return v.toFixed(d===undefined?4:d).replace('.',',').replace('-','−');}
+var HAMS=[
+ {ten:'(x² − 1)/(x − 1)',diem:1,lim:2,f:function(x){return (x*x-1)/(x-1);},
+  rut:'Với x ≠ 1: (x² − 1)/(x − 1) = (x − 1)(x + 1)/(x − 1) = x + 1 → 1 + 1 = <b>2</b>. Hàm không xác định tại x = 1 nhưng giới hạn vẫn tồn tại.',
+  x0:-1,x1:3,y0:-1,y1:5},
+ {ten:'(√(x + 3) − 2)/(x − 1)',diem:1,lim:0.25,f:function(x){return (Math.sqrt(x+3)-2)/(x-1);},
+  rut:'Nhân liên hợp: (√(x+3) − 2)/(x − 1) = (x − 1)/[(x − 1)(√(x+3) + 2)] = 1/(√(x+3) + 2) → 1/(2 + 2) = <b>1/4 = 0,25</b>.',
+  x0:-2.9,x1:6,y0:-0.6,y1:1.4},
+ {ten:'(2x + 1)/(x − 3)',diem:Infinity,lim:2,f:function(x){return (2*x+1)/(x-3);},
+  rut:'Chia tử và mẫu cho x: (2 + 1/x)/(1 − 3/x). Khi x → +∞, 1/x → 0 và 3/x → 0 nên f(x) → 2/1 = <b>2</b>. Đường thẳng y = 2 là tiệm cận ngang.',
+  x0:-4,x1:24,y0:-2,y1:8}
+];
+function ve(){var H=HAMS[+$('ham').value],t=+$('h').value/100; // t: 0 xa -> 1 sat
+var x,xTrai,xPhai;
+if(H.diem===Infinity){x=4+Math.pow(10,3*t);xTrai=x;xPhai=x;
+ $('labx').innerHTML='x = <span id="vh">'+fmt(x,1)+'</span> (kéo sang phải: x → +∞)';}
+else{var d=Math.pow(10,-0.3-3.2*t); // 0,5 -> 0,0003
+ xTrai=H.diem-d;xPhai=H.diem+d;x=xPhai;
+ $('labx').innerHTML='Khoảng cách tới điểm xét |x − '+H.diem+'| = <span id="vh">'+fmt(d,4)+'</span>';}
+var fx=H.f(x),fT=H.f(xTrai),fP=H.f(xPhai);
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,Hh=cv.height;g.clearRect(0,0,W,Hh);
+var L=52,R=W-18,T=30,B=Hh-44;
+function X(v){return L+(v-H.x0)/(H.x1-H.x0)*(R-L);}
+function Y(v){return B-(v-H.y0)/(H.y1-H.y0)*(B-T);}
+// luoi + truc
+g.strokeStyle='#e2e8f0';g.lineWidth=1;g.fillStyle='#47687d';g.font='12px system-ui';g.textAlign='center';
+var buocX=(H.x1-H.x0)>15?4:1;
+for(var gx=Math.ceil(H.x0);gx<=H.x1;gx+=buocX){g.beginPath();g.moveTo(X(gx),T);g.lineTo(X(gx),B);g.stroke();
+ if(gx!==0&&X(gx)<R-14)g.fillText((''+gx).replace('-','−'),X(gx),B+16);}
+var buocY=(H.y1-H.y0)>5?2:0.5;
+g.textAlign='right';
+for(var gy=Math.ceil(H.y0/buocY)*buocY;gy<=H.y1;gy+=buocY){g.beginPath();g.moveTo(L,Y(gy));g.lineTo(R,Y(gy));g.stroke();
+ if(Math.abs(gy)>1e-9)g.fillText(fmt(gy,gy%1?1:0),L-6,Y(gy)+4);}
+g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+if(H.x0<0&&H.x1>0){g.beginPath();g.moveTo(X(0),T);g.lineTo(X(0),B);g.stroke();}
+if(H.y0<0&&H.y1>0){g.beginPath();g.moveTo(L,Y(0));g.lineTo(R,Y(0));g.stroke();}
+g.fillStyle='#47687d';g.font='bold 13px system-ui';g.textAlign='right';g.fillText('x',R-4,B+16);
+g.textAlign='left';g.fillText('y',L-16,T-8);
+// duong gioi han / tiem can ngang
+g.strokeStyle='#0d9488';g.lineWidth=2;g.setLineDash([7,5]);
+g.beginPath();g.moveTo(L,Y(H.lim));g.lineTo(R,Y(H.lim));g.stroke();g.setLineDash([]);
+g.fillStyle='#0d9488';g.font='bold 13px system-ui';
+g.fillText(H.diem===Infinity?'tiệm cận ngang y = 2':'giới hạn L = '+fmt(H.lim,2),L+8,Y(H.lim)-8);
+// do thi
+g.strokeStyle='#2563eb';g.lineWidth=3;g.beginPath();var bat=false;
+for(var px=L;px<=R;px++){var xv=H.x0+(px-L)/(R-L)*(H.x1-H.x0);var yv=H.f(xv);
+ if(!isFinite(yv)||yv<H.y0-1||yv>H.y1+1){bat=false;continue;}
+ if(!bat){g.moveTo(px,Y(yv));bat=true;}else g.lineTo(px,Y(yv));}
+g.stroke();
+// diem khuyet tai diem xet
+if(H.diem!==Infinity){g.fillStyle='#fff';g.strokeStyle='#dc2626';g.lineWidth=2.5;
+ g.beginPath();g.arc(X(H.diem),Y(H.lim),7,0,7);g.fill();g.stroke();
+ g.fillStyle='#dc2626';g.font='bold 13px system-ui';g.textAlign='left';
+ g.fillText('điểm khuyết ('+H.diem+'; '+fmt(H.lim,2)+')',X(H.diem)+12,Y(H.lim)+22);}
+// diem dang xet
+function cham(xv,yv,mau,nhan,dx){if(xv<H.x0||xv>H.x1||yv<H.y0||yv>H.y1)return;
+ g.strokeStyle=mau;g.lineWidth=1.5;g.setLineDash([4,4]);
+ g.beginPath();g.moveTo(X(xv),B);g.lineTo(X(xv),Y(yv));g.lineTo(L,Y(yv));g.stroke();g.setLineDash([]);
+ g.fillStyle=mau;g.beginPath();g.arc(X(xv),Y(yv),6,0,7);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+ g.font='bold 13px system-ui';g.textAlign='center';g.fillStyle=mau;
+ g.fillText(nhan,Math.max(L+30,Math.min(R-30,X(xv)+(dx||0))),Y(yv)-14);}
+if(H.diem===Infinity)cham(x,fx,'#dc2626','x = '+fmt(x,0));
+else{cham(xTrai,fT,'#7c3aed','x → '+H.diem+'⁻',-34);cham(xPhai,fP,'#dc2626','x → '+H.diem+'⁺',34);}
+$('fx').textContent='f(x) = '+fmt(fx)+'  →  giới hạn L = '+fmt(H.lim,2);
+var bang;
+if(H.diem===Infinity){bang='<table><tr><th>x</th><th>10</th><th>100</th><th>1 000</th><th>10 000</th></tr><tr><td>f(x)</td>'
+ +[10,100,1000,10000].map(function(v){return '<td>'+fmt(H.f(v))+'</td>';}).join('')+'</tr></table>';}
+else{var ds=[0.1,0.01,0.001];
+ bang='<table><tr><th>x</th>'+ds.map(function(d){return '<td>'+fmt(H.diem-d,3)+'</td>';}).join('')
+ +ds.slice().reverse().map(function(d){return '<td>'+fmt(H.diem+d,3)+'</td>';}).join('')+'</tr>'
+ +'<tr><th>f(x)</th>'+ds.map(function(d){return '<td>'+fmt(H.f(H.diem-d))+'</td>';}).join('')
+ +ds.slice().reverse().map(function(d){return '<td>'+fmt(H.f(H.diem+d))+'</td>';}).join('')+'</tr></table>';}
+$('info').innerHTML='<p>'+H.rut+'</p>'+bang
+ +'<p>Hiện tại: '+(H.diem===Infinity?'x = '+fmt(x,1)+', f(x) = <b>'+fmt(fx)+'</b> — càng kéo, f(x) càng sát 2 từ phía trên.'
+ :'f('+fmt(xTrai)+') = <b>'+fmt(fT)+'</b> (trái) và f('+fmt(xPhai)+') = <b>'+fmt(fP)+'</b> (phải) — hai phía cùng tiến về <b>'+fmt(H.lim,2)+'</b>.')+'</p>';
+window.__state={ham:+$('ham').value,x:x,fx:fx,lim:H.lim,fTrai:fT,fPhai:fP};}
+['ham','h'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+$('ham').value='0';$('h').value='100';ve();ok.push(Math.abs(window.__state.fx-2)<0.01&&Math.abs(window.__state.lim-2)<1e-9);
+$('ham').value='1';ve();ok.push(Math.abs(window.__state.fx-0.25)<0.01);
+$('ham').value='2';ve();ok.push(Math.abs(window.__state.fx-2)<0.01&&window.__state.x>1000);
+$('ham').value='0';$('h').value='30';ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>
