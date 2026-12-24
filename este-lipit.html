@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Este – lipit — Hóa học 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{background:#e0f2fe}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#hoa-12">← Trang chủ</a>
+<h1>Este – lipit</h1><p>Hóa học 12 · Este có nhóm chức <b>–COO–</b> nối gốc axit <b>R</b> với gốc ancol <b>R′</b>: <b>R–COO–R′</b>. Chọn một este, xem cấu tạo, khối lượng mol, rồi kéo khối lượng mẫu để tính sản phẩm <b>thủy phân</b> (môi trường axit, thuận nghịch) và <b>xà phòng hóa</b> (môi trường kiềm, một chiều). Chất béo như tristearin là <b>trieste của glixerol</b>.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Khảo sát este</h2>
+<label>Chọn este</label>
+<select id="este" style="width:100%;min-height:44px;font-size:16px">
+<option value="0">Metyl axetat — CH₃COOCH₃ (mùi thơm)</option>
+<option value="1" selected>Etyl axetat — CH₃COOC₂H₅ (dung môi, mùi quả)</option>
+<option value="2">Etyl propionat — C₂H₅COOC₂H₅ (mùi dứa)</option>
+<option value="3">Metyl benzoat — C₆H₅COOCH₃ (mùi hoa)</option>
+<option value="4">Tristearin — (C₁₇H₃₅COO)₃C₃H₅ (chất béo rắn)</option>
+</select>
+<label>Khối lượng este đem thủy phân: <span id="vm"></span> gam</label>
+<input type="range" id="m" min="1" max="200" step="1" value="44">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Xà phòng hóa etyl axetat bằng NaOH thu được:</p>
+<button data-q="1" data-ok="0">CH₃COOH và C₂H₅OH</button><button data-q="1" data-ok="1">CH₃COONa và C₂H₅OH</button><button data-q="1" data-ok="0">CH₃COONa và CH₃OH</button>
+<p>2) Thủy phân hoàn toàn 890 gam tristearin (M = 890) bằng NaOH thu được glixerol:</p>
+<button data-q="2" data-ok="0">46 gam</button><button data-q="2" data-ok="1">92 gam</button><button data-q="2" data-ok="0">276 gam</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> este no, đơn chức, mạch hở có công thức chung <b>C<sub>n</sub>H<sub>2n</sub>O₂</b> (n ≥ 2) — etyl axetat C₄H₈O₂, M = 88 g/mol. <b>Thủy phân trong axit</b> là phản ứng thuận nghịch cho axit cacboxylic + ancol; <b>xà phòng hóa trong kiềm</b> xảy ra một chiều cho muối cacboxylat + ancol, đó là cách sản xuất xà phòng từ chất béo: (C₁₇H₃₅COO)₃C₃H₅ + 3NaOH → C₃H₅(OH)₃ + 3C₁₇H₃₅COONa. Este nhẹ hơn nước, ít tan, thường có mùi thơm dễ chịu nên dùng làm hương liệu và dung môi.</div>
+</div><footer>Bài Giảng Tương Tác · Hóa học 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',').replace('-','−');}
+var ESTE=[
+ {ten:'Metyl axetat',ct:'CH₃COOCH₃',pt:'C₃H₆O₂',R:'CH₃',Rp:'CH₃',M:74,axit:'CH₃COOH',Mh:60,ancol:'CH₃OH',Ma:32,muoi:'CH₃COONa',Mm:82,beo:false},
+ {ten:'Etyl axetat',ct:'CH₃COOC₂H₅',pt:'C₄H₈O₂',R:'CH₃',Rp:'C₂H₅',M:88,axit:'CH₃COOH',Mh:60,ancol:'C₂H₅OH',Ma:46,muoi:'CH₃COONa',Mm:82,beo:false},
+ {ten:'Etyl propionat',ct:'C₂H₅COOC₂H₅',pt:'C₅H₁₀O₂',R:'C₂H₅',Rp:'C₂H₅',M:102,axit:'C₂H₅COOH',Mh:74,ancol:'C₂H₅OH',Ma:46,muoi:'C₂H₅COONa',Mm:96,beo:false},
+ {ten:'Metyl benzoat',ct:'C₆H₅COOCH₃',pt:'C₈H₈O₂',R:'C₆H₅',Rp:'CH₃',M:136,axit:'C₆H₅COOH',Mh:122,ancol:'CH₃OH',Ma:32,muoi:'C₆H₅COONa',Mm:144,beo:false},
+ {ten:'Tristearin',ct:'(C₁₇H₃₅COO)₃C₃H₅',pt:'C₅₇H₁₁₀O₆',R:'C₁₇H₃₅',Rp:'glixerol',M:890,axit:'C₁₇H₃₅COOH',Mh:284,ancol:'C₃H₅(OH)₃',Ma:92,muoi:'C₁₇H₃₅COONa',Mm:306,beo:true}
+];
+function hop(g,x,y,w,h,chu,mau,chuMau){g.fillStyle=mau;g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+ g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,12);else g.rect(x,y,w,h);g.fill();g.stroke();
+ g.fillStyle=chuMau||'#0c2d42';g.font='bold 17px system-ui';g.textAlign='center';g.textBaseline='middle';
+ g.fillText(chu,x+w/2,y+h/2);g.textBaseline='alphabetic';}
+function ve(){var E=ESTE[+$('este').value],m=+$('m').value/5; // 0,2 -> 40 gam; tristearin nhan 22,25 o duoi
+if(E.beo)m=+$('m').value*4.45; // 4,45 -> 890 gam
+$('vm').textContent=fmt(m,m%1?1:0);
+var n=m/E.M,heSo=E.beo?3:1;
+var mAxit=n*heSo*E.Mh,mAncol=n*E.Ma,mMuoi=n*heSo*E.Mm,mNaOH=n*heSo*40;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+g.fillStyle='#0369a1';g.font='bold 21px system-ui';g.textAlign='center';
+g.fillText(E.ten+'  ·  '+E.pt,W/2,44);
+g.fillStyle='#47687d';g.font='16px system-ui';
+g.fillText(E.ct+'   ·   M = '+E.M+' g/mol   ·   %O = '+fmt((E.beo?96:32)/E.M*100,1)+'%',W/2,72);
+if(!E.beo){
+ // R - C(=O) - O - R'
+ var y=215;
+ hop(g,40,y,110,64,'R = '+E.R,'#dbeafe');
+ g.strokeStyle='#334155';g.lineWidth=3;g.beginPath();g.moveTo(150,y+32);g.lineTo(185,y+32);g.stroke();
+ hop(g,185,y,74,64,'C','#fef3c7');
+ g.beginPath();g.moveTo(212,y);g.lineTo(212,y-44);g.moveTo(232,y);g.lineTo(232,y-44);g.stroke();
+ hop(g,192,y-108,60,56,'O','#fee2e2');
+ g.beginPath();g.moveTo(259,y+32);g.lineTo(294,y+32);g.stroke();
+ hop(g,294,y,64,64,'O','#fee2e2');
+ g.beginPath();g.moveTo(358,y+32);g.lineTo(393,y+32);g.stroke();
+ hop(g,393,y,140,64,"R′ = "+E.Rp,'#d1fae5');
+ g.fillStyle='#dc2626';g.font='bold 15px system-ui';g.textAlign='center';
+ g.fillText('nhóm chức este –COO–',272,y+96);
+ g.strokeStyle='#dc2626';g.lineWidth=2;g.setLineDash([5,4]);
+ g.strokeRect(180,y-114,184,184);g.setLineDash([]);
+ g.fillStyle='#47687d';g.font='15px system-ui';
+ g.fillText('gốc axit',95,y+96);g.fillText('gốc ancol',463,y+96);
+}else{
+ // 3 mach axit beo + khung glixerol
+ for(var i=0;i<3;i++){var yy=120+i*86;
+  hop(g,40,yy,210,58,'C₁₇H₃₅–COO–','#dbeafe');
+  g.strokeStyle='#334155';g.lineWidth=3;g.beginPath();g.moveTo(250,yy+29);g.lineTo(320,yy+29);g.stroke();
+  hop(g,320,yy,86,58,'CH'+(i===1?'':'₂'),'#d1fae5');}
+ g.fillStyle='#dc2626';g.font='bold 15px system-ui';g.textAlign='center';
+ g.fillText('3 gốc axit béo stearic',145,120+3*86+6);
+ g.fillText('khung glixerol',363,120+3*86+6);
+ g.fillStyle='#47687d';g.font='15px system-ui';
+ g.fillText('chất béo = trieste của glixerol với axit béo',W/2,120+3*86+34);
+}
+g.fillStyle='#0d9488';g.font='bold 16px system-ui';g.textAlign='center';
+g.fillText(fmt(m,m%1?1:0)+' gam  =  '+fmt(n,3)+' mol este',W/2,H-24);
+$('fx').textContent=E.ct+'  ·  M = '+E.M+' g/mol  ·  n = '+fmt(n,3)+' mol';
+var ptAxit=E.beo?' (C₁₇H₃₅COO)₃C₃H₅ + 3H₂O ⇌ 3C₁₇H₃₅COOH + C₃H₅(OH)₃'
+ :' '+E.ct+' + H₂O ⇌ '+E.axit+' + '+E.ancol;
+var ptKiem=E.beo?' (C₁₇H₃₅COO)₃C₃H₅ + 3NaOH → C₃H₅(OH)₃ + 3C₁₇H₃₅COONa'
+ :' '+E.ct+' + NaOH → '+E.muoi+' + '+E.ancol;
+$('info').innerHTML='<p><b>Thủy phân (axit, H⁺, t°):</b>'+ptAxit+'<br>Thu được tối đa <b>'+fmt(mAxit,1)+' gam '+E.axit+'</b> và <b>'+fmt(mAncol,1)+' gam '+E.ancol+'</b>.</p>'
+ +'<p><b>Xà phòng hóa (NaOH, t°):</b>'+ptKiem+'<br>Cần <b>'+fmt(mNaOH,1)+' gam NaOH</b>, thu được <b>'+fmt(mMuoi,1)+' gam '+E.muoi+'</b>'+(E.beo?' (xà phòng)':'')+' và <b>'+fmt(mAncol,1)+' gam '+E.ancol+'</b>.</p>'
+ +'<table><tr><th>Chất</th><th>'+E.axit+'</th><th>'+E.muoi+'</th><th>'+E.ancol+'</th><th>NaOH cần</th></tr>'
+ +'<tr><td>Khối lượng (gam)</td><td>'+fmt(mAxit,1)+'</td><td>'+fmt(mMuoi,1)+'</td><td>'+fmt(mAncol,1)+'</td><td>'+fmt(mNaOH,1)+'</td></tr></table>';
+window.__state={este:+$('este').value,m:m,n:n,mAxit:mAxit,mAncol:mAncol,mMuoi:mMuoi,mNaOH:mNaOH,M:E.M};}
+['este','m'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+$('este').value='1';$('m').value='44';ve(); // 8,8 gam etyl axetat = 0,1 mol
+ok.push(Math.abs(window.__state.n-0.1)<1e-9&&Math.abs(window.__state.mAxit-6)<1e-9&&Math.abs(window.__state.mAncol-4.6)<1e-9);
+$('este').value='4';$('m').value='200';ve(); // 890 gam tristearin = 1 mol
+ok.push(Math.abs(window.__state.n-1)<1e-9&&Math.abs(window.__state.mAncol-92)<1e-9&&Math.abs(window.__state.mMuoi-918)<1e-9&&Math.abs(window.__state.mNaOH-120)<1e-9);
+$('este').value='1';$('m').value='44';ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

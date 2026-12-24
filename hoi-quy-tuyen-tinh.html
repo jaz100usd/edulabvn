@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hồi quy tuyến tính — Tin học 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{background:#e0f2fe}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#tin-12">← Trang chủ</a>
+<h1>Học máy: hồi quy tuyến tính</h1><p>Tin học 12 · Máy học từ dữ liệu: 6 học sinh ôn tập <b>x giờ/tuần</b> đạt điểm kiểm tra <b>y</b>. Hãy kéo hệ số <b>a</b> và <b>b</b> của đường thẳng <b>ŷ = a·x + b</b> để đường “khớp” các điểm nhất — máy đo độ khớp bằng <b>tổng bình phương sai số (SSE)</b>, càng nhỏ càng tốt. Rồi bấm nút để máy tự tìm đường tốt nhất.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Huấn luyện mô hình</h2>
+<label>Hệ số góc a = <span id="va"></span></label>
+<input type="range" id="a" min="0" max="200" step="1" value="50">
+<label>Hệ số tự do b = <span id="vb"></span></label>
+<input type="range" id="b" min="0" max="600" step="1" value="400">
+<button id="best" type="button">🤖 Máy học: tìm đường tốt nhất</button>
+<label>Dự đoán cho học sinh ôn x = <span id="vx"></span> giờ/tuần</label>
+<input type="range" id="xn" min="0" max="80" step="1" value="60">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Trong hồi quy tuyến tính, máy chọn a và b sao cho:</p>
+<button data-q="1" data-ok="0">đường thẳng đi qua mọi điểm dữ liệu</button><button data-q="1" data-ok="1">tổng bình phương sai số SSE nhỏ nhất</button><button data-q="1" data-ok="0">hệ số góc a lớn nhất</button>
+<p>2) Với mô hình tốt nhất ŷ = 1,2x + 2,8, học sinh ôn 5 giờ/tuần được dự đoán:</p>
+<button data-q="2" data-ok="0">7,8 điểm</button><button data-q="2" data-ok="1">8,8 điểm</button><button data-q="2" data-ok="0">9,0 điểm</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> đây là <b>học có giám sát</b> — dữ liệu huấn luyện đã có đáp án (điểm y thật), máy điều chỉnh a, b để sai số trên dữ liệu đó nhỏ nhất (phương pháp <b>bình phương tối thiểu</b>). Với 6 điểm trên, đường tốt nhất là <b>ŷ = 1,2x + 2,8</b> với SSE = 0,80 — không đường thẳng nào khớp hơn, nhưng cũng không đi qua hết các điểm vì dữ liệu thật luôn có nhiễu. Dự đoán ngoài khoảng dữ liệu đã học (x &gt; 6 giờ) là <b>ngoại suy</b>, càng xa càng kém tin cậy: mô hình cho 11,2 điểm ở x = 7 trong khi điểm tối đa là 10 — mô hình đơn giản không biết giới hạn đó, người dùng phải tự nhận xét.</div>
+</div><footer>Bài Giảng Tương Tác · Tin học 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',').replace('-','−');}
+var PTS=[[1,4],[2,5],[3,7],[4,7],[5,9],[6,10]];
+function sse(a,b){var s=0;PTS.forEach(function(p){var e=p[1]-(a*p[0]+b);s+=e*e;});return s;}
+var BEST={a:1.2,b:2.8,sse:sse(1.2,2.8)};
+function ve(){var a=+$('a').value/100,b=+$('b').value/100,xn=+$('xn').value/10;
+$('va').textContent=fmt(a);$('vb').textContent=fmt(b);$('vx').textContent=fmt(xn,1);
+var S=sse(a,b),pred=a*xn+b;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var L=52,R=W-18,T=30,B=H-44,x0=0,x1=8,y0=0,y1=12;
+function X(v){return L+(v-x0)/(x1-x0)*(R-L);}
+function Y(v){return B-(v-y0)/(y1-y0)*(B-T);}
+g.strokeStyle='#e2e8f0';g.lineWidth=1;g.fillStyle='#47687d';g.font='12px system-ui';g.textAlign='center';
+for(var gx=0;gx<=8;gx++){g.beginPath();g.moveTo(X(gx),T);g.lineTo(X(gx),B);g.stroke();g.fillText(gx,X(gx),B+16);}
+g.textAlign='right';
+for(var gy=0;gy<=12;gy+=2){g.beginPath();g.moveTo(L,Y(gy));g.lineTo(R,Y(gy));g.stroke();g.fillText(gy,L-6,Y(gy)+4);}
+g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+g.beginPath();g.moveTo(X(0),T);g.lineTo(X(0),B);g.stroke();
+g.beginPath();g.moveTo(L,Y(0));g.lineTo(R,Y(0));g.stroke();
+g.fillStyle='#47687d';g.font='bold 13px system-ui';g.textAlign='right';g.fillText('giờ ôn x',R-4,B+34);
+g.textAlign='left';g.fillText('điểm y',L-16,T-8);
+// vung ngoai suy
+g.fillStyle='rgba(245,158,11,.10)';g.fillRect(X(6),T,X(8)-X(6),B-T);
+g.fillStyle='#b45309';g.font='bold 12px system-ui';g.textAlign='center';
+g.fillText('ngoại suy',X(7),B-10);
+// duong tot nhat (tham chieu)
+g.strokeStyle='#0d9488';g.lineWidth=2;g.setLineDash([7,5]);
+g.beginPath();g.moveTo(X(0),Y(BEST.b));g.lineTo(X(8),Y(Math.min(12,BEST.a*8+BEST.b)));g.stroke();g.setLineDash([]);
+g.fillStyle='#0d9488';g.textAlign='left';g.fillText('đường tốt nhất ŷ = 1,2x + 2,8',L+8,Y(BEST.b)-10);
+// sai so tung diem
+g.strokeStyle='#f59e0b';g.lineWidth=2;g.setLineDash([3,3]);
+PTS.forEach(function(p){g.beginPath();g.moveTo(X(p[0]),Y(p[1]));g.lineTo(X(p[0]),Y(a*p[0]+b));g.stroke();});
+g.setLineDash([]);
+// duong dang chon
+g.strokeStyle='#2563eb';g.lineWidth=3;g.beginPath();
+g.moveTo(X(0),Y(Math.max(0,Math.min(12,b))));
+g.lineTo(X(8),Y(Math.max(0,Math.min(12,a*8+b))));g.stroke();
+// diem du lieu
+PTS.forEach(function(p){g.fillStyle='#dc2626';g.beginPath();g.arc(X(p[0]),Y(p[1]),7,0,7);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+ g.fillStyle='#7f1d1d';g.font='bold 12px system-ui';g.textAlign='center';
+ g.fillText('('+p[0]+'; '+p[1]+')',X(p[0]),Y(p[1])-13);});
+// diem du doan
+if(pred>=0&&pred<=12){g.fillStyle='#7c3aed';g.beginPath();g.arc(X(xn),Y(pred),8,0,7);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();
+ g.font='bold 13px system-ui';g.textAlign='center';
+ g.fillText('dự đoán '+fmt(pred,1),Math.max(L+44,Math.min(R-44,X(xn))),Y(pred)-16);}
+$('fx').textContent='ŷ = '+fmt(a)+'x + '+fmt(b)+'  ·  SSE = '+fmt(S);
+var bang='<table><tr><th>x (giờ)</th>'+PTS.map(function(p){return '<td>'+p[0]+'</td>';}).join('')+'</tr>'
+ +'<tr><th>y thật</th>'+PTS.map(function(p){return '<td>'+p[1]+'</td>';}).join('')+'</tr>'
+ +'<tr><th>ŷ dự đoán</th>'+PTS.map(function(p){return '<td>'+fmt(a*p[0]+b,1)+'</td>';}).join('')+'</tr>'
+ +'<tr><th>sai số</th>'+PTS.map(function(p){return '<td>'+fmt(p[1]-(a*p[0]+b),1)+'</td>';}).join('')+'</tr></table>';
+var nhanXet=Math.abs(S-BEST.sse)<0.005?'<b>Đạt đường tốt nhất!</b> SSE = 0,80 là nhỏ nhất có thể với dữ liệu này.'
+ :'SSE hiện tại '+fmt(S)+' còn lớn hơn mức tối thiểu 0,80 — kéo a, b tiếp hoặc bấm nút máy học.';
+$('info').innerHTML=bang+'<p>'+nhanXet+' Sai số trung bình bình phương MSE = SSE/6 = <b>'+fmt(S/6)+'</b>.</p>'
+ +'<p>Dự đoán: ôn <b>'+fmt(xn,1)+' giờ/tuần</b> → ŷ = '+fmt(a)+' × '+fmt(xn,1)+' + '+fmt(b)+' = <b>'+fmt(pred,1)+' điểm</b>.'
+ +(xn>6?' <b>Lưu ý ngoại suy:</b> x vượt khoảng dữ liệu đã học (1–6 giờ) nên dự đoán kém tin cậy'+(pred>10?', và vượt cả điểm tối đa 10':'')+'.':'')+'</p>';
+window.__state={a:a,b:b,sse:S,pred:pred,xn:xn};}
+['a','b','xn'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+$('best').addEventListener('click',function(){$('a').value=120;$('b').value=280;ve();});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+$('best').click();ok.push(Math.abs(window.__state.a-1.2)<1e-9&&Math.abs(window.__state.sse-0.8)<1e-9);
+$('xn').value=50;ve();ok.push(Math.abs(window.__state.pred-8.8)<1e-9);
+$('a').value=50;$('b').value=400;$('xn').value=60;ve();ok.push(window.__state.sse>0.8);
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

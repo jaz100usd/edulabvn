@@ -109,3 +109,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Toán 11: Giới hạn hàm số — gioi-han.html (3 hàm: (x²−1)/(x−1)→2 điểm khuyết, (√(x+3)−2)/(x−1)→1/4 nhân liên hợp, (2x+1)/(x−3)→2 tiệm cận ngang; kéo x tiến sát, bảng giá trị hai phía; kiểm chứng SymPy cả 3 giới hạn; kiểm tra nhanh 2 câu)
 - [x] Vật lí 10: Mômen lực & cân bằng vật rắn — momen-luc.html (bập bênh, kéo F₁/d₁/F₂/d₂/góc θ, M=F·d·sinθ, gợi ý F₂ cân bằng; kiểm chứng Python: 20 N×0,4 m=8 N·m, 30 N×0,5 m×sin30°=7,5 N·m, cân bằng 20×0,3=12×0,5=6 N·m; kiểm tra nhanh 2 câu)
 - Trang chủ: 43 thẻ bài giảng.
+
+Đợt 24/12/2026 tối (lịch tự động):
+- [x] Tin 12: Học máy — hồi quy tuyến tính — hoi-quy-tuyen-tinh.html (kéo a/b khớp ŷ=ax+b vào 6 điểm giờ ôn–điểm số, SSE/MSE trực tiếp, nút máy học tìm đường tốt nhất, dự đoán + cảnh báo ngoại suy; kiểm chứng Python phân số: a=6/5=1,2, b=14/5=2,8, SSE=4/5=0,80, dự đoán x=5 → 8,8; kiểm tra nhanh 2 câu)
+- [x] Hóa 12: Este – lipit — este-lipit.html (5 este gồm tristearin, nhóm chức –COO–, M/%O, kéo khối lượng mẫu tính thủy phân axit + xà phòng hóa; kiểm chứng Python: etyl axetat M=88, 8,8 g → 6,0 g CH₃COOH + 4,6 g C₂H₅OH; tristearin M=890, 890 g + 120 g NaOH → 918 g xà phòng + 92 g glixerol; kiểm tra nhanh 2 câu)
+- Trang chủ: 45 thẻ bài giảng.
