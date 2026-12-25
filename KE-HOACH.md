@@ -114,3 +114,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Tin 12: Học máy — hồi quy tuyến tính — hoi-quy-tuyen-tinh.html (kéo a/b khớp ŷ=ax+b vào 6 điểm giờ ôn–điểm số, SSE/MSE trực tiếp, nút máy học tìm đường tốt nhất, dự đoán + cảnh báo ngoại suy; kiểm chứng Python phân số: a=6/5=1,2, b=14/5=2,8, SSE=4/5=0,80, dự đoán x=5 → 8,8; kiểm tra nhanh 2 câu)
 - [x] Hóa 12: Este – lipit — este-lipit.html (5 este gồm tristearin, nhóm chức –COO–, M/%O, kéo khối lượng mẫu tính thủy phân axit + xà phòng hóa; kiểm chứng Python: etyl axetat M=88, 8,8 g → 6,0 g CH₃COOH + 4,6 g C₂H₅OH; tristearin M=890, 890 g + 120 g NaOH → 918 g xà phòng + 92 g glixerol; kiểm tra nhanh 2 câu)
 - Trang chủ: 45 thẻ bài giảng.
+
+Đợt 25/12/2026 tối (lịch tự động):
+- [x] Toán 12: Xác suất có điều kiện & Bayes — xac-suat-co-dieu-kien.html (kéo P(B)/độ nhạy/dương tính giả, cây 10 000 người, xác suất toàn phần + Bayes; kiểm chứng Python phân số: bệnh 1%, nhạy 95%, giả 5% → P(B|+)=19/118≈16,1%, 95 +thật/495 +giả; máy A|lỗi=1/2; kiểm tra nhanh 2 câu)
+- [x] Vật lí 11: Dòng điện không đổi — định luật Ôm toàn mạch — dong-dien-khong-doi.html (kéo ℰ/r/R, I=ℰ/(R+r), U=ℰ−Ir, P/H, đoản mạch R=0; kiểm chứng Python: ℰ=12, r=1, R=5 → I=2 A, U=10 V, P=20 W; R=0 → I=12 A; R=11 → I=1 A, U=11 V; kiểm tra nhanh 2 câu)
+- Trang chủ: 47 thẻ bài giảng.

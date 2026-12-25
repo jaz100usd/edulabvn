@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dòng điện không đổi — mạch kín — Vật lí 11</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{background:#e0f2fe}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#ly-11">← Trang chủ</a>
+<h1>Dòng điện không đổi: định luật Ôm cho toàn mạch</h1><p>Vật lí 11 · Nguồn điện có suất điện động <b>ℰ</b> và điện trở trong <b>r</b> nối với điện trở ngoài <b>R</b>. Kéo ℰ, r, R xem cường độ dòng điện <b>I = ℰ/(R + r)</b>, hiệu điện thế mạch ngoài <b>U = IR = ℰ − Ir</b>, công suất và hiệu suất của nguồn. Kéo R về 0 để thấy <b>đoản mạch</b> nguy hiểm thế nào.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Khảo sát mạch kín</h2>
+<label>Suất điện động ℰ: <span id="ve"></span> V</label>
+<input type="range" id="e" min="1.5" max="24" step="0.5" value="12">
+<label>Điện trở trong r: <span id="vr"></span> Ω</label>
+<input type="range" id="r" min="0" max="5" step="0.5" value="1">
+<label>Điện trở ngoài R: <span id="vR"></span> Ω</label>
+<input type="range" id="R" min="0" max="20" step="0.5" value="5">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) ℰ = 12 V, r = 1 Ω, R = 5 Ω. Cường độ dòng điện trong mạch là:</p>
+<button data-q="1" data-ok="0">2,4 A</button><button data-q="1" data-ok="1">2 A</button><button data-q="1" data-ok="0">12 A</button>
+<p>2) Đoản mạch (R = 0) với ℰ = 12 V, r = 1 Ω thì dòng điện là:</p>
+<button data-q="2" data-ok="0">0 A</button><button data-q="2" data-ok="0">2 A</button><button data-q="2" data-ok="1">12 A</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> định luật Ôm cho toàn mạch <b>I = ℰ/(R<sub>N</sub> + r)</b>; hiệu điện thế hai cực nguồn <b>U = ℰ − Ir</b> luôn nhỏ hơn ℰ khi có dòng điện (độ giảm thế trong nguồn Ir). Công suất mạch ngoài <b>P = UI = I²R</b>, công suất nguồn <b>P<sub>ng</sub> = ℰI</b>, hiệu suất <b>H = U/ℰ = R/(R + r)</b>. Khi R = 0 (đoản mạch) I = ℰ/r rất lớn, toàn bộ năng lượng tỏa nhiệt trong nguồn — cháy nổ, nên mạch điện luôn có cầu chì/aptomat. Pin còn mới r nhỏ; pin cũ r tăng nên U sụt nhanh khi tải nặng.</div>
+</div><footer>Bài Giảng Tương Tác · Vật lí 11 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',').replace('-','−');}
+function ve(){var E=+$('e').value,r=+$('r').value,R=+$('R').value;
+$('ve').textContent=fmt(E,1);$('vr').textContent=fmt(r,1);$('vR').textContent=fmt(R,1);
+var I=(R+r)>0?E/(R+r):0,U=I*R,P=U*I,Png=E*I,H=E>0?U/E:0,doan=R===0;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,Hh=cv.height;g.clearRect(0,0,W,Hh);
+g.fillStyle='#0369a1';g.font='bold 21px system-ui';g.textAlign='center';
+g.fillText('Mạch kín: nguồn (ℰ, r) nối điện trở R',W/2,40);
+// khung mach
+var x1=110,x2=530,y1=110,y2=340;
+g.strokeStyle='#334155';g.lineWidth=3;g.beginPath();
+g.moveTo(x1,y1);g.lineTo(x2,y1);g.lineTo(x2,y2);g.lineTo(x1,y2);g.lineTo(x1,y1);g.stroke();
+// nguon o canh trai (giua)
+g.fillStyle='#f8fdff';g.fillRect(x1-26,195,52,60);
+g.strokeStyle='#0c2d42';g.lineWidth=4;g.beginPath();g.moveTo(x1-22,210);g.lineTo(x1+22,210);g.stroke();
+g.lineWidth=8;g.beginPath();g.moveTo(x1-11,238);g.lineTo(x1+11,238);g.stroke();
+g.fillStyle='#dc2626';g.font='bold 16px system-ui';g.textAlign='right';
+g.fillText('+',x1-30,216);g.fillStyle='#334155';g.fillText('−',x1-30,244);
+g.textAlign='left';g.fillStyle='#0c2d42';g.font='bold 17px system-ui';
+g.fillText('ℰ = '+fmt(E,1)+' V',x1+34,214);
+g.font='15px system-ui';g.fillStyle='#47687d';g.fillText('r = '+fmt(r,1)+' Ω',x1+34,238);
+// dien tro R o canh phai (zigzag)
+g.fillStyle='#f8fdff';g.fillRect(x2-16,185,32,90);
+g.strokeStyle=doan?'#dc2626':'#0d9488';g.lineWidth=3;g.beginPath();g.moveTo(x2,185);
+for(var i=0;i<6;i++){g.lineTo(x2+(i%2?14:-14),185+15*(i+0.5));}
+g.lineTo(x2,275);g.stroke();
+g.fillStyle=doan?'#dc2626':'#0c2d42';g.font='bold 17px system-ui';g.textAlign='left';
+g.fillText('R = '+fmt(R,1)+' Ω',x2+24,232);
+// mui ten dong dien tren canh tren, do day theo I
+var day=Math.min(9,2+I*0.8);
+g.strokeStyle=doan?'#dc2626':'#f59e0b';g.lineWidth=day;g.beginPath();
+g.moveTo(240,y1-26);g.lineTo(400,y1-26);g.stroke();
+g.fillStyle=doan?'#dc2626':'#f59e0b';g.beginPath();
+g.moveTo(400,y1-36);g.lineTo(424,y1-26);g.lineTo(400,y1-16);g.closePath();g.fill();
+g.font='bold 17px system-ui';g.textAlign='center';
+g.fillText('I = '+fmt(I,2)+' A',320,y1-44);
+// von ke hai cuc nguon + ampe ke
+g.fillStyle='#e0f2fe';g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+g.beginPath();g.arc(320,y2,30,0,7);g.fill();g.stroke();
+g.fillStyle='#0c2d42';g.font='bold 15px system-ui';
+g.fillText('A',320,y2-2);g.font='13px system-ui';g.fillText(fmt(I,2)+' A',320,y2+16);
+g.fillStyle='#0369a1';g.font='bold 18px system-ui';
+g.fillText('U = '+fmt(U,2)+' V   ·   P = '+fmt(P,1)+' W   ·   H = '+fmt(H*100,1)+'%',W/2,Hh-52);
+if(doan){g.fillStyle='#dc2626';g.font='bold 18px system-ui';
+ g.fillText('ĐOẢN MẠCH! I = ℰ/r = '+fmt(I,1)+' A — nhiệt tỏa hết trong nguồn, rất nguy hiểm',W/2,Hh-20);}
+else{g.fillStyle='#47687d';g.font='15px system-ui';
+ g.fillText('Độ giảm thế trong nguồn Ir = '+fmt(I*r,2)+' V nên U = ℰ − Ir < ℰ',W/2,Hh-20);}
+$('fx').textContent='I = ℰ/(R + r) = '+fmt(E,1)+'/('+fmt(R,1)+' + '+fmt(r,1)+') = '+fmt(I,2)+' A';
+$('info').innerHTML='<p><b>Hiệu điện thế mạch ngoài:</b> U = IR = <b>'+fmt(U,2)+' V</b> (kiểm tra: ℰ − Ir = '+fmt(E,1)+' − '+fmt(I*r,2)+' = '+fmt(E-I*r,2)+' V).</p>'
+ +'<p><b>Công suất:</b> mạch ngoài P = UI = <b>'+fmt(P,1)+' W</b>; nguồn cấp P<sub>ng</sub> = ℰI = '+fmt(Png,1)+' W; hao phí trong nguồn I²r = '+fmt(I*I*r,1)+' W.</p>'
+ +'<table><tr><th>I (A)</th><th>U (V)</th><th>P ngoài (W)</th><th>Hiệu suất H = R/(R+r)</th></tr>'
+ +'<tr><td>'+fmt(I,2)+'</td><td>'+fmt(U,2)+'</td><td>'+fmt(P,1)+'</td><td>'+fmt(H*100,1)+'%</td></tr></table>'
+ +(doan?'<p style="color:#dc2626"><b>Đoản mạch:</b> R = 0 nên U = 0, P ngoài = 0 nhưng dòng cực đại I = ℰ/r làm nóng nguồn — cầu chì phải ngắt mạch.</p>':'');
+window.__state={E:E,r:r,R:R,I:I,U:U,P:P,Png:Png,H:H};}
+['e','r','R'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+$('e').value='12';$('r').value='1';$('R').value='5';ve();
+ok.push(Math.abs(window.__state.I-2)<1e-9&&Math.abs(window.__state.U-10)<1e-9&&Math.abs(window.__state.P-20)<1e-9);
+$('R').value='0';ve();
+ok.push(Math.abs(window.__state.I-12)<1e-9&&Math.abs(window.__state.U)<1e-9);
+$('R').value='11';ve();
+ok.push(Math.abs(window.__state.I-1)<1e-9&&Math.abs(window.__state.U-11)<1e-9);
+$('R').value='5';ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

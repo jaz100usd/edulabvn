@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xác suất có điều kiện &amp; Bayes — Toán 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{background:#e0f2fe}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#toan-12">← Trang chủ</a>
+<h1>Xác suất có điều kiện &amp; công thức Bayes</h1><p>Toán 12 · Xét nghiệm dương tính (+) có nghĩa là chắc chắn mắc bệnh (B) không? Kéo tỉ lệ mắc bệnh <b>P(B)</b>, độ nhạy <b>P(+|B)</b> và tỉ lệ dương tính giả <b>P(+|B̄)</b>, xem cây xác suất trên <b>10 000 người</b> và xác suất thật sự mắc bệnh khi đã dương tính <b>P(B|+)</b> theo Bayes.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Khảo sát xét nghiệm</h2>
+<label>Tỉ lệ mắc bệnh P(B): <span id="vp"></span>%</label>
+<input type="range" id="p" min="0.1" max="20" step="0.1" value="1">
+<label>Độ nhạy P(+|B): <span id="vse"></span>%</label>
+<input type="range" id="se" min="50" max="100" step="1" value="95">
+<label>Dương tính giả P(+|B̄): <span id="vfp"></span>%</label>
+<input type="range" id="fp" min="0" max="20" step="0.5" value="5">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Bệnh chiếm 1%, độ nhạy 95%, dương tính giả 5%. Dương tính rồi, xác suất mắc bệnh khoảng:</p>
+<button data-q="1" data-ok="0">95%</button><button data-q="1" data-ok="1">16,1%</button><button data-q="1" data-ok="0">50%</button>
+<p>2) Máy A làm 60% sản phẩm, lỗi 2%; máy B làm 40%, lỗi 3%. Gặp sản phẩm lỗi, xác suất nó do máy A làm là:</p>
+<button data-q="2" data-ok="0">60%</button><button data-q="2" data-ok="1">50%</button><button data-q="2" data-ok="0">2%</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> xác suất có điều kiện <b>P(A|B) = P(A∩B)/P(B)</b> (P(B) &gt; 0) — thu hẹp không gian mẫu vào B. Công thức xác suất toàn phần <b>P(+) = P(B)·P(+|B) + P(B̄)·P(+|B̄)</b> và Bayes <b>P(B|+) = P(B)·P(+|B)/P(+)</b>. Bệnh hiếm (1%) thì dù xét nghiệm khá tốt, trong 590 người dương tính trên 10 000 người chỉ 95 người thật sự mắc bệnh: 95/590 = 19/118 ≈ 16,1% — đó là lí do cần xét nghiệm khẳng định. Bài máy A/B: P(lỗi) = 0,6·0,02 + 0,4·0,03 = 0,024 nên P(A|lỗi) = 0,012/0,024 = 1/2.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',').replace('-','−');}
+function hop(g,x,y,w,h,chu,mau,co){g.fillStyle=mau;g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+ g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,12);else g.rect(x,y,w,h);g.fill();g.stroke();
+ g.fillStyle='#0c2d42';g.font='bold '+(co||16)+'px system-ui';g.textAlign='center';g.textBaseline='middle';
+ chu.split('\n').forEach(function(s,i,a){g.fillText(s,x+w/2,y+h/2+(i-(a.length-1)/2)*22);});g.textBaseline='alphabetic';}
+function nhanh(g,x1,y1,x2,y2,chu,mau){g.strokeStyle=mau;g.lineWidth=2.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+ g.fillStyle=mau;g.font='bold 14px system-ui';g.textAlign='center';g.fillText(chu,(x1+x2)/2,(y1+y2)/2-8);}
+function ve(){var p=+$('p').value/100,se=+$('se').value/100,fp=+$('fp').value/100;
+$('vp').textContent=fmt(p*100,1);$('vse').textContent=fmt(se*100,0);$('vfp').textContent=fmt(fp*100,1);
+var pDuong=p*se+(1-p)*fp, post=pDuong>0?p*se/pDuong:0;
+var N=10000,nB=N*p,nDuongB=nB*se,nKhongB=N-nB,nDuongKhong=nKhongB*fp,nDuong=nDuongB+nDuongKhong;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+g.fillStyle='#0369a1';g.font='bold 21px system-ui';g.textAlign='center';
+g.fillText('Cây xác suất trên 10 000 người',W/2,40);
+hop(g,20,190,120,64,'10 000\nngười','#e0f2fe');
+nhanh(g,140,205,250,105,'P(B) = '+fmt(p*100,1)+'%','#dc2626');
+nhanh(g,140,240,250,330,'P(B̄) = '+fmt((1-p)*100,1)+'%','#0d9488');
+hop(g,250,72,150,64,'Mắc bệnh B\n'+fmt(nB,0)+' người','#fee2e2');
+hop(g,250,300,150,64,'Không bệnh B̄\n'+fmt(nKhongB,0)+' người','#d1fae5');
+nhanh(g,400,95,480,80,fmt(se*100,0)+'%','#dc2626');
+nhanh(g,400,120,480,170,fmt((1-se)*100,0)+'%','#94a3b8');
+nhanh(g,400,320,480,270,fmt(fp*100,1)+'%','#f59e0b');
+nhanh(g,400,345,480,390,fmt((1-fp)*100,1)+'%','#0d9488');
+hop(g,480,48,150,56,'+ thật: '+fmt(nDuongB,0),'#fecaca',15);
+hop(g,480,142,150,56,'− giả: '+fmt(nB-nDuongB,0),'#e2e8f0',15);
+hop(g,480,242,150,56,'+ giả: '+fmt(nDuongKhong,0),'#fef3c7',15);
+hop(g,480,362,150,56,'− thật: '+fmt(nKhongB-nDuongKhong,0),'#d1fae5',15);
+g.fillStyle='#0369a1';g.font='bold 17px system-ui';
+g.fillText('Dương tính: '+fmt(nDuong,0)+' người, trong đó thật sự mắc bệnh '+fmt(nDuongB,0)+' → P(B|+) ≈ '+fmt(post*100,1)+'%',W/2,H-18);
+$('fx').textContent='P(B|+) = '+fmt(p,3)+' × '+fmt(se,2)+' / '+fmt(pDuong,4)+' ≈ '+fmt(post*100,1)+'%';
+$('info').innerHTML='<p><b>Xác suất toàn phần:</b> P(+) = '+fmt(p,3)+'×'+fmt(se,2)+' + '+fmt(1-p,3)+'×'+fmt(fp,3)+' = <b>'+fmt(pDuong,4)+'</b> ('+fmt(pDuong*100,2)+'%).</p>'
+ +'<p><b>Bayes:</b> P(B|+) = P(B)·P(+|B)/P(+) = <b>'+fmt(post,4)+'</b> ≈ <b>'+fmt(post*100,1)+'%</b>. '
+ +(post<0.5?'Phần lớn ca dương tính là <b>dương tính giả</b> vì bệnh hiếm — cần xét nghiệm khẳng định.':'Đa số ca dương tính là thật.')+'</p>'
+ +'<table><tr><th>Trên 10 000 người</th><th>Dương tính (+)</th><th>Âm tính (−)</th></tr>'
+ +'<tr><td>Mắc bệnh</td><td>'+fmt(nDuongB,0)+'</td><td>'+fmt(nB-nDuongB,0)+'</td></tr>'
+ +'<tr><td>Không mắc bệnh</td><td>'+fmt(nDuongKhong,0)+'</td><td>'+fmt(nKhongB-nDuongKhong,0)+'</td></tr></table>';
+window.__state={p:p,se:se,fp:fp,pDuong:pDuong,post:post,nDuongB:nDuongB,nDuongKhong:nDuongKhong};}
+['p','se','fp'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+$('p').value='1';$('se').value='95';$('fp').value='5';ve();
+ok.push(Math.abs(window.__state.post-19/118)<1e-9&&Math.abs(window.__state.nDuongB-95)<1e-9&&Math.abs(window.__state.nDuongKhong-495)<1e-9);
+$('p').value='20';$('se').value='100';$('fp').value='0';ve();
+ok.push(Math.abs(window.__state.post-1)<1e-9);
+$('p').value='1';$('se').value='95';$('fp').value='5';ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>
