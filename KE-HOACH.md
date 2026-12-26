@@ -119,3 +119,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Toán 12: Xác suất có điều kiện & Bayes — xac-suat-co-dieu-kien.html (kéo P(B)/độ nhạy/dương tính giả, cây 10 000 người, xác suất toàn phần + Bayes; kiểm chứng Python phân số: bệnh 1%, nhạy 95%, giả 5% → P(B|+)=19/118≈16,1%, 95 +thật/495 +giả; máy A|lỗi=1/2; kiểm tra nhanh 2 câu)
 - [x] Vật lí 11: Dòng điện không đổi — định luật Ôm toàn mạch — dong-dien-khong-doi.html (kéo ℰ/r/R, I=ℰ/(R+r), U=ℰ−Ir, P/H, đoản mạch R=0; kiểm chứng Python: ℰ=12, r=1, R=5 → I=2 A, U=10 V, P=20 W; R=0 → I=12 A; R=11 → I=1 A, U=11 V; kiểm tra nhanh 2 câu)
 - Trang chủ: 47 thẻ bài giảng.
+
+Đợt 26/12/2026 tối (lịch tự động):
+- [x] Tin 10: Danh sách (list) trong Python — danh-sach-python.html (append/insert/pop/remove/sort/reverse trên [5, 2, 8, 2], chỉ số 0/âm, lát cắt a[1:3], len/sum/max; kiểm chứng Python thật: sum=17, append 7 rồi sort → [2, 2, 5, 7, 8], pop trả 8, remove không có phần tử báo ValueError; kiểm tra nhanh 2 câu)
+- [x] Hóa 12: Amin – amino acid – peptide — amin-amino-acid.html (6 chất metylamin/anilin/glyxin/alanin/lysin/axit glutamic, nhóm –NH₂/–COOH, quỳ tím, kéo pH xem glyxin cation/lưỡng cực/anion; kiểm chứng Python: M lần lượt 31/93/75/89/146/147, %N glyxin 18,67%, Gly–Ala M=75+89−18=146; kiểm tra nhanh 2 câu)
+- Trang chủ: 49 thẻ bài giảng.

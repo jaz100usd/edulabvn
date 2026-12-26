@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danh sách (list) trong Python — Tin học 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;color:#075985;padding:2px 6px;border-radius:6px}header code{background:rgba(255,255,255,.92)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#tin-10">← Trang chủ</a>
+<h1>Danh sách (list) trong Python</h1><p>Tin học 10 · Danh sách <b>a = [5, 2, 8, 2]</b> là dãy có thứ tự, đánh chỉ số từ <b>0</b>. Bấm từng thao tác <code>append</code>, <code>insert</code>, <code>pop</code>, <code>remove</code>, <code>sort</code>, <code>reverse</code> và xem danh sách, độ dài, tổng, giá trị lớn nhất thay đổi ra sao — đúng như Python thật chạy.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Thao tác trên danh sách</h2>
+<label>Giá trị x dùng cho append / insert / remove: <span id="vx"></span></label>
+<input type="range" id="x" min="0" max="9" step="1" value="7">
+<div>
+<button data-op="append">a.append(x)</button><button data-op="insert">a.insert(1, x)</button>
+<button data-op="pop">a.pop()</button><button data-op="remove">a.remove(x)</button>
+<button data-op="sort">a.sort()</button><button data-op="reverse">a.reverse()</button>
+<button data-op="reset">↺ Đặt lại [5, 2, 8, 2]</button></div>
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) a = [5, 2, 8]; a.append(2); a.sort() thì a bằng:</p>
+<button data-q="1" data-ok="0">[5, 2, 8, 2]</button><button data-q="1" data-ok="1">[2, 2, 5, 8]</button><button data-q="1" data-ok="0">[2, 5, 8]</button>
+<p>2) a = [5, 2, 8, 2] thì a[-1] và a[1:3] lần lượt là:</p>
+<button data-q="2" data-ok="0">5 và [5, 2]</button><button data-q="2" data-ok="1">2 và [2, 8]</button><button data-q="2" data-ok="0">2 và [2, 8, 2]</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> chỉ số bắt đầu từ <b>0</b>, chỉ số âm đếm từ cuối (<code>a[-1]</code> là phần tử cuối). Lát cắt <code>a[1:3]</code> lấy chỉ số 1 và 2, <b>không</b> lấy chỉ số 3. <code>append(x)</code> thêm vào cuối, <code>insert(i, x)</code> chèn tại vị trí i, <code>pop()</code> lấy ra phần tử cuối, <code>remove(x)</code> xóa phần tử <b>đầu tiên</b> bằng x (không có x thì Python báo lỗi ValueError), <code>sort()</code> sắp xếp tăng dần ngay trên danh sách. Kiểm chứng bằng Python thật: [5, 2, 8, 2] có len = 4, sum = 17, max = 8, a[1:3] = [2, 8]; append(7) rồi sort() cho [2, 2, 5, 7, 8], pop() trả về 8.</div>
+</div><footer>Bài Giảng Tương Tác · Tin học 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var a=[5,2,8,2], lenh='a = [5, 2, 8, 2]', loi='';
+function ve(){var x=+$('x').value;$('vx').textContent=x;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+g.fillStyle='#0369a1';g.font='bold 21px system-ui';g.textAlign='center';
+g.fillText('Danh sách a — mỗi ô là một phần tử',W/2,42);
+var n=a.length,bw=n?Math.min(84,(W-80)/n):84,x0=(W-bw*n)/2,y=120,bh=92;
+for(var i=0;i<n;i++){var px=x0+i*bw;
+g.fillStyle=i%2?'#ccfbf1':'#e0f2fe';g.strokeStyle='#0d9488';g.lineWidth=2;
+g.beginPath();if(g.roundRect)g.roundRect(px+3,y,bw-6,bh,12);else g.rect(px+3,y,bw-6,bh);g.fill();g.stroke();
+g.fillStyle='#0c2d42';g.font='bold 34px system-ui';g.fillText(a[i],px+bw/2,y+58);
+g.fillStyle='#0369a1';g.font='bold 15px system-ui';g.fillText('a['+i+']',px+bw/2,y+bh+26);
+g.fillStyle='#64748b';g.font='13px system-ui';g.fillText('a['+(i-n)+']',px+bw/2,y+bh+46);}
+if(!n){g.fillStyle='#64748b';g.font='bold 20px system-ui';g.fillText('a = [ ]  (danh sách rỗng)',W/2,y+55);}
+g.fillStyle='#0369a1';g.font='bold 18px system-ui';
+g.fillText('len(a) = '+n+(n?'   ·   sum(a) = '+a.reduce(function(s,v){return s+v},0)+'   ·   max(a) = '+Math.max.apply(null,a)+'   ·   min(a) = '+Math.min.apply(null,a):''),W/2,320);
+g.font='16px system-ui';g.fillStyle='#334155';
+g.fillText(n>=3?'a[1:3] = ['+a.slice(1,3).join(', ')+']   ·   a[-1] = '+a[n-1]:'Thêm phần tử để xem a[1:3] và a[-1]',W/2,355);
+g.fillStyle=loi?'#dc2626':'#0d9488';g.font='bold 17px system-ui';
+g.fillText(loi||('Lệnh vừa chạy: '+lenh),W/2,405);
+$('fx').textContent='a = ['+a.join(', ')+']';
+$('info').innerHTML='<p><b>Lệnh vừa chạy:</b> <code>'+lenh+'</code>'+(loi?' — <b style="color:#dc2626">'+loi+'</b>':'')+'</p>'
+ +'<p>Độ dài <code>len(a)</code> = <b>'+n+'</b>'+(n?', tổng <code>sum(a)</code> = <b>'+a.reduce(function(s,v){return s+v},0)+'</b>, trung bình = <b>'+(a.reduce(function(s,v){return s+v},0)/n).toFixed(2).replace('.',',')+'</b>.':'.')+'</p>'
+ +'<p>Duyệt danh sách: <code>for v in a: print(v)</code> in lần lượt '+(n?a.join(' → '):'(không in gì)')+'.</p>';
+window.__state={a:a.slice(),lenh:lenh,loi:loi};}
+document.querySelectorAll('[data-op]').forEach(function(btn){btn.addEventListener('click',function(){
+var x=+$('x').value,op=btn.dataset.op;loi='';
+if(op==='append'){a.push(x);lenh='a.append('+x+')';}
+else if(op==='insert'){a.splice(1,0,x);lenh='a.insert(1, '+x+')';}
+else if(op==='pop'){if(a.length){var v=a.pop();lenh='a.pop()  →  trả về '+v;}else{lenh='a.pop()';loi='IndexError: pop from empty list';}}
+else if(op==='remove'){var i=a.indexOf(x);lenh='a.remove('+x+')';if(i>=0)a.splice(i,1);else loi='ValueError: list.remove(x): x not in list';}
+else if(op==='sort'){a.sort(function(p,q){return p-q});lenh='a.sort()';}
+else if(op==='reverse'){a.reverse();lenh='a.reverse()';}
+else{a=[5,2,8,2];lenh='a = [5, 2, 8, 2]';}
+ve();});});
+$('x').addEventListener('input',ve);
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+ok.push(JSON.stringify(a)==='[5,2,8,2]'&&a.reduce(function(s,v){return s+v},0)===17&&JSON.stringify(a.slice(1,3))==='[2,8]');
+document.querySelector('[data-op="append"]').click();
+document.querySelector('[data-op="sort"]').click();
+ok.push(JSON.stringify(a)==='[2,2,5,7,8]');
+document.querySelector('[data-op="pop"]').click();
+ok.push(JSON.stringify(a)==='[2,2,5,7]'&&lenh.indexOf('trả về 8')>=0);
+$('x').value='9';document.querySelector('[data-op="remove"]').click();
+ok.push(loi.indexOf('ValueError')===0&&JSON.stringify(a)==='[2,2,5,7]');
+document.querySelector('[data-op="reset"]').click();ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

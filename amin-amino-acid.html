@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amin – amino acid – peptide — Hóa học 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+select{width:100%;min-height:46px;font-size:16px}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#hoa-12">← Trang chủ</a>
+<h1>Amin – amino acid – peptide</h1><p>Hóa học 12 · Chọn một chất để xem nhóm chức quyết định tính chất: amin có <b>–NH₂</b> nên có tính bazơ, amino acid có cả <b>–NH₂</b> và <b>–COOH</b> nên lưỡng tính. Kéo <b>pH</b> xem glyxin đổi dạng cation ⇄ ion lưỡng cực ⇄ anion, và xem hai amino acid nối thành peptide mất một phân tử nước.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Chọn chất</h2>
+<select id="chat" aria-label="Chọn chất">
+<option value="0">Metylamin CH₃NH₂</option><option value="1">Anilin C₆H₅NH₂</option>
+<option value="2" selected>Glyxin H₂N–CH₂–COOH</option><option value="3">Alanin H₂N–CH(CH₃)–COOH</option>
+<option value="4">Lysin (2 nhóm –NH₂)</option><option value="5">Axit glutamic (2 nhóm –COOH)</option>
+</select>
+<label>pH của dung dịch (cho glyxin): <span id="vph"></span></label>
+<input type="range" id="ph" min="0" max="14" step="0.5" value="7">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Glyxin (M = 75) + alanin (M = 89) tạo dipeptide Gly–Ala thì M của dipeptide là:</p>
+<button data-q="1" data-ok="0">164</button><button data-q="1" data-ok="1">146</button><button data-q="1" data-ok="0">128</button>
+<p>2) Chất nào làm quỳ tím chuyển xanh rõ nhất?</p>
+<button data-q="2" data-ok="1">Metylamin</button><button data-q="2" data-ok="0">Anilin</button><button data-q="2" data-ok="0">Glyxin</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> amin thay H của NH₃ bằng gốc hiđrocacbon, tính bazơ do cặp electron tự do trên N nhận proton: CH₃NH₂ + HCl → CH₃NH₃Cl. Anilin C₆H₅NH₂ bazơ rất yếu (vòng benzen hút electron) nên không làm đổi màu quỳ, nhưng vẫn phản ứng với HCl và với nước brom tạo kết tủa trắng 2,4,6-tribromoanilin. Amino acid lưỡng tính: tác dụng cả axit lẫn bazơ; ở dạng rắn tồn tại dạng ion lưỡng cực ⁺H₃N–CH₂–COO⁻. Peptide hình thành khi –COOH của amino acid này nối –NH₂ của amino acid kia, loại H₂O: Gly–Ala có M = 75 + 89 − 18 = <b>146</b>. Thủy phân peptide/protein trong axit hoặc bazơ cho lại các amino acid. Kiểm chứng khối lượng mol (C = 12, H = 1, N = 14, O = 16): metylamin 31, anilin 93, glyxin 75 (%N = 18,67%), alanin 89, lysin 146, axit glutamic 147.</div>
+</div><footer>Bài Giảng Tương Tác · Hóa học 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',');}
+var CHAT=[
+{ten:'Metylamin',ct:'CH₃–NH₂',c:1,h:5,n:1,o:0,loai:'Amin bậc một (béo)',tc:'Tính bazơ rõ: làm quỳ tím chuyển xanh, tác dụng với axit tạo muối. CH₃NH₂ + HCl → CH₃NH₃Cl.',quy:'xanh'},
+{ten:'Anilin',ct:'C₆H₅–NH₂',c:6,h:7,n:1,o:0,loai:'Amin thơm bậc một',tc:'Bazơ rất yếu: không làm đổi màu quỳ tím, vẫn tác dụng với HCl; với nước brom tạo kết tủa trắng 2,4,6-tribromoanilin.',quy:'không đổi màu'},
+{ten:'Glyxin',ct:'H₂N–CH₂–COOH',c:2,h:5,n:1,o:2,loai:'Amino acid (α-amino acid đơn giản nhất)',tc:'Lưỡng tính: tác dụng cả HCl và NaOH. Dạng rắn là ion lưỡng cực ⁺H₃N–CH₂–COO⁻ nên tan tốt trong nước, nóng chảy ở nhiệt độ cao.',quy:'không đổi màu rõ'},
+{ten:'Alanin',ct:'H₂N–CH(CH₃)–COOH',c:3,h:7,n:1,o:2,loai:'Amino acid',tc:'Lưỡng tính như glyxin; có một nguyên tử cacbon bất đối xứng (CH gắn 4 nhóm khác nhau).',quy:'không đổi màu rõ'},
+{ten:'Lysin',ct:'H₂N–(CH₂)₄–CH(NH₂)–COOH',c:6,h:14,n:2,o:2,loai:'Amino acid có 2 nhóm –NH₂',tc:'Nhiều nhóm bazơ hơn nhóm axit nên dung dịch có tính bazơ, làm quỳ tím chuyển xanh.',quy:'xanh'},
+{ten:'Axit glutamic',ct:'HOOC–(CH₂)₂–CH(NH₂)–COOH',c:5,h:9,n:1,o:4,loai:'Amino acid có 2 nhóm –COOH',tc:'Nhiều nhóm axit hơn nhóm bazơ nên dung dịch có tính axit, làm quỳ tím chuyển đỏ. Muối natri của nó là bột ngọt (mì chính).',quy:'đỏ'}];
+function M(s){return s.c*12+s.h*1+s.n*14+s.o*16;}
+function hop(g,x,y,w,h,chu,mau,co){g.fillStyle=mau;g.strokeStyle='#94a3b8';g.lineWidth=1.5;
+ g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,12);else g.rect(x,y,w,h);g.fill();g.stroke();
+ g.fillStyle='#0c2d42';g.font='bold '+(co||15)+'px system-ui';g.textAlign='center';g.textBaseline='middle';
+ chu.split('\n').forEach(function(s,i,a){g.fillText(s,x+w/2,y+h/2+(i-(a.length-1)/2)*21);});g.textBaseline='alphabetic';}
+function ve(){var s=CHAT[+$('chat').value],ph=+$('ph').value;$('vph').textContent=fmt(ph,1);
+var m=M(s),pcN=s.n*14/m*100;
+var dang=ph<2.5?'cation ⁺H₃N–CH₂–COOH':(ph>9.5?'anion H₂N–CH₂–COO⁻':'ion lưỡng cực ⁺H₃N–CH₂–COO⁻');
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+g.fillStyle='#0369a1';g.font='bold 22px system-ui';g.textAlign='center';
+g.fillText(s.ten+' — '+s.ct,W/2,40);
+hop(g,45,70,165,58,'–NH₂\n'+s.n+' nhóm (bazơ)','#dbeafe');
+hop(g,430,70,165,58,'–COOH\n'+s.o/2+' nhóm (axit)','#fee2e2');
+hop(g,218,70,204,58,s.loai.replace(' (','\n('),'#ccfbf1',13);
+g.fillStyle='#334155';g.font='16px system-ui';
+g.fillText('M = '+s.c+'·12 + '+s.h+'·1 + '+s.n+'·14'+(s.o?' + '+s.o+'·16':'')+' = '+m+' g/mol   ·   %N = '+fmt(pcN)+'%',W/2,168);
+g.fillText('Quỳ tím: '+s.quy,W/2,196);
+g.fillStyle='#0369a1';g.font='bold 18px system-ui';
+g.fillText('Glyxin theo pH (kéo thanh pH):',W/2,248);
+var x0=60,x1=W-60,y=300;
+var grad=g.createLinearGradient(x0,0,x1,0);grad.addColorStop(0,'#fca5a5');grad.addColorStop(.5,'#a7f3d0');grad.addColorStop(1,'#93c5fd');
+g.fillStyle=grad;g.beginPath();if(g.roundRect)g.roundRect(x0,y,x1-x0,26,13);else g.rect(x0,y,x1-x0,26);g.fill();
+var px=x0+(x1-x0)*ph/14;g.fillStyle='#0c2d42';g.beginPath();g.arc(px,y+13,11,0,7);g.fill();
+g.fillStyle='#fff';g.font='bold 11px system-ui';g.fillText(fmt(ph,0),px,y+17);
+g.fillStyle='#334155';g.font='14px system-ui';g.textAlign='left';g.fillText('pH 0: cation',x0,y+52);
+g.textAlign='center';g.fillText('pH ≈ 6: ion lưỡng cực',W/2,y+52);
+g.textAlign='right';g.fillText('pH 14: anion',x1,y+52);g.textAlign='center';
+g.fillStyle='#0d9488';g.font='bold 17px system-ui';
+g.fillText('Ở pH = '+fmt(ph,1)+': glyxin chủ yếu ở dạng '+dang,W/2,410);
+$('fx').textContent=s.ten+': M = '+m+' g/mol · %N = '+fmt(pcN)+'%';
+$('info').innerHTML='<p><b>'+s.loai+'.</b> '+s.tc+'</p>'
+ +'<p><b>Peptide:</b> glyxin (75) + alanin (89) − H₂O (18) → dipeptide Gly–Ala, M = <b>146</b>. Liên kết –CO–NH– gọi là liên kết peptide; thủy phân hoàn toàn protein thu được các α-amino acid.</p>'
+ +'<p><b>Glyxin ở pH '+fmt(ph,1)+':</b> '+dang+' — môi trường axit proton hóa –COO⁻, môi trường bazơ lấy proton của –NH₃⁺.</p>';
+window.__state={ten:s.ten,M:m,pcN:pcN,ph:ph,dang:dang};}
+['chat','ph'].forEach(function(id){$(id).addEventListener('input',ve);$(id).addEventListener('change',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+ok.push(CHAT.map(M).join(',')==='31,93,75,89,146,147');
+$('chat').value='2';$('ph').value='7';ve();
+ok.push(window.__state.M===75&&Math.abs(window.__state.pcN-18.6667)<0.001&&window.__state.dang.indexOf('lưỡng cực')>=0);
+$('ph').value='0';ve();ok.push(window.__state.dang.indexOf('cation')===0);
+$('ph').value='14';ve();ok.push(window.__state.dang.indexOf('anion')===0);
+ok.push(75+89-18===146);
+$('ph').value='7';ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>
