@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Từ trường của dòng điện — Vật lí 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;color:#075985;padding:2px 6px;border-radius:6px}header code{background:rgba(255,255,255,.92)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#ly-12">← Trang chủ</a>
+<h1>Từ trường của dòng điện</h1><p>Vật lí 12 · Dòng điện sinh ra từ trường: quanh <b>dây dẫn thẳng</b> đường sức là các đường tròn đồng tâm, trong <b>ống dây</b> từ trường gần như đều. Đổi chiều dòng điện, cường độ I, khoảng cách r hoặc số vòng trên một mét n và xem cảm ứng từ B, chiều đường sức theo <b>quy tắc nắm bàn tay phải</b>.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Chọn nguồn từ trường</h2>
+<div><button data-loai="day">Dây dẫn thẳng dài</button><button data-loai="ong">Ống dây (solenoid)</button>
+<button id="dao">⇄ Đảo chiều dòng điện</button></div>
+<label>Cường độ dòng điện I = <span id="vI"></span> A</label><input type="range" id="I" min="1" max="20" step="1" value="10">
+<label id="lr">Khoảng cách tới dây r = <span id="vr"></span> cm</label><input type="range" id="r" min="1" max="20" step="1" value="5">
+<label id="ln" style="display:none">Số vòng trên 1 mét n = <span id="vn"></span> vòng/m</label><input type="range" id="n" min="200" max="2000" step="100" value="1000" style="display:none">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Dây thẳng mang I = 10 A, điểm cách dây 5 cm có cảm ứng từ:</p>
+<button data-q="1" data-ok="0">4,0×10⁻⁶ T</button><button data-q="1" data-ok="1">4,0×10⁻⁵ T</button><button data-q="1" data-ok="0">4,0×10⁻⁴ T</button>
+<p>2) Đoạn dây l = 0,4 m mang I = 5 A đặt vuông góc trong từ trường B = 0,2 T chịu lực từ:</p>
+<button data-q="2" data-ok="0">0 N</button><button data-q="2" data-ok="0">0,2 N</button><button data-q="2" data-ok="1">0,4 N</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> dây thẳng dài B = 2×10⁻⁷·I/r (r tính bằng mét); ống dây B = 4π×10⁻⁷·n·I, trong lòng ống từ trường đều, hướng theo trục ống. Chiều đường sức theo quy tắc nắm bàn tay phải: ngón cái theo chiều dòng điện, các ngón còn lại khum theo chiều đường sức. Lực từ tác dụng lên đoạn dây: F = B·I·l·sinθ, θ là góc giữa dây và đường sức — dây song song đường sức thì F = 0. Kiểm chứng Python: I = 10 A, r = 0,05 m → B = 4,0×10⁻⁵ T (40 µT, cỡ từ trường Trái Đất); ống dây n = 1 000 vòng/m, I = 2 A → B ≈ 2,51×10⁻³ T; F với B = 0,2 T, I = 5 A, l = 0,4 m, θ = 90° là 0,4 N, θ = 30° là 0,2 N.</div>
+</div><footer>Bài Giảng Tương Tác · Vật lí 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var loai='day',chieu=1; // chieu=+1 dòng điện hướng ra người xem (⊙) / sang phải với ống dây
+function fmt(v,d){return v.toFixed(d===undefined?2:d).replace('.',',');}
+function mu(B){var e=Math.floor(Math.log10(B));var m=B/Math.pow(10,e);
+var sup={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+return fmt(m,1)+'×10'+String(e).split('').map(function(ch){return sup[ch]}).join('');}
+function ve(){var I=+$('I').value,r=+$('r').value,n=+$('n').value;
+$('vI').textContent=I;$('vr').textContent=r;$('vn').textContent=n;
+$('lr').style.display=$('r').style.display=loai==='day'?'':'none';
+$('ln').style.display=$('n').style.display=loai==='ong'?'':'none';
+var B=loai==='day'?2e-7*I/(r/100):4*Math.PI*1e-7*n*I;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+g.textAlign='center';
+if(loai==='day'){var cx=W/2,cy=235;
+[52,92,132,172].forEach(function(R,i){g.strokeStyle=i%2?'#0d9488':'#0369a1';g.lineWidth=2.5;
+g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+// mũi tên trên đường tròn: chieu=+1 ngược chiều kim đồng hồ
+var ang=-Math.PI/4,px=cx+R*Math.cos(ang),py=cy+R*Math.sin(ang);
+var dir=chieu>0?ang-Math.PI/2:ang+Math.PI/2;
+g.fillStyle=g.strokeStyle;g.beginPath();
+g.moveTo(px+11*Math.cos(dir),py+11*Math.sin(dir));
+g.lineTo(px+11*Math.cos(dir+2.5),py+11*Math.sin(dir+2.5));
+g.lineTo(px+11*Math.cos(dir-2.5),py+11*Math.sin(dir-2.5));g.closePath();g.fill();});
+g.fillStyle='#b45309';g.beginPath();g.arc(cx,cy,26,0,7);g.fill();
+g.fillStyle='#fff';g.font='bold 30px system-ui';g.fillText(chieu>0?'⊙':'⊗',cx,cy+11);
+g.fillStyle='#0369a1';g.font='bold 19px system-ui';
+g.fillText('Dây thẳng, dòng điện '+(chieu>0?'hướng ra phía người xem ⊙':'hướng vào trong ⊗'),cx,40);
+g.font='16px system-ui';g.fillStyle='#334155';
+g.fillText('Đường sức là đường tròn đồng tâm, chiều theo quy tắc nắm bàn tay phải',cx,H-24);
+// điểm xét cách dây r (tỉ lệ tượng trưng)
+var pr=52+ (r-1)/19*120;g.fillStyle='#dc2626';g.beginPath();g.arc(cx+pr,cy,7,0,7);g.fill();
+g.font='bold 15px system-ui';g.fillText('M, r = '+r+' cm',cx+pr,cy-16);
+}else{var x0=90,x1=W-90,y0=150,y1=320;
+g.strokeStyle='#b45309';g.lineWidth=4;
+for(var i=0;i<10;i++){var x=x0+30+i*((x1-x0-60)/9);
+g.beginPath();g.ellipse(x,(y0+y1)/2,16,(y1-y0)/2,0,0,7);g.stroke();}
+g.strokeStyle='#0369a1';g.lineWidth=3;
+[-46,0,46].forEach(function(dy){var y=(y0+y1)/2+dy;
+g.beginPath();g.moveTo(x0-40,y);g.lineTo(x1+40,y);g.stroke();
+var dirx=chieu>0?1:-1,ax=dirx>0?x1+40:x0-40;
+g.fillStyle='#0369a1';g.beginPath();g.moveTo(ax,y);g.lineTo(ax-dirx*16,y-8);g.lineTo(ax-dirx*16,y+8);g.closePath();g.fill();});
+g.fillStyle='#0369a1';g.font='bold 19px system-ui';
+g.font='bold 17px system-ui';g.fillText('Ống dây: B trong lòng ống đều, hướng '+(chieu>0?'sang phải →':'sang trái ←'),W/2,40);
+g.font='16px system-ui';g.fillStyle='#334155';
+g.fillText('Ngón khum theo dòng trong vòng dây, ngón cái chỉ chiều B',W/2,H-24);
+g.fillStyle='#b45309';g.font='bold 16px system-ui';
+g.fillText('I = '+I+' A '+(chieu>0?'⟳':'⟲'),W/2,y1+44);}
+$('fx').textContent='B = '+mu(B)+' T'+(B<0.001?'  ('+fmt(B*1e6,0)+' µT)':'  ('+fmt(B*1000,2)+' mT)');
+$('info').innerHTML=loai==='day'
+ ?'<p>B = 2×10⁻⁷ · I/r = 2×10⁻⁷ · '+I+'/'+fmt(r/100,2)+' = <b>'+mu(B)+' T</b>.</p>'
+  +'<p>Tăng I gấp đôi thì B gấp đôi; ra xa gấp đôi (r gấp đôi) thì B giảm một nửa. Đảo chiều dòng điện thì chiều đường sức đảo ngược, độ lớn B không đổi.</p>'
+ :'<p>B = 4π×10⁻⁷ · n · I = 4π×10⁻⁷ · '+n+' · '+I+' = <b>'+mu(B)+' T</b>.</p>'
+  +'<p>Trong lòng ống dây B gần như không đổi tại mọi điểm và tỉ lệ thuận với n và I; lõi sắt từ làm B tăng mạnh hơn nhiều lần.</p>';
+window.__state={loai:loai,chieu:chieu,I:I,r:r,n:n,B:B};}
+document.querySelectorAll('[data-loai]').forEach(function(btn){btn.addEventListener('click',function(){loai=btn.dataset.loai;ve();});});
+$('dao').addEventListener('click',function(){chieu=-chieu;ve();});
+['I','r','n'].forEach(function(id){$(id).addEventListener('input',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+ok.push(Math.abs(window.__state.B-4e-5)<1e-12);
+$('r').value=10;ve();ok.push(Math.abs(window.__state.B-2e-5)<1e-12);
+loai='ong';$('I').value=2;$('n').value=1000;ve();ok.push(Math.abs(window.__state.B-2.5132741228718345e-3)<1e-15);
+var Btruoc=window.__state.B;chieu=-1;ve();ok.push(window.__state.B===Btruoc&&window.__state.chieu===-1);
+loai='day';chieu=1;$('I').value=10;$('r').value=5;ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

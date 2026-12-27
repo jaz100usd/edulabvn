@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bất phương trình bậc hai — Toán 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;color:#075985;padding:2px 6px;border-radius:6px}header code{background:rgba(255,255,255,.92)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#toan-10">← Trang chủ</a>
+<h1>Bất phương trình bậc hai</h1><p>Toán 10 · Kéo hệ số của <b>f(x) = ax² + bx + c</b> và chọn dấu bất phương trình: đồ thị parabol, bảng xét dấu và tập nghiệm cập nhật ngay. Quy tắc vàng: <b>trong trái dấu, ngoài cùng dấu</b> với hệ số a (khi Δ &gt; 0).</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="460"></canvas></div>
+<div class="panel ctl"><h2>Chọn hệ số và dấu</h2>
+<label>a = <span id="va"></span></label><input type="range" id="a" min="-3" max="3" step="1" value="1">
+<label>b = <span id="vb"></span></label><input type="range" id="b" min="-6" max="6" step="1" value="-5">
+<label>c = <span id="vc"></span></label><input type="range" id="c" min="-6" max="6" step="1" value="6">
+<div><button data-dau=">">f(x) &gt; 0</button><button data-dau=">=">f(x) ≥ 0</button>
+<button data-dau="<">f(x) &lt; 0</button><button data-dau="<=">f(x) ≤ 0</button></div>
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Tập nghiệm của x² − 5x + 6 &lt; 0 là:</p>
+<button data-q="1" data-ok="0">(−∞; 2) ∪ (3; +∞)</button><button data-q="1" data-ok="1">(2; 3)</button><button data-q="1" data-ok="0">[2; 3]</button>
+<p>2) Tập nghiệm của −x² + 4x − 3 ≥ 0 là:</p>
+<button data-q="2" data-ok="1">[1; 3]</button><button data-q="2" data-ok="0">(−∞; 1] ∪ [3; +∞)</button><button data-q="2" data-ok="0">(1; 3)</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> xét Δ = b² − 4ac. Δ &gt; 0: f(x) có hai nghiệm x₁ &lt; x₂, <b>ngoài khoảng hai nghiệm f cùng dấu với a, trong khoảng trái dấu</b>. Δ = 0: f cùng dấu với a trừ tại x = −b/(2a) nơi f = 0. Δ &lt; 0: f luôn cùng dấu với a. Dấu ≥, ≤ lấy thêm các nghiệm (đầu mút đóng), dấu &gt;, &lt; thì không. Kiểm chứng SymPy: x² − 5x + 6 &gt; 0 ⇔ x &lt; 2 hoặc x &gt; 3; x² − 5x + 6 &lt; 0 ⇔ 2 &lt; x &lt; 3; −x² + 4x − 3 ≥ 0 ⇔ 1 ≤ x ≤ 3; x² + 1 &gt; 0 đúng với mọi x; x² − 2x + 1 ≤ 0 ⇔ x = 1.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var dau='>';
+function fmt(v){return (Math.round(v*100)/100).toString().replace('.',',').replace('-','−');}
+function nghiem(a,b,c){var d=b*b-4*a*c;if(d<0)return[];if(d===0)return[-b/(2*a)];
+var s=Math.sqrt(d);var r=[(-b-s)/(2*a),(-b+s)/(2*a)];return r.sort(function(p,q){return p-q});}
+function tapNghiem(a,b,c,dau){var d=b*b-4*a*c,ng=nghiem(a,b,c),dong=(dau==='>='||dau==='<=');
+var muonDuong=(dau==='>'||dau==='>='),cungDauA=(muonDuong===(a>0));
+if(d<0)return cungDauA?'ℝ (mọi số thực)':'∅ (vô nghiệm)';
+if(d===0){var x0=fmt(ng[0]);
+ if(cungDauA)return dong?'ℝ (mọi số thực)':'ℝ \\ {'+x0+'}';
+ return dong?'{'+x0+'}':'∅ (vô nghiệm)';}
+var l=fmt(ng[0]),r=fmt(ng[1]),ml=dong?'[':'(',mr=dong?']':')';
+return cungDauA?'(−∞; '+l+(dong?']':')')+' ∪ '+(dong?'[':'(')+r+'; +∞)':ml+l+'; '+r+mr;}
+function ve(){var a=+$('a').value;if(a===0){a=$('a').dataset.last==='-1'?-1:1;$('a').value=a;}$('a').dataset.last=a;
+var b=+$('b').value,c=+$('c').value;
+$('va').textContent=fmt(a);$('vb').textContent=fmt(b);$('vc').textContent=fmt(c);
+var d=b*b-4*a*c,ng=nghiem(a,b,c),tn=tapNghiem(a,b,c,dau);
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+var X=function(x){return W/2+x*52},Y=function(y){return 300-y*26};
+g.strokeStyle='#94a3b8';g.lineWidth=1.5;g.beginPath();g.moveTo(20,Y(0));g.lineTo(W-20,Y(0));g.moveTo(X(0),20);g.lineTo(X(0),H-60);g.stroke();
+g.fillStyle='#475569';g.font='bold 15px system-ui';g.textAlign='left';g.fillText('x',W-34,Y(0)-8);g.fillText('y',X(0)+8,34);
+for(var gx=-5;gx<=5;gx++){g.fillStyle='#64748b';g.font='13px system-ui';g.textAlign='center';g.fillText(fmt(gx),X(gx),Y(0)+20);}
+// vùng nghiệm trên trục Ox
+var muonDuong=(dau==='>'||dau==='>=');
+g.lineWidth=7;g.strokeStyle='#0d9488';
+for(var px=24;px<W-24;px+=4){var x=(px-W/2)/52,f=a*x*x+b*x+c;
+var ok=muonDuong?((dau==='>')?f>0:f>=0):((dau==='<')?f<0:f<=0);
+if(ok){g.beginPath();g.moveTo(px,Y(0));g.lineTo(px+4,Y(0));g.stroke();}}
+// parabol
+g.strokeStyle='#0369a1';g.lineWidth=3;g.beginPath();var started=false;
+for(var px2=24;px2<W-24;px2+=2){var x2=(px2-W/2)/52,y2=a*x2*x2+b*x2+c,py=Y(y2);
+if(py<14||py>H-70){started=false;continue;}
+if(!started){g.moveTo(px2,py);started=true;}else g.lineTo(px2,py);}
+g.stroke();
+ng.forEach(function(r){g.fillStyle='#dc2626';g.beginPath();g.arc(X(r),Y(0),6,0,7);g.fill();
+g.font='bold 16px system-ui';g.textAlign='center';g.fillText(fmt(r),X(r),Y(0)-16);});
+g.fillStyle='#0369a1';g.font='bold 19px system-ui';g.textAlign='center';
+g.fillText('Đoạn teal: các x thỏa f(x) '+(dau==='>='?'≥':dau==='<='?'≤':dau)+' 0',W/2,40);
+g.font='16px system-ui';g.fillStyle='#334155';
+g.fillText(d>0?'Δ = '+fmt(d)+' > 0 · hai nghiệm x₁ = '+fmt(ng[0])+', x₂ = '+fmt(ng[1])
+ :d===0?'Δ = 0 · nghiệm kép x = '+fmt(ng[0]):'Δ = '+fmt(d)+' < 0 · f(x) luôn '+(a>0?'dương':'âm'),W/2,H-24);
+$('fx').textContent='f(x) = '+fmt(a)+'x² '+(b<0?'− '+fmt(-b):'+ '+fmt(b))+'x '+(c<0?'− '+fmt(-c):'+ '+fmt(c))+' '+(dau==='>='?'≥':dau==='<='?'≤':dau)+' 0';
+$('info').innerHTML='<p>Δ = b² − 4ac = <b>'+fmt(d)+'</b>'+(ng.length?(', nghiệm: <b>'+ng.map(fmt).join(' và ')+'</b>'):', f(x) không có nghiệm thực')+'.</p>'
+ +'<p><b>Tập nghiệm S = '+tn+'</b>.</p>'
+ +'<p>'+(d>0?'Giữa hai nghiệm f(x) '+(a>0?'âm':'dương')+', ngoài hai nghiệm f(x) '+(a>0?'dương':'âm')+' — “trong trái, ngoài cùng” dấu với a = '+fmt(a)+'.'
+ :d===0?'Parabol chạm trục Ox tại một điểm; f(x) '+(a>0?'≥ 0':'≤ 0')+' với mọi x.':'Parabol không cắt trục Ox; f(x) luôn cùng dấu với a = '+fmt(a)+'.')+'</p>';
+window.__state={a:a,b:b,c:c,dau:dau,delta:d,nghiem:ng,tapNghiem:tn};}
+document.querySelectorAll('[data-dau]').forEach(function(btn){btn.addEventListener('click',function(){dau=btn.dataset.dau;ve();});});
+['a','b','c'].forEach(function(id){$(id).addEventListener('input',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+ok.push(window.__state.tapNghiem==='(−∞; 2) ∪ (3; +∞)');
+dau='<';ve();ok.push(window.__state.tapNghiem==='(2; 3)');
+$('a').value=-1;$('b').value=4;$('c').value=-3;dau='>=';ve();ok.push(window.__state.tapNghiem==='[1; 3]');
+$('a').value=1;$('b').value=0;$('c').value=1;dau='>';ve();ok.push(window.__state.tapNghiem.indexOf('ℝ')===0);
+$('a').value=1;$('b').value=-2;$('c').value=1;dau='<=';ve();ok.push(window.__state.tapNghiem==='{1}');
+$('a').value=1;$('b').value=-5;$('c').value=6;dau='>';ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

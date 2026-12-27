@@ -124,3 +124,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Tin 10: Danh sách (list) trong Python — danh-sach-python.html (append/insert/pop/remove/sort/reverse trên [5, 2, 8, 2], chỉ số 0/âm, lát cắt a[1:3], len/sum/max; kiểm chứng Python thật: sum=17, append 7 rồi sort → [2, 2, 5, 7, 8], pop trả 8, remove không có phần tử báo ValueError; kiểm tra nhanh 2 câu)
 - [x] Hóa 12: Amin – amino acid – peptide — amin-amino-acid.html (6 chất metylamin/anilin/glyxin/alanin/lysin/axit glutamic, nhóm –NH₂/–COOH, quỳ tím, kéo pH xem glyxin cation/lưỡng cực/anion; kiểm chứng Python: M lần lượt 31/93/75/89/146/147, %N glyxin 18,67%, Gly–Ala M=75+89−18=146; kiểm tra nhanh 2 câu)
 - Trang chủ: 49 thẻ bài giảng.
+
+Đợt 27/12/2026 tối (lịch tự động):
+- [x] Toán 10: Bất phương trình bậc hai — bat-phuong-trinh-bac-hai.html (kéo a/b/c + chọn dấu, parabol + đoạn nghiệm trên trục Ox, Δ>0/=0/<0; kiểm chứng SymPy: x²−5x+6>0 ⇔ x<2 hoặc x>3, <0 ⇔ (2;3), −x²+4x−3≥0 ⇔ [1;3], x²+1>0 mọi x, x²−2x+1≤0 ⇔ x=1; kiểm tra nhanh 2 câu)
+- [x] Vật lí 12: Từ trường của dòng điện — tu-truong.html (dây thẳng B=2×10⁻⁷I/r + ống dây B=4π×10⁻⁷nI, đảo chiều dòng điện, quy tắc nắm bàn tay phải; kiểm chứng Python: I=10 A r=5 cm → 4,0×10⁻⁵ T, n=1000 I=2 → 2,51×10⁻³ T, F=BIl sinθ 0,4 N/0,2 N; kiểm tra nhanh 2 câu)
+- Trang chủ: 51 thẻ bài giảng.
