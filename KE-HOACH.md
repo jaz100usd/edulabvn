@@ -129,3 +129,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Toán 10: Bất phương trình bậc hai — bat-phuong-trinh-bac-hai.html (kéo a/b/c + chọn dấu, parabol + đoạn nghiệm trên trục Ox, Δ>0/=0/<0; kiểm chứng SymPy: x²−5x+6>0 ⇔ x<2 hoặc x>3, <0 ⇔ (2;3), −x²+4x−3≥0 ⇔ [1;3], x²+1>0 mọi x, x²−2x+1≤0 ⇔ x=1; kiểm tra nhanh 2 câu)
 - [x] Vật lí 12: Từ trường của dòng điện — tu-truong.html (dây thẳng B=2×10⁻⁷I/r + ống dây B=4π×10⁻⁷nI, đảo chiều dòng điện, quy tắc nắm bàn tay phải; kiểm chứng Python: I=10 A r=5 cm → 4,0×10⁻⁵ T, n=1000 I=2 → 2,51×10⁻³ T, F=BIl sinθ 0,4 N/0,2 N; kiểm tra nhanh 2 câu)
 - Trang chủ: 51 thẻ bài giảng.
+
+Đợt 28/12/2026 tối (lịch tự động):
+- [x] Tin 10: Xâu kí tự (string) trong Python — xau-python.html (sửa s trực tiếp, len/s[0]/s[-1]/lát cắt s[4:7]/upper/replace/split/find/s[::-1], ô kí tự kèm chỉ số dương/âm; kiểm chứng Python thật: len=10, s[4:7]="hoc", find=4, đảo "01 coh niT"; kiểm tra nhanh 2 câu)
+- [x] Hóa 12: Polime — polime.html (6 polime PE/PVC/PP/PS/nilon-6,6/cao su buna, kéo n tính M=n×M mắt xích, trùng hợp vs trùng ngưng; kiểm chứng Python: PE 28×1000=28 000, PVC 62,5×800=50 000 %Cl=56,8%, nilon-6,6 226×200=45 200; kiểm tra nhanh 2 câu)
+- Trang chủ: 53 thẻ bài giảng.

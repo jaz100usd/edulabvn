@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xâu kí tự (string) trong Python — Tin học 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;color:#075985;padding:2px 6px;border-radius:6px}header code{background:rgba(255,255,255,.92)}
+#o{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.kt{min-width:44px;text-align:center;background:#f0fdfa;border:2px solid #0d9488;border-radius:10px;padding:8px 4px}
+.kt b{display:block;font-size:22px;color:#075985}.kt span{font-size:12px;color:#475569}.kt.hl{background:#fef9c3;border-color:#ca8a04}
+#s{width:100%;font-size:18px;padding:10px;border:2px solid #7dd3fc;border-radius:10px;box-sizing:border-box}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#tin-10">← Trang chủ</a>
+<h1>Xâu kí tự (string) trong Python</h1><p>Tin học 10 · Xâu là dãy kí tự có thứ tự, chỉ số bắt đầu từ <b>0</b>, chỉ số âm đếm từ cuối. Sửa nội dung xâu <code>s</code> rồi bấm các thao tác: độ dài, lát cắt, viết hoa, thay thế, tách từ, tìm kiếm — kết quả đúng như Python thật. Xâu <b>không sửa trực tiếp từng kí tự</b> được (immutable), mọi thao tác đều tạo xâu mới.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><label for="s" style="font-weight:600">s =</label>
+<input id="s" value="Tin hoc 10" maxlength="24">
+<div id="o"></div><p class="big" id="fx"></p><div id="info"></div></div>
+<div class="panel ctl"><h2>Thao tác trên xâu</h2>
+<div><button data-op="len">len(s)</button><button data-op="dau">s[0] và s[-1]</button>
+<button data-op="cat">s[4:7] lát cắt</button><button data-op="hoa">s.upper()</button>
+<button data-op="thay">s.replace("10","11")</button><button data-op="tach">s.split()</button>
+<button data-op="tim">s.find("hoc")</button><button data-op="dao">s[::-1] đảo ngược</button></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Với s = "Tin hoc 10", s[4:7] cho kết quả:</p>
+<button data-q="1" data-ok="0">"Tin"</button><button data-q="1" data-ok="1">"hoc"</button><button data-q="1" data-ok="0">"hoc "</button>
+<p>2) Lệnh nào gây lỗi vì xâu không sửa trực tiếp được?</p>
+<button data-q="2" data-ok="0">s = s.upper()</button><button data-q="2" data-ok="1">s[0] = "L"</button><button data-q="2" data-ok="0">print(s[-1])</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> chỉ số từ 0 tới len(s)−1, s[-1] là kí tự cuối; lát cắt s[a:b] lấy từ a tới <b>trước</b> b; find trả về vị trí đầu tiên hoặc −1 nếu không thấy; split() tách theo khoảng trắng thành danh sách. Kiểm chứng Python thật: s = "Tin hoc 10" có len = 10, s[0] = "T", s[-1] = "0", s[4:7] = "hoc", s.upper() = "TIN HOC 10", s.replace("10","11") = "Tin hoc 11", s.split() = ['Tin', 'hoc', '10'], s.find("hoc") = 4, s[::-1] = "01 coh niT".</div>
+</div><footer>Bài Giảng Tương Tác · Tin học 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var op='len';
+function ve(){var s=$('s').value;var hl=[];
+var kq='',gt='';
+if(op==='len'){kq='len(s) = '+s.length;gt='Xâu có '+s.length+' kí tự, chỉ số chạy từ 0 tới '+(s.length-1)+'.';}
+else if(op==='dau'){hl=[0,s.length-1];kq='s[0] = "'+(s[0]||'')+'" · s[-1] = "'+(s[s.length-1]||'')+'"';gt='Chỉ số âm đếm từ cuối: s[-1] là kí tự cuối, s[-2] là kí tự áp cuối.';}
+else if(op==='cat'){hl=[4,5,6];kq='s[4:7] = "'+s.slice(4,7)+'"';gt='Lát cắt lấy các kí tự chỉ số 4, 5, 6 — dừng trước chỉ số 7.';}
+else if(op==='hoa'){kq='s.upper() = "'+s.toUpperCase()+'"';gt='upper() tạo xâu mới viết hoa toàn bộ; xâu gốc s không đổi.';}
+else if(op==='thay'){kq='s.replace("10","11") = "'+s.replace(/10/g,'11')+'"';gt='replace thay mọi chỗ khớp và trả về xâu mới.';}
+else if(op==='tach'){var ds=s.split(/\s+/).filter(Boolean);kq='s.split() = ['+ds.map(function(x){return "'"+x+"'"}).join(', ')+']';gt='split() tách xâu theo khoảng trắng thành danh sách gồm '+ds.length+' từ.';}
+else if(op==='tim'){var vt=s.indexOf('hoc');if(vt>=0)hl=[vt,vt+1,vt+2];kq='s.find("hoc") = '+vt;gt=vt>=0?'Chuỗi "hoc" bắt đầu ở chỉ số '+vt+'.':'Không thấy "hoc" nên find trả về −1.';}
+else if(op==='dao'){kq='s[::-1] = "'+s.split('').reverse().join('')+'"';gt='Lát cắt bước −1 duyệt xâu từ cuối về đầu.';}
+$('o').innerHTML=s.split('').map(function(ch,i){
+return '<div class="kt'+(hl.indexOf(i)>=0?' hl':'')+'"><b>'+(ch===' '?'␣':ch)+'</b><span>'+i+' · '+(i-s.length)+'</span></div>';}).join('');
+$('fx').textContent=kq;$('info').innerHTML='<p>'+gt+'</p>';
+window.__state={s:s,op:op,kq:kq};}
+document.querySelectorAll('[data-op]').forEach(function(btn){btn.addEventListener('click',function(){op=btn.dataset.op;ve();});});
+$('s').addEventListener('input',ve);
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+op='len';ve();ok.push(window.__state.kq==='len(s) = 10');
+op='cat';ve();ok.push(window.__state.kq==='s[4:7] = "hoc"');
+op='tim';ve();ok.push(window.__state.kq==='s.find("hoc") = 4');
+op='dao';ve();ok.push(window.__state.kq==='s[::-1] = "01 coh niT"');
+op='tach';ve();ok.push(window.__state.kq==="s.split() = ['Tin', 'hoc', '10']");
+op='len';ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>
