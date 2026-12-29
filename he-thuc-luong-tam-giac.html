@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hệ thức lượng trong tam giác — Toán 10</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;color:#075985;padding:2px 6px;border-radius:6px}header code{background:rgba(255,255,255,.92)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#toan-10">← Trang chủ</a>
+<h1>Hệ thức lượng trong tam giác</h1><p>Toán 10 · Biết hai cạnh <code>b = AC</code>, <code>c = AB</code> và góc xen giữa <code>A</code>, ta tính được cạnh còn lại bằng <b>định lí côsin</b>, các góc bằng định lí sin, diện tích, bán kính đường tròn ngoại tiếp R, nội tiếp r và trung tuyến m<sub>a</sub>. Kéo thanh trượt và xem tam giác cùng mọi số liệu cập nhật tức thì.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="420"></canvas></div>
+<div class="panel ctl"><h2>Thay đổi tam giác</h2>
+<label>Cạnh b = AC = <span id="vb"></span></label><input type="range" id="b" min="3" max="9" step="0.5" value="5">
+<label>Cạnh c = AB = <span id="vc"></span></label><input type="range" id="c" min="3" max="9" step="0.5" value="7">
+<label>Góc A = <span id="va"></span>°</label><input type="range" id="A" min="20" max="120" step="5" value="60">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Tam giác có b = 5, c = 7, A = 60° thì a² bằng:</p>
+<button data-q="1" data-ok="0">74</button><button data-q="1" data-ok="1">39</button><button data-q="1" data-ok="0">9</button>
+<p>2) Diện tích tam giác khi biết hai cạnh và góc xen giữa là:</p>
+<button data-q="2" data-ok="0">S = bc·sinA</button><button data-q="2" data-ok="1">S = ½·bc·sinA</button><button data-q="2" data-ok="0">S = ½·bc·cosA</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> định lí côsin a² = b² + c² − 2bc·cosA (A = 90° trở về định lí Pythagore); định lí sin a/sinA = b/sinB = c/sinC = 2R; S = ½bc·sinA = abc/(4R) = pr; trung tuyến m<sub>a</sub>² = (2b² + 2c² − a²)/4. Kiểm chứng Python: b = 5, c = 7, A = 60° → a² = 25 + 49 − 35 = 39, a ≈ 6,24; S ≈ 15,16; R ≈ 3,61; r ≈ 1,66; m<sub>a</sub>² = 27,25; B ≈ 43,9°, C ≈ 76,1°. Tam giác 3–4–5: S = 6, R = 2,5, r = 1.</div>
+</div><footer>Bài Giảng Tương Tác · Toán 10 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+function so(v,d){return v.toFixed(d===undefined?2:d).replace('.',',');}
+function ve(){var b=+$('b').value,c=+$('c').value,A=+$('A').value,Ar=A*Math.PI/180;
+$('vb').textContent=so(b,1);$('vc').textContent=so(c,1);$('va').textContent=A;
+var a2=b*b+c*c-2*b*c*Math.cos(Ar),a=Math.sqrt(a2);
+var B=Math.acos(Math.max(-1,Math.min(1,(a*a+c*c-b*b)/(2*a*c))))*180/Math.PI,C=180-A-B;
+var S=0.5*b*c*Math.sin(Ar),R=a/(2*Math.sin(Ar)),p=(a+b+c)/2,r=S/p;
+var ma=Math.sqrt((2*b*b+2*c*c-a2)/4);
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+// Đặt A ở gốc, B trên trục ngang (AB=c), C theo hướng góc A (AC=b); tự co giãn cho vừa khung
+var Bx=c,By=0,Cx=b*Math.cos(Ar),Cy=b*Math.sin(Ar);
+var minx=Math.min(0,Bx,Cx),maxx=Math.max(0,Bx,Cx),maxy=Math.max(By,Cy);
+var sc=Math.min((W-140)/(maxx-minx),(H-130)/Math.max(maxy,0.1));
+var ox=70-minx*sc,oy=H-70;
+function X(x){return ox+x*sc;}function Y(y){return oy-y*sc;}
+var Mx=(Bx+Cx)/2,My=(By+Cy)/2;
+g.strokeStyle='#94a3b8';g.lineWidth=2;g.setLineDash([6,5]);
+g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(Mx),Y(My));g.stroke();g.setLineDash([]);
+g.fillStyle='rgba(13,148,136,.14)';g.strokeStyle='#0d9488';g.lineWidth=3;
+g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(Bx),Y(By));g.lineTo(X(Cx),Y(Cy));g.closePath();g.fill();g.stroke();
+// cung góc A
+g.strokeStyle='#b45309';g.lineWidth=2.5;g.beginPath();g.arc(X(0),Y(0),42,-Ar,0);g.stroke();
+g.textAlign='center';g.font='bold 19px system-ui';
+g.fillStyle='#075985';
+g.fillText('A',X(0)-16,Y(0)+8);g.fillText('B',X(Bx)+14,Y(By)+8);g.fillText('C',X(Cx),Y(Cy)-14);
+g.font='bold 16px system-ui';g.fillStyle='#b45309';g.fillText(A+'°',X(0)+58,Y(0)-14);
+g.fillStyle='#0f766e';
+g.fillText('c = '+so(c,1),X(Bx/2),Y(0)+26);
+g.fillText('b = '+so(b,1),(X(0)+X(Cx))/2-24,(Y(0)+Y(Cy))/2);
+g.fillStyle='#0369a1';
+g.fillText('a ≈ '+so(a),(X(Bx)+X(Cx))/2+30,(Y(By)+Y(Cy))/2);
+g.fillStyle='#64748b';g.font='14px system-ui';
+g.fillText('đường đứt nét: trung tuyến mₐ ≈ '+so(ma),W/2+110,30);
+$('fx').textContent='a² = '+so(b,1)+'² + '+so(c,1)+'² − 2·'+so(b,1)+'·'+so(c,1)+'·cos'+A+'° = '+so(a2,1)+' → a ≈ '+so(a);
+$('info').innerHTML='<p>Ba góc: A = '+A+'°, B ≈ <b>'+so(B,1)+'°</b>, C ≈ <b>'+so(C,1)+'°</b> (tổng 180°).</p>'
++'<p>Diện tích S = ½·b·c·sinA ≈ <b>'+so(S)+'</b>; nửa chu vi p ≈ '+so(p)+'.</p>'
++'<p>Bán kính ngoại tiếp R = a/(2sinA) ≈ <b>'+so(R)+'</b>; nội tiếp r = S/p ≈ <b>'+so(r)+'</b>; trung tuyến m<sub>a</sub> ≈ <b>'+so(ma)+'</b>.</p>'
++(A===90?'<p>A = 90°: định lí côsin trở thành a² = b² + c² (Pythagore), BC là đường kính nên R = a/2.</p>':'');
+window.__state={b:b,c:c,A:A,a2:a2,a:a,S:S,R:R,r:r,ma:ma,B:B,C:C};}
+['b','c','A'].forEach(function(id){$(id).addEventListener('input',ve);});
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];var s=window.__state;
+ok.push(Math.abs(s.a2-39)<1e-9);ok.push(Math.abs(s.S-15.1554445662)<1e-6);
+ok.push(Math.abs(s.R-3.6055512755)<1e-6);ok.push(Math.abs(s.ma* s.ma-27.25)<1e-9);
+$('b').value=3;$('c').value=4;$('A').value=90;ve();s=window.__state;
+ok.push(Math.abs(s.a-5)<1e-9&&Math.abs(s.S-6)<1e-9&&Math.abs(s.R-2.5)<1e-9&&Math.abs(s.r-1)<1e-9);
+$('b').value=5;$('c').value=7;$('A').value=60;ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

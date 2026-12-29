@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phóng xạ & chu kì bán rã — Vật lí 12</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<style>.ctl label{display:block;margin:12px 0 4px;font-weight:600}canvas{width:100%;height:auto;background:#f8fdff;border-radius:12px}
+button{min-height:44px;margin:4px 4px 4px 0}.quiz button{background:#e0f2fe;color:var(--blue)}.big{font-size:19px;font-weight:700;color:var(--blue)}
+code{background:#e0f2fe;color:#075985;padding:2px 6px;border-radius:6px}header code{background:rgba(255,255,255,.92)}
+@media(max-width:560px){.wrap{padding:14px}header{padding:20px 14px}}</style><script src="auth-gate.js"></script></head>
+<body><header><a class="back" href="index.html#ly-12">← Trang chủ</a>
+<h1>Phóng xạ &amp; chu kì bán rã</h1><p>Vật lí 12 · Hạt nhân phóng xạ tự phân rã ngẫu nhiên, nhưng số hạt còn lại tuân theo quy luật thống kê: sau mỗi <b>chu kì bán rã T</b>, một nửa số hạt nhân còn lại phân rã. Chọn chất, kéo thời gian t và xem <code>N = N₀·2^(−t/T)</code> cùng 100 hạt nhân tượng trưng mờ dần.</p></header>
+<div class="wrap"><div class="layout">
+<div class="stage"><canvas id="cv" width="640" height="400"></canvas></div>
+<div class="panel ctl"><h2>Chọn chất phóng xạ</h2>
+<div id="chon"></div>
+<label>Thời gian t = <span id="vt"></span> chu kì bán rã</label><input type="range" id="t" min="0" max="5" step="0.1" value="3">
+<p class="big" id="fx"></p><div id="info"></div>
+<div class="quiz"><h2>Kiểm tra nhanh</h2>
+<p>1) Sau 3 chu kì bán rã, phần hạt nhân còn lại là:</p>
+<button data-q="1" data-ok="0">1/3</button><button data-q="1" data-ok="1">1/8</button><button data-q="1" data-ok="0">1/6</button>
+<p>2) Mẫu C-14 (T = 5 730 năm) còn 25% lượng ban đầu thì tuổi mẫu khoảng:</p>
+<button data-q="2" data-ok="0">5 730 năm</button><button data-q="2" data-ok="1">11 460 năm</button><button data-q="2" data-ok="0">22 920 năm</button>
+<p id="qmsg" role="status"></p></div></div></div>
+<div class="note"><b>Nhớ:</b> N = N₀·2<sup>−t/T</sup> = N₀·e<sup>−λt</sup> với λ = ln2/T; khối lượng còn lại m = m₀·2<sup>−t/T</sup> theo cùng tỉ lệ; không thể biết trước hạt nhân nào phân rã, chỉ dự đoán được số lượng lớn. Kiểm chứng Python: N₀ = 800 hạt, T = 5 ngày → sau 5/10/15/20 ngày còn 400/200/100/50 hạt; C-14 sau 11 460 năm còn 25%; I-131 (T ≈ 8 ngày) sau 24 ngày còn 12,5%.</div>
+</div><footer>Bài Giảng Tương Tác · Vật lí 12 · SGK Kết nối tri thức</footer>
+<script>
+var $=function(id){return document.getElementById(id)};
+var DS=[
+{ten:'I-131',T:8,donvi:'ngày',dung:'chẩn đoán, điều trị tuyến giáp'},
+{ten:'C-14',T:5730,donvi:'năm',dung:'xác định tuổi cổ vật hữu cơ'},
+{ten:'Co-60',T:5.27,donvi:'năm',dung:'xạ trị, khử trùng dụng cụ y tế'},
+{ten:'Rn-222',T:3.82,donvi:'ngày',dung:'khí phóng xạ tự nhiên trong nhà'}];
+var chon=0;
+DS.forEach(function(p,i){var b=document.createElement('button');b.textContent=p.ten+' (T = '+String(p.T).replace('.',',')+' '+p.donvi+')';
+b.addEventListener('click',function(){chon=i;ve();});$('chon').appendChild(b);});
+function so(v,d){return v.toFixed(d===undefined?1:d).replace('.',',');}
+function ve(){var p=DS[chon],k=+$('t').value; // k = t/T
+$('vt').textContent=so(k);
+var frac=Math.pow(2,-k),pct=frac*100,lam=Math.LN2/p.T,tThat=k*p.T;
+var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+// Đường cong N/N0 theo t/T
+var x0=70,x1=W-30,y0=H-60,y1=60;
+g.strokeStyle='#cbd5e1';g.lineWidth=1.5;
+g.beginPath();g.moveTo(x0,y1-10);g.lineTo(x0,y0);g.lineTo(x1,y0);g.stroke();
+g.textAlign='center';g.font='14px system-ui';g.fillStyle='#475569';
+for(var i=0;i<=5;i++){var x=x0+(x1-x0)*i/5;
+g.fillText(i+'T',x,y0+22);
+var y=y0-(y0-y1)*Math.pow(2,-i);
+g.strokeStyle='#e2e8f0';g.beginPath();g.moveTo(x0,y);g.lineTo(x,y);g.stroke();}
+g.fillText('N/N₀',x0-4,y1-22);g.fillText('100%',x0-26,y1+5);g.fillText('50%',x0-26,(y0-(y0-y1)*0.5)+5);
+g.strokeStyle='#0284c7';g.lineWidth=3.5;g.beginPath();
+for(var j=0;j<=100;j++){var kk=j/20,xx=x0+(x1-x0)*kk/5,yy=y0-(y0-y1)*Math.pow(2,-kk);
+if(j===0)g.moveTo(xx,yy);else g.lineTo(xx,yy);}
+g.stroke();
+var px=x0+(x1-x0)*k/5,py=y0-(y0-y1)*frac;
+g.fillStyle='#dc2626';g.beginPath();g.arc(px,py,8,0,7);g.fill();
+g.font='bold 16px system-ui';g.fillText(so(pct)+'% còn lại',Math.min(px+10,W-80),py-16);
+// 100 hạt nhân tượng trưng ở góc trên phải
+var con=Math.round(pct);
+for(var n=0;n<100;n++){var hx=W-190+(n%10)*17,hy=44+Math.floor(n/10)*17;
+g.fillStyle=n<con?'#0d9488':'#e2e8f0';
+g.beginPath();g.arc(hx,hy,6,0,7);g.fill();}
+g.fillStyle='#334155';g.font='13px system-ui';
+g.fillText('100 hạt nhân tượng trưng',W-105,232);
+$('fx').textContent='N = N₀·2^(−'+so(k)+') ≈ '+so(pct)+'% · N₀';
+$('info').innerHTML='<p><b>'+p.ten+'</b>: T = '+String(p.T).replace('.',',')+' '+p.donvi+'; ứng dụng: '+p.dung+'.</p>'
++'<p>t = '+so(k)+'T ≈ <b>'+so(tThat,p.T>100?0:2)+' '+p.donvi+'</b>: còn <b>'+so(pct)+'%</b>, đã phân rã '+so(100-pct)+'%.</p>'
++'<p>Hằng số phóng xạ λ = ln2/T ≈ '+(lam>=0.001?lam.toFixed(4):lam.toExponential(2)).replace('.',',')+' /'+p.donvi+'; nếu N₀ = 800 hạt thì còn khoảng <b>'+Math.round(800*frac)+' hạt</b>.</p>';
+window.__state={chon:chon,k:k,frac:frac,pct:pct,con:con};}
+$('t').addEventListener('input',ve);
+var done={};document.querySelectorAll('.quiz button').forEach(function(btn){btn.addEventListener('click',function(){
+done[btn.dataset.q]=btn.dataset.ok==='1';var m=Object.keys(done).filter(function(k){return done[k]}).length;
+$('qmsg').textContent=(btn.dataset.ok==='1'?'Đúng rồi! ':'Chưa đúng, thử lại nhé. ')+'Đã đúng '+m+'/2 câu.';})});
+ve();
+if(location.hash==='#test'){var ok=[];
+ok.push(Math.abs(window.__state.frac-0.125)<1e-12);
+$('t').value=1;ve();ok.push(Math.abs(window.__state.pct-50)<1e-9);
+chon=1;$('t').value=2;ve();ok.push(Math.abs(window.__state.pct-25)<1e-9);
+$('t').value=0;ve();ok.push(window.__state.pct===100&&window.__state.con===100);
+chon=0;$('t').value=3;ve();
+document.title='TEST '+(ok.every(Boolean)?'OK':'FAIL')+' '+ok.join(',');}
+</script></body></html>

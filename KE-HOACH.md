@@ -134,3 +134,8 @@ Trang chủ lọc hai chiều môn × khối (hash #toan-10, #ly-12, #hoa, #tin.
 - [x] Tin 10: Xâu kí tự (string) trong Python — xau-python.html (sửa s trực tiếp, len/s[0]/s[-1]/lát cắt s[4:7]/upper/replace/split/find/s[::-1], ô kí tự kèm chỉ số dương/âm; kiểm chứng Python thật: len=10, s[4:7]="hoc", find=4, đảo "01 coh niT"; kiểm tra nhanh 2 câu)
 - [x] Hóa 12: Polime — polime.html (6 polime PE/PVC/PP/PS/nilon-6,6/cao su buna, kéo n tính M=n×M mắt xích, trùng hợp vs trùng ngưng; kiểm chứng Python: PE 28×1000=28 000, PVC 62,5×800=50 000 %Cl=56,8%, nilon-6,6 226×200=45 200; kiểm tra nhanh 2 câu)
 - Trang chủ: 53 thẻ bài giảng.
+
+Đợt 29/12/2026 tối (lịch tự động):
+- [x] Toán 10: Hệ thức lượng trong tam giác — he-thuc-luong-tam-giac.html (kéo b/c/góc A, định lí côsin/sin, S/R/r/trung tuyến, đường trung tuyến đứt nét; kiểm chứng Python: b=5, c=7, A=60° → a²=39, a≈6,24, S≈15,16, R≈3,61, r≈1,66, mₐ²=27,25, B≈43,9°, C≈76,1°; tam giác 3–4–5 S=6, R=2,5, r=1; kiểm tra nhanh 2 câu)
+- [x] Vật lí 12: Phóng xạ & chu kì bán rã — phong-xa.html (I-131/C-14/Co-60/Rn-222, kéo t theo T, đường cong N/N₀ + 100 hạt nhân tượng trưng, λ=ln2/T; kiểm chứng Python: N₀=800, T=5 ngày → 400/200/100/50 sau 5/10/15/20 ngày, C-14 sau 11 460 năm còn 25%, I-131 sau 24 ngày còn 12,5%; kiểm tra nhanh 2 câu)
+- Trang chủ: 55 thẻ bài giảng.
